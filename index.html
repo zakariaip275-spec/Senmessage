@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6b57">
+<title>SenMessage</title>
+<style>
+  :root {
+    --brand: #0b6b57;
+    --brand-ink: #ffffff;
+    --bg: #eef1ee;
+    --panel: #ffffff;
+    --line: #dfe5e1;
+    --ink: #17211d;
+    --muted: #66746d;
+    --bubble-out: #d4f2dc;
+    --bubble-in: #ffffff;
+    --chat-bg: #e6ebe4;
+    --accent: #14a37f;
+    --danger: #b3261e;
+    --font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --brand: #0f8a70;
+      --bg: #0f1613;
+      --panel: #17211d;
+      --line: #25322c;
+      --ink: #e8efe9;
+      --muted: #8da097;
+      --bubble-out: #145a47;
+      --bubble-in: #1f2c26;
+      --chat-bg: #0f1613;
+      --accent: #2bc79f;
+      --danger: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  .avatar {
+    width: 42px; height: 42px; flex: none;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #04241b;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 17px;
+    text-transform: uppercase;
+  }
+  .avatar.group { background: #f0b429; }
+  .icon-btn {
+    width: 40px; height: 40px; border: 0; border-radius: 50%;
+    background: transparent; color: inherit;
+    display: grid; place-items: center; flex: none;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,.14); }
+  .icon-btn:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  #login {
+    min-height: 100%;
+    display: grid; place-items: center;
+    padding: 24px max(16px, env(safe-area-inset-left, 0px)) 24px max(16px, env(safe-area-inset-right, 0px));
+    background: linear-gradient(180deg, var(--brand) 0 38%, var(--bg) 38% 100%);
+  }
+  .login-card {
+    width: min(100%, 400px);
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 28px 22px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.18);
+    display: grid; gap: 14px;
+  }
+  .login-card h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+  .login-card p { margin: 0; color: var(--muted); line-height: 1.45; }
+  .login-card label { font-weight: 600; font-size: 13px; }
+  .field {
+    width: 100%; padding: 13px 14px; font-size: 16px;
+    border: 1.5px solid var(--line); border-radius: 10px;
+    background: var(--bg);
+  }
+  .primary {
+    border: 0; border-radius: 10px; padding: 13px 16px;
+    background: var(--brand); color: var(--brand-ink); font-weight: 700; font-size: 16px;
+  }
+  .primary:hover { filter: brightness(1.08); }
+  .hint { font-size: 12.5px; color: var(--muted); }
+
+  #app {
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    background: var(--panel);
+  }
+  #side {
+    display: flex; flex-direction: column; min-height: 0; min-width: 0;
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
+    background: var(--brand); color: var(--brand-ink);
+    min-height: 62px;
+  }
+  .bar .avatar { width: 38px; height: 38px; font-size: 15px; background: #cfeee3; color: #06382c; }
+  .bar .who { flex: 1; min-width: 0; line-height: 1.25; }
+  .bar .who strong { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .who small { display: block; opacity: .85; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  #newForm {
+    display: flex; gap: 8px; padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  #newForm .field { padding: 10px 12px; }
+  #newForm .primary { padding: 10px 14px; font-size: 15px; }
+
+  #chatList { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
+  .row {
+    display: flex; gap: 12px; align-items: center;
+    width: 100%; padding: 11px 14px; border: 0; background: transparent; text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+  .row:hover, .row.active { background: var(--bg); }
+  .row .meta { flex: 1; min-width: 0; }
+  .row .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .row .top strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15.5px; }
+  .row .top time { font-size: 12px; color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
+  .row .last { color: var(--muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .side-note { padding: 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+
+  #main { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--chat-bg); }
+  #empty {
+    flex: 1; display: grid; place-content: center; text-align: center; gap: 8px; padding: 24px;
+    color: var(--muted);
+  }
+  #empty h2 { margin: 0; color: var(--ink); font-size: 22px; }
+  #chat { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #back { display: none; }
+  #err {
+    margin: 10px 12px 0; padding: 10px 12px; border-radius: 10px;
+    background: rgba(179,38,30,.12); color: var(--danger); font-size: 13.5px; line-height: 1.4;
+  }
+  #msgs {
+    flex: 1; min-height: 0; overflow-y: auto;
+    padding: 12px max(12px, env(safe-area-inset-right, 0px)) 12px max(12px, env(safe-area-inset-left, 0px));
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .day {
+    align-self: center; margin: 10px 0 6px; padding: 4px 12px; border-radius: 8px;
+    background: var(--panel); color: var(--muted); font-size: 12px; box-shadow: 0 1px 1px rgba(0,0,0,.08);
+  }
+  .msg {
+    max-width: min(78%, 520px);
+    padding: 7px 10px 6px; border-radius: 10px;
+    box-shadow: 0 1px 1px rgba(0,0,0,.1);
+    overflow-wrap: anywhere; line-height: 1.35;
+  }
+  .msg.in { align-self: flex-start; background: var(--bubble-in); border-top-left-radius: 2px; }
+  .msg.out { align-self: flex-end; background: var(--bubble-out); border-top-right-radius: 2px; }
+  .msg .from { display: block; font-size: 12.5px; font-weight: 700; color: var(--accent); margin-bottom: 1px; }
+  .msg .t { white-space: pre-wrap; }
+  .msg time { float: right; margin: 5px 0 -2px 10px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  #composer {
+    display: flex; gap: 8px; align-items: center;
+    padding: 8px max(10px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+    background: var(--panel); border-top: 1px solid var(--line);
+  }
+  #text {
+    flex: 1; min-width: 0; padding: 12px 16px; font-size: 16px;
+    border: 0; border-radius: 22px; background: var(--bg);
+  }
+  #send {
+    width: 46px; height: 46px; border: 0; border-radius: 50%; flex: none;
+    background: var(--brand); color: #fff; display: grid; place-items: center;
+  }
+  #send svg { width: 22px; height: 22px; fill: currentColor; }
+
+  @media (max-width: 760px) {
+    #app { grid-template-columns: 1fr; }
+    #main { display: none; }
+    #app.chat-open #side { display: none; }
+    #app.chat-open #main { display: flex; }
+    #back { display: grid; }
+    .msg { max-width: 86%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .msg { animation: pop .14s ease-out; }
+    @keyframes pop { from { transform: translateY(4px); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <form class="login-card" id="loginForm">
+    <h1>SenMessage</h1>
+    <p>Discutez en temps réel avec vos amis. Choisissez un nom pour commencer.</p>
+    <label for="nameInput">Votre nom</label>
+    <input class="field" id="nameInput" maxlength="24" autocomplete="nickname" placeholder="Ex. Zakaria" required>
+    <button class="primary" type="submit">Commencer</button>
+    <p class="hint">Vos amis vous trouvent grâce à ce nom : écrivez-le toujours de la même façon.</p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <aside id="side">
+    <header class="bar">
+      <span class="avatar" id="meAvatar"></span>
+      <div class="who"><strong id="meName"></strong><small>Connecté</small></div>
+      <button class="icon-btn" id="btnNew" type="button" aria-label="Nouvelle discussion">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="icon-btn" id="btnOut" type="button" aria-label="Changer de nom">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
+    </header>
+    <form id="newForm" hidden>
+      <input class="field" id="friendInput" maxlength="24" placeholder="Nom de votre ami" aria-label="Nom de votre ami">
+      <button class="primary" type="submit">Ouvrir</button>
+    </form>
+    <ul id="chatList"></ul>
+  </aside>
+
+  <main id="main">
+    <div id="empty">
+      <h2>SenMessage</h2>
+      <p>Choisissez une discussion ou appuyez sur + pour écrire à un ami.</p>
+    </div>
+    <section id="chat" hidden>
+      <header class="bar">
+        <button class="icon-btn" id="back" type="button" aria-label="Retour">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="avatar" id="chatAvatar"></span>
+        <div class="who"><strong id="chatTitle"></strong><small id="chatSub"></small></div>
+      </header>
+      <div id="err" hidden></div>
+      <div id="msgs" aria-live="polite"></div>
+      <form id="composer" autocomplete="off">
+        <input id="text" placeholder="Écrire un message" maxlength="2000" aria-label="Message">
+        <button id="send" type="submit" aria-label="Envoyer">
+          <svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z"/></svg>
+        </button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getFirestore, collection, doc, setDoc, addDoc, onSnapshot,
+  query, orderBy, where, limitToLast, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD_EqDrXRqEgP46WLPOS-xjXTM53-6cVRM",
+  authDomain: "senmessage-41132.firebaseapp.com",
+  projectId: "senmessage-41132",
+  storageBucket: "senmessage-41132.firebasestorage.app",
+  messagingSenderId: "856863872243",
+  appId: "1:856863872243:web:c864b7c17ac6d9656f1386",
+  measurementId: "G-ZL14MX08CG"
+};
+
+const db = getFirestore(initializeApp(firebaseConfig));
+const $ = (id) => document.getElementById(id);
+const STORE_KEY = "senmessage-me";
+
+const slug = (s) => s.trim().toLowerCase().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const initial = (s) => (s.trim()[0] || "?");
+const dateOf = (ts) => (ts && ts.toDate ? ts.toDate() : null);
+const hhmm = (d) => d ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+
+function dayLabel(d) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const that = new Date(d); that.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - that) / 86400000);
+  if (diff === 0) return "Aujourd'hui";
+  if (diff === 1) return "Hier";
+  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+}
+function listTime(d) {
+  if (!d) return "";
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const that = new Date(d); that.setHours(0, 0, 0, 0);
+  return that.getTime() === today.getTime() ? hhmm(d) : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+}
+
+let me = null;
+try { me = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { me = null; }
+
+let chats = new Map();
+let current = null;
+let unsubChats = null;
+let unsubMsgs = null;
+
+function showLogin() {
+  $("app").hidden = true;
+  $("login").hidden = false;
+  $("nameInput").focus();
+}
+$("loginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("nameInput").value.trim();
+  const id = slug(name);
+  if (!id) return;
+  me = { id, name };
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(me)); } catch (err) {}
+  startApp();
+});
+$("btnOut").addEventListener("click", () => {
+  if (unsubChats) unsubChats();
+  if (unsubMsgs) unsubMsgs();
+  try { localStorage.removeItem(STORE_KEY); } catch (err) {}
+  me = null; current = null; chats = new Map();
+  $("nameInput").value = "";
+  showLogin();
+});
+
+function startApp() {
+  $("login").hidden = true;
+  $("app").hidden = false;
+  $("meName").textContent = me.name;
+  $("meAvatar").textContent = initial(me.name);
+  $("app").classList.remove("chat-open");
+  $("chat").hidden = true;
+  $("empty").hidden = false;
+  if (unsubChats) unsubChats();
+  const q = query(collection(db, "chats"), where("members", "array-contains", me.id));
+  unsubChats = onSnapshot(q, (snap) => {
+    chats = new Map();
+    snap.forEach((d) => chats.set(d.id, { id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    renderList();
+  }, (err) => {
+    renderList(err);
+  });
+  renderList();
+}
+
+function otherOf(chat) {
+  const otherId = (chat.members || []).find((m) => m !== me.id) || me.id;
+  const name = (chat.names && chat.names[otherId]) || otherId;
+  return { id: otherId, name };
+}
+
+function row({ title, last, time, active, group, onClick }) {
+  const li = document.createElement("li");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "row" + (active ? " active" : "");
+  const av = document.createElement("span");
+  av.className = "avatar" + (group ? " group" : "");
+  av.textContent = initial(title);
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  const top = document.createElement("div");
+  top.className = "top";
+  const st = document.createElement("strong");
+  st.textContent = title;
+  const tm = document.createElement("time");
+  tm.textContent = time || "";
+  top.append(st, tm);
+  const ls = document.createElement("div");
+  ls.className = "last";
+  ls.textContent = last || "";
+  meta.append(top, ls);
+  b.append(av, meta);
+  b.addEventListener("click", onClick);
+  li.append(b);
+  return li;
+}
+
+function renderList(err) {
+  const ul = $("chatList");
+  ul.replaceChildren();
+  ul.append(row({
+    title: "Général",
+    last: "Discussion ouverte à tous",
+    group: true,
+    active: current && current.id === "general",
+    onClick: () => openChat({ id: "general", title: "Général", sub: "Tout le monde peut écrire ici", group: true })
+  }));
+  const items = [...chats.values()].sort((a, b) => {
+    const ta = dateOf(a.updatedAt), tb = dateOf(b.updatedAt);
+    return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
+  });
+  for (const c of items) {
+    const o = otherOf(c);
+    ul.append(row({
+      title: o.name,
+      last: (c.from === me.id ? "Vous : " : "") + (c.last || ""),
+      time: listTime(dateOf(c.updatedAt)),
+      active: current && current.id === c.id,
+      onClick: () => openDirect(o.id, o.name)
+    }));
+  }
+  if (err) {
+    const n = document.createElement("li");
+    n.className = "side-note";
+    n.textContent = "Impossible de charger vos discussions. Vérifiez que la base Firestore est créée en mode test dans la console Firebase.";
+    ul.append(n);
+  } else if (!items.length) {
+    const n = document.createElement("li");
+    n.className = "side-note";
+    n.textContent = "Aucune discussion privée pour le moment. Appuyez sur + et entrez le nom d'un ami.";
+    ul.append(n);
+  }
+}
+
+$("btnNew").addEventListener("click", () => {
+  const f = $("newForm");
+  f.hidden = !f.hidden;
+  if (!f.hidden) $("friendInput").focus();
+});
+$("newForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("friendInput").value.trim();
+  const id = slug(name);
+  if (!id) return;
+  if (id === me.id) { $("friendInput").value = ""; return; }
+  $("friendInput").value = "";
+  $("newForm").hidden = true;
+  openDirect(id, name);
+});
+
+function openDirect(friendId, friendName) {
+  const id = [me.id, friendId].sort().join("__");
+  openChat({
+    id, title: friendName, sub: "Discussion privée", group: false,
+    direct: { members: [me.id, friendId], names: { [me.id]: me.name, [friendId]: friendName } }
+  });
+}
+
+function openChat(c) {
+  current = c;
+  $("chatTitle").textContent = c.title;
+  $("chatSub").textContent = c.sub;
+  const av = $("chatAvatar");
+  av.textContent = initial(c.title);
+  av.classList.toggle("group", !!c.group);
+  $("empty").hidden = true;
+  $("chat").hidden = false;
+  $("err").hidden = true;
+  $("app").classList.add("chat-open");
+  renderList();
+  if (unsubMsgs) unsubMsgs();
+  const q = query(collection(db, "chats", c.id, "messages"), orderBy("ts"), limitToLast(200));
+  unsubMsgs = onSnapshot(q, (snap) => {
+    $("err").hidden = true;
+    renderMsgs(snap.docs.map((d) => d.data({ serverTimestamps: "estimate" })));
+  }, () => {
+    const e = $("err");
+    e.hidden = false;
+    e.textContent = "Impossible de lire les messages. Dans la console Firebase, ouvrez Firestore Database, créez la base en mode test, puis rechargez cette page.";
+  });
+  if (matchMedia("(min-width: 761px)").matches) $("text").focus();
+}
+
+$("back").addEventListener("click", () => {
+  $("app").classList.remove("chat-open");
+  current = null;
+  if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+  renderList();
+});
+
+function renderMsgs(list) {
+  const box = $("msgs");
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+  const lastMine = list.length && list[list.length - 1].from === me.id;
+  box.replaceChildren();
+  let lastDay = "";
+  for (const m of list) {
+    const d = dateOf(m.ts);
+    if (d) {
+      const label = dayLabel(d);
+      if (label !== lastDay) {
+        const s = document.createElement("div");
+        s.className = "day";
+        s.textContent = label;
+        box.append(s);
+        lastDay = label;
+      }
+    }
+    const mine = m.from === me.id;
+    const el = document.createElement("div");
+    el.className = "msg " + (mine ? "out" : "in");
+    if (!mine && current && current.group) {
+      const f = document.createElement("span");
+      f.className = "from";
+      f.textContent = m.name || m.from;
+      el.append(f);
+    }
+    const t = document.createElement("span");
+    t.className = "t";
+    t.textContent = m.text;
+    const tm = document.createElement("time");
+    tm.textContent = hhmm(d);
+    el.append(t, tm);
+    box.append(el);
+  }
+  if (nearBottom || lastMine) box.scrollTop = box.scrollHeight;
+}
+
+$("composer").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("text");
+  const text = input.value.trim();
+  if (!text || !current) return;
+  input.value = "";
+  input.focus();
+  const c = current;
+  try {
+    await addDoc(collection(db, "chats", c.id, "messages"), {
+      from: me.id, name: me.name, text, ts: serverTimestamp()
+    });
+    if (c.direct) {
+      await setDoc(doc(db, "chats", c.id), {
+        ...c.direct, last: text.slice(0, 120), from: me.id, updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+  } catch (err) {
+    input.value = text;
+    const el = $("err");
+    el.hidden = false;
+    el.textContent = "Le message n'a pas été envoyé. Vérifiez votre connexion et les règles Firestore (mode test).";
+  }
+});
+
+if (me && me.id) startApp(); else showLogin();
+</script>
+</body>
+</html>
