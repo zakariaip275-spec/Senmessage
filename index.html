@@ -168,6 +168,18 @@
   #incoming .who strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #incoming .who small { opacity: .8; }
   #incoming .cbtn { width: 48px; height: 48px; }
+  .lastrow { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .lastrow .last { flex: 1; min-width: 0; margin-top: 0; }
+  .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #04241b; font-size: 12px; font-weight: 800; display: grid; place-items: center; flex: none; }
+  .tab { position: relative; }
+  .tabbadge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e53935; color: #fff; font-style: normal; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+  .notice { padding: 10px 12px; }
+  .notice button { width: 100%; border: 1.5px dashed var(--accent); background: transparent; border-radius: 12px; padding: 11px; font-weight: 700; color: var(--accent); }
+  #toast { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 44; max-width: 460px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #17211d; color: #fff; box-shadow: 0 10px 34px rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.15); cursor: pointer; }
+  #toast .who { flex: 1; min-width: 0; line-height: 1.3; }
+  #toast .who strong, #toast .who small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #toast .who small { opacity: .85; }
+  .online-dot { color: var(--accent); }
   #stModal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
   #stBox { width: min(100%, 480px); background: var(--panel); border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
   #stBox h2 { margin: 0; font-size: 18px; }
@@ -314,6 +326,7 @@
       <button class="tab active" id="tabChats" type="button">
         <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>
         <span data-i18n="tabChats"></span>
+        <i class="tabbadge" id="chatBadge" hidden></i>
       </button>
       <button class="tab" id="tabStatus" type="button">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3a9 9 0 0 1 7.8 4.5M21 12a9 9 0 0 1-4.5 7.8M12 21a9 9 0 0 1-7.8-4.5M3 12a9 9 0 0 1 4.5-7.8"/></svg>
@@ -383,6 +396,7 @@
 </div>
 
 <div id="sheet" hidden><div id="sheetBox"></div></div>
+<div id="toast" hidden><span class="avatar" id="toAv"></span><div class="who"><strong id="toName"></strong><small id="toText"></small></div></div>
 <div id="incoming" hidden>
   <span class="avatar" id="inAv"></span>
   <div class="who"><strong id="inName"></strong><small id="inText"></small></div>
@@ -505,6 +519,10 @@ const T = {
     themeDark: "Lëndëm",
     themeGlass: "Liquid Glass",
     close: "Tëj",
+    online: "Nekk na",
+    lastSeen: "Mujj gis: {t}",
+    notifOn: "Tàmbali yëgle yi",
+    newMsgFrom: "Bataaxal bu bees",
     callAudio: "Woote",
     callVideo: "Woote ak nataal",
     calling: "Di woo…",
@@ -587,6 +605,10 @@ const T = {
     themeDark: "Sombre",
     themeGlass: "Liquid Glass",
     close: "Fermer",
+    online: "En ligne",
+    lastSeen: "Vu {t}",
+    notifOn: "Activer les notifications",
+    newMsgFrom: "Nouveau message",
     callAudio: "Appel audio",
     callVideo: "Appel vidéo",
     calling: "Appel en cours…",
@@ -640,6 +662,12 @@ let unsubChats = null;
 let unsubMsgs = null;
 let unsubSt = null;
 let unsubCalls = null;
+let unread = {};
+let readAt = {};
+let chatsInit = false;
+let peerSeen = 0;
+let unsubPeer = null;
+let timers = [];
 let statuses = new Map();
 let tab = "chats";
 let searchQ = "";
@@ -812,6 +840,12 @@ function cleanup() {
   if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
   if (unsubSt) { unsubSt(); unsubSt = null; }
   if (unsubCalls) { unsubCalls(); unsubCalls = null; }
+  if (unsubPeer) { unsubPeer(); unsubPeer = null; }
+  timers.forEach(clearInterval);
+  timers = [];
+  unread = {};
+  readAt = {};
+  updateBadge();
   if (typeof endCall === "function") { endCall(true, null); hideIncoming(); }
   statuses = new Map();
   profile = null; current = null; chats = new Map(); lastDocs = []; replyTo = null;
@@ -825,11 +859,17 @@ function startApp() {
   $("app").classList.remove("chat-open");
   $("chat").hidden = true;
   $("empty").hidden = false;
+  loadUnread();
+  chatsInit = false;
+  timers.forEach(clearInterval);
+  timers = [setInterval(beat, 60000), setInterval(() => { if (current) refreshChatHeader(); }, 20000)];
+  beat();
   if (unsubChats) unsubChats();
   const q = query(collection(db, "chats"), where("members", "array-contains", profile.uid));
   unsubChats = onSnapshot(q, (snap) => {
     chats = new Map();
     snap.forEach((d) => chats.set(d.id, { id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    handleChatChanges(snap);
     renderList();
     renderStatus();
   }, () => renderList(true));
@@ -849,7 +889,7 @@ function otherOf(chat) {
   return { id, name: (chat.names && chat.names[id]) || "?", photo: (chat.photos && chat.photos[id]) || "" };
 }
 
-function row({ title, last, time, active, group, photo, onClick }) {
+function row({ title, last, time, active, group, photo, badge, onClick }) {
   const li = document.createElement("li");
   const b = document.createElement("button");
   b.type = "button";
@@ -869,7 +909,15 @@ function row({ title, last, time, active, group, photo, onClick }) {
   const ls = document.createElement("div");
   ls.className = "last";
   ls.textContent = last || "";
-  meta.append(top, ls);
+  if (badge) {
+    const lw = document.createElement("div");
+    lw.className = "lastrow";
+    const bd = document.createElement("span");
+    bd.className = "badge";
+    bd.textContent = badge > 99 ? "99+" : String(badge);
+    lw.append(ls, bd);
+    meta.append(top, lw);
+  } else meta.append(top, ls);
   b.append(av, meta);
   b.addEventListener("click", onClick);
   li.append(b);
@@ -880,6 +928,16 @@ function renderList(err) {
   if (!profile) return;
   const ul = $("chatList");
   ul.replaceChildren();
+  if ("Notification" in window && Notification.permission === "default") {
+    const li = document.createElement("li");
+    li.className = "notice";
+    const nb = document.createElement("button");
+    nb.type = "button";
+    nb.textContent = "🔔 " + t("notifOn");
+    nb.addEventListener("click", () => { Notification.requestPermission().then(() => renderList()).catch(() => {}); });
+    li.append(nb);
+    ul.append(li);
+  }
   const items = [...chats.values()].filter((c) => !searchQ || otherOf(c).name.toLowerCase().includes(searchQ)).sort((a, b) => {
     const ta = dateOf(a.updatedAt), tb = dateOf(b.updatedAt);
     return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
@@ -891,6 +949,7 @@ function renderList(err) {
       last: (c.from === profile.uid ? t("you") + " : " : "") + (c.last || ""),
       time: listTime(dateOf(c.updatedAt)),
       photo: o.photo,
+      badge: unread[c.id] || 0,
       active: current && current.id === c.id,
       onClick: () => openDirect(o.id, o.name, o.photo)
     }));
@@ -957,7 +1016,7 @@ function refreshChatHeader() {
     setAvatar($("chatAvatar"), t("general"), "", true);
   } else {
     $("chatTitle").textContent = current.title;
-    $("chatSub").textContent = t("privateSub");
+    $("chatSub").textContent = presenceText();
     $("btnCall").hidden = $("btnVideo").hidden = !current.direct;
     setAvatar($("chatAvatar"), current.title, current.photo, false);
   }
@@ -970,6 +1029,8 @@ function openChat(c) {
   replyTo = null;
   justOpened = true;
   renderReplyBar();
+  markRead(c.id);
+  setupPresence(c);
   refreshChatHeader();
   $("empty").hidden = true;
   $("chat").hidden = false;
@@ -990,6 +1051,7 @@ function openChat(c) {
 
 $("back").addEventListener("click", () => {
   stopRec(true);
+  if (unsubPeer) { unsubPeer(); unsubPeer = null; }
   $("app").classList.remove("chat-open");
   current = null;
   lastDocs = [];
@@ -1607,6 +1669,124 @@ $("cCam").addEventListener("click", () => {
   const off = tr.some((x) => x.enabled);
   tr.forEach((x) => { x.enabled = !off; });
   $("cCam").classList.toggle("off", off);
+});
+
+/* ---------- Présence en ligne ---------- */
+function beat() {
+  if (!profile || document.hidden) return;
+  updateDoc(doc(db, "users", profile.uid), { lastSeen: serverTimestamp() }).catch(() => {});
+}
+function presenceText() {
+  if (!peerSeen) return t("privateSub");
+  if (Date.now() - peerSeen < 100000) return "● " + t("online");
+  const d = new Date(peerSeen);
+  const w = sameDay(d, new Date()) ? hhmm(d) : dayLabel(d) + " " + hhmm(d);
+  return t("lastSeen", { t: w });
+}
+function setupPresence(c) {
+  if (unsubPeer) { unsubPeer(); unsubPeer = null; }
+  peerSeen = 0;
+  if (!c.direct) return;
+  const peerId = c.direct.members.find((m) => m !== profile.uid);
+  unsubPeer = onSnapshot(doc(db, "users", peerId), (snap) => {
+    if (!current || current.id !== c.id) return;
+    const d = snap.exists() ? snap.data({ serverTimestamps: "estimate" }) : null;
+    const ts = d && dateOf(d.lastSeen);
+    peerSeen = ts ? ts.getTime() : 0;
+    refreshChatHeader();
+  }, () => {});
+}
+
+/* ---------- Notifications et messages non lus ---------- */
+function storeKey() { return "senmessage-unread-" + (profile ? profile.uid : ""); }
+function loadUnread() {
+  unread = {}; readAt = {};
+  try { const o = JSON.parse(localStorage.getItem(storeKey()) || "{}"); unread = o.unread || {}; readAt = o.readAt || {}; } catch (e) {}
+  updateBadge();
+}
+function saveUnread() { try { localStorage.setItem(storeKey(), JSON.stringify({ unread, readAt })); } catch (e) {} }
+function updateBadge() {
+  const n = Object.values(unread).reduce((a, b) => a + (b || 0), 0);
+  const el = $("chatBadge");
+  el.hidden = !n;
+  el.textContent = n > 99 ? "99+" : String(n);
+  document.title = (n ? "(" + n + ") " : "") + "SenMessage";
+}
+function markRead(id) {
+  const c = chats.get(id);
+  const ts = c && dateOf(c.updatedAt);
+  if (ts) readAt[id] = Math.max(readAt[id] || 0, ts.getTime());
+  if (unread[id]) delete unread[id];
+  saveUnread();
+  updateBadge();
+}
+function beep() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.08, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.25);
+    o.start(); o.stop(ac.currentTime + 0.26);
+  } catch (e) {}
+}
+let iconUrl = "";
+async function sysNotify(title, body, chatId) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  if (!iconUrl) { try { iconUrl = makeIcon(192); } catch (e) {} }
+  const opts = { body, tag: chatId, icon: iconUrl, data: { chatId } };
+  try {
+    const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration());
+    if (reg && reg.showNotification) { await reg.showNotification(title, opts); return; }
+  } catch (e) {}
+  try { const n = new Notification(title, opts); n.onclick = () => { window.focus(); openFromNotif(chatId); n.close(); }; } catch (e) {}
+}
+function openFromNotif(chatId) {
+  const c = chats.get(chatId);
+  if (!c) return;
+  const o = otherOf(c);
+  setTab("chats");
+  openDirect(o.id, o.name, o.photo);
+}
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.chatId) openFromNotif(e.data.chatId); });
+let toastTimer = 0;
+function showToast(c) {
+  const o = otherOf(c);
+  setAvatar($("toAv"), o.name, o.photo, false);
+  $("toName").textContent = o.name;
+  $("toText").textContent = c.last || t("newMsgFrom");
+  $("toast").hidden = false;
+  $("toast").onclick = () => { $("toast").hidden = true; openFromNotif(c.id); };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, 4500);
+}
+function handleChatChanges(snap) {
+  snap.docChanges().forEach((ch) => {
+    if (ch.type === "removed") return;
+    const c = { id: ch.doc.id, ...ch.doc.data({ serverTimestamps: "estimate" }) };
+    if (c.from === profile.uid) return;
+    const ts = dateOf(c.updatedAt);
+    const ms = ts ? ts.getTime() : 0;
+    const watching = current && current.id === c.id && !document.hidden;
+    if (watching) { readAt[c.id] = Math.max(readAt[c.id] || 0, ms); delete unread[c.id]; return; }
+    if (ms <= (readAt[c.id] || 0)) return;
+    if (!chatsInit) { if (!unread[c.id]) unread[c.id] = 1; return; }
+    unread[c.id] = (unread[c.id] || 0) + 1;
+    if (document.hidden) sysNotify(otherOf(c).name, c.last || t("newMsgFrom"), c.id);
+    else showToast(c);
+    beep();
+    try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+  });
+  chatsInit = true;
+  saveUnread();
+  updateBadge();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !profile) return;
+  beat();
+  if (current) markRead(current.id);
+  renderList();
 });
 
 applyI18n();
