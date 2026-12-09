@@ -119,6 +119,14 @@
   .msg .info { display: flex; justify-content: flex-end; gap: 5px; font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
   .msg .tick { color: var(--accent); font-weight: 700; }
 
+  .voice { display: flex; align-items: center; gap: 8px; min-width: 210px; padding: 2px 0 4px; }
+  .vplay { width: 36px; height: 36px; border: 0; border-radius: 50%; flex: none; background: var(--brand); color: #fff; font-size: 13px; display: grid; place-items: center; }
+  .vbar { flex: 1; min-width: 0; accent-color: var(--accent); }
+  .vtime { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+  #recbar { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 8px; min-width: 0; }
+  .recdot { width: 12px; height: 12px; border-radius: 50%; background: #e53935; flex: none; }
+  #recTime { font-variant-numeric: tabular-nums; font-weight: 700; }
+  #recLabel { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #replybar { display: flex; align-items: center; gap: 8px; padding: 6px max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px)); background: var(--panel); border-top: 1px solid var(--line); }
   #replybar .q { flex: 1; min-width: 0; border-left: 3px solid var(--accent); padding-left: 8px; font-size: 13px; }
   #replybar .q b { display: block; color: var(--accent); font-size: 12px; }
@@ -161,6 +169,8 @@
     .msg { max-width: 86%; }
   }
   @media (prefers-reduced-motion: no-preference) {
+    .recdot { animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: .25; } }
     .msg { animation: pop .14s ease-out; }
     @keyframes pop { from { transform: translateY(4px); opacity: 0; } to { transform: none; opacity: 1; } }
   }
@@ -245,6 +255,13 @@
         </button>
         <input type="file" id="file" accept="image/*" hidden>
         <input id="text" maxlength="2000" data-i18n-ph="msgPh" data-i18n-label="msgPh">
+        <div id="recbar" hidden><span class="recdot"></span><span id="recTime">0:00</span><span id="recLabel" data-i18n="recording"></span></div>
+        <button class="icon-btn plain" id="btnMic" type="button" data-i18n-label="voice">
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button class="icon-btn plain" id="recCancel" type="button" data-i18n-label="cancel" hidden>
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
         <button id="send" type="submit" data-i18n-label="send">
           <svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z"/></svg>
         </button>
@@ -356,7 +373,12 @@ const T = {
     noStatus: "Amul statut bu bees ci sa xarit yi.",
     statusErr: "Mënuma yónnee statut bi.",
     theme: "Leer / Lëndëm",
-    close: "Tëj"
+    close: "Tëj",
+    voice: "Baat",
+    voiceLabel: "Baat",
+    recording: "Di duxal baat…",
+    micErr: "Mënuma jëfandikoo mikro bi. Nanga ko may (autoriser).",
+    voiceLong: "Baat bi yàgg na lool (2 simili ba pare)."
   },
   fr: {
     loginText: "Discutez en temps réel avec vos amis. Connectez-vous avec votre compte Google pour commencer.",
@@ -408,7 +430,12 @@ const T = {
     noStatus: "Aucun statut récent de vos contacts.",
     statusErr: "Impossible de publier le statut.",
     theme: "Thème clair / sombre",
-    close: "Fermer"
+    close: "Fermer",
+    voice: "Message vocal",
+    voiceLabel: "Message vocal",
+    recording: "Enregistrement…",
+    micErr: "Impossible d'utiliser le micro. Autorisez-le dans le navigateur.",
+    voiceLong: "Le message vocal est trop long (2 minutes maximum)."
   }
 };
 
@@ -747,6 +774,7 @@ function refreshChatHeader() {
 }
 
 function openChat(c) {
+  if (typeof stopRec === "function") stopRec(true);
   current = c;
   lastDocs = [];
   replyTo = null;
@@ -771,6 +799,7 @@ function openChat(c) {
 }
 
 $("back").addEventListener("click", () => {
+  stopRec(true);
   $("app").classList.remove("chat-open");
   current = null;
   lastDocs = [];
@@ -825,6 +854,7 @@ function rerenderMsgs() {
       im.addEventListener("click", (ev) => { ev.stopPropagation(); $("viewerImg").src = m.img; $("viewer").hidden = false; });
       el.append(im);
     }
+    if (typeof m.audio === "string" && m.audio.startsWith("data:audio/")) el.append(audioPlayer(m));
     if (m.text) {
       const tx = document.createElement("span");
       tx.className = "t";
@@ -871,7 +901,7 @@ function openSheet(m) {
   $("sheet").hidden = false;
 }
 function setReply(m) {
-  const txt = m.text || (m.img ? "📷 " + t("photoLabel") : "");
+  const txt = m.text || (m.audio ? "🎤 " + t("voiceLabel") : m.img ? "📷 " + t("photoLabel") : "");
   replyTo = { name: m.from === profile.uid ? t("you") : (m.name || "?"), text: txt.slice(0, 80) };
   renderReplyBar();
   $("text").focus();
@@ -889,17 +919,18 @@ async function removeMsg(m) {
 $("viewer").addEventListener("click", () => { $("viewer").hidden = true; $("viewerImg").removeAttribute("src"); });
 
 /* ---------- Envoi : texte et photos ---------- */
-async function sendMessage({ text, img }) {
+async function sendMessage({ text, img, audio, dur }) {
   const c = current;
   if (!c) return;
   const data = { from: profile.uid, name: profile.name, text: text || "", ts: serverTimestamp() };
   if (img) data.img = img;
+  if (audio) { data.audio = audio; data.dur = dur || 0; }
   if (replyTo) data.replyTo = replyTo;
   replyTo = null;
   renderReplyBar();
   try {
     if (c.direct) {
-      const preview = text ? text : "📷 " + t("photoLabel");
+      const preview = text ? text : audio ? "🎤 " + t("voiceLabel") : "📷 " + t("photoLabel");
       await setDoc(doc(db, "chats", c.id), {
         ...c.direct, last: preview.slice(0, 120), from: profile.uid, updatedAt: serverTimestamp()
       }, { merge: true });
@@ -1082,6 +1113,101 @@ $("stDel").addEventListener("click", async () => {
   $("stView").hidden = true;
   stOpen = null;
 });
+
+/* ---------- Messages vocaux ---------- */
+const audios = new Map();
+const fmtT = (n) => { n = Math.max(0, Math.round(n || 0)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); };
+function audioPlayer(m) {
+  let a = audios.get(m.id);
+  if (!a) { a = new Audio(m.audio); a.preload = "metadata"; audios.set(m.id, a); }
+  const w = document.createElement("div");
+  w.className = "voice";
+  w.addEventListener("click", (e) => e.stopPropagation());
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "vplay";
+  b.setAttribute("aria-label", t("voiceLabel"));
+  const bar = document.createElement("input");
+  bar.type = "range"; bar.min = 0; bar.max = 100; bar.value = 0; bar.className = "vbar";
+  const tm = document.createElement("span");
+  tm.className = "vtime";
+  const total = () => (a.duration && isFinite(a.duration) ? a.duration : (m.dur || 0));
+  const upd = () => {
+    const d = total();
+    bar.value = d ? Math.min(100, (a.currentTime / d) * 100) : 0;
+    tm.textContent = fmtT(a.paused && a.currentTime === 0 ? d : a.currentTime);
+  };
+  a.ontimeupdate = upd;
+  a.onended = () => { a.currentTime = 0; b.textContent = "▶"; upd(); };
+  a.onplay = () => { b.textContent = "❚❚"; };
+  a.onpause = () => { b.textContent = "▶"; };
+  b.textContent = a.paused ? "▶" : "❚❚";
+  upd();
+  b.addEventListener("click", () => {
+    if (a.paused) { audios.forEach((x) => { if (x !== a) x.pause(); }); a.play().catch(() => {}); }
+    else a.pause();
+  });
+  bar.addEventListener("input", () => { const d = total(); if (d) { try { a.currentTime = (bar.value / 100) * d; } catch (e) {} } });
+  w.append(b, bar, tm);
+  return w;
+}
+
+let rec = null;
+function setRecUI(on) {
+  $("recbar").hidden = !on;
+  $("recCancel").hidden = !on;
+  $("text").hidden = on;
+  $("btnMic").hidden = on;
+  $("btnAttach").hidden = on;
+  if (on) $("recTime").textContent = "0:00";
+}
+function stopRec(cancel) {
+  if (!rec) return;
+  rec.cancel = !!cancel;
+  try { rec.mr.stop(); } catch (e) { rec = null; setRecUI(false); }
+}
+function blobToDataURL(blob) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+}
+async function startRec() {
+  if (!current || rec) return;
+  if (!navigator.mediaDevices || !window.MediaRecorder) { showErr(t("micErr")); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { showErr(t("micErr")); return; }
+  const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((x) => MediaRecorder.isTypeSupported(x)) || "";
+  let mr;
+  try { mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 }); }
+  catch (e) { stream.getTracks().forEach((x) => x.stop()); showErr(t("micErr")); return; }
+  const r = { mr, chunks: [], t0: Date.now(), cancel: false, timer: 0 };
+  mr.ondataavailable = (e) => { if (e.data && e.data.size) r.chunks.push(e.data); };
+  mr.onstop = async () => {
+    clearInterval(r.timer);
+    stream.getTracks().forEach((x) => x.stop());
+    rec = null;
+    setRecUI(false);
+    if (r.cancel) return;
+    const dur = Math.round((Date.now() - r.t0) / 1000);
+    if (dur < 1 || !r.chunks.length) return;
+    const blob = new Blob(r.chunks, { type: mr.mimeType || mime || "audio/webm" });
+    try {
+      const url = await blobToDataURL(blob);
+      if (url.length > 800000) { showErr(t("voiceLong")); return; }
+      await sendMessage({ text: "", audio: url, dur });
+    } catch (e) { showErr(t("sendErr")); }
+  };
+  rec = r;
+  mr.start();
+  setRecUI(true);
+  r.timer = setInterval(() => {
+    const sec = (Date.now() - r.t0) / 1000;
+    $("recTime").textContent = fmtT(sec);
+    if (sec >= 120) stopRec(false);
+  }, 250);
+}
+$("btnMic").addEventListener("click", startRec);
+$("recCancel").addEventListener("click", () => stopRec(true));
+$("composer").addEventListener("submit", (e) => { if (rec) { e.preventDefault(); stopRec(false); } }, true);
 
 applyI18n();
 </script>
