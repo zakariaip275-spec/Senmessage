@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+<script>try{var th=localStorage.getItem('senmessage-theme');if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
 <style>
   :root {
     --brand: #0b6b57;
@@ -24,8 +25,9 @@
     --danger: #b3261e;
     --font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
+  @media all {
+    :root[data-theme="dark"] {
+      color-scheme: dark;
       --brand: #0f8a70;
       --bg: #0f1613;
       --panel: #17211d;
@@ -83,7 +85,7 @@
   #newForm .primary { padding: 10px 14px; font-size: 15px; }
   #formNote { grid-column: 1 / -1; font-size: 13px; color: var(--danger); }
 
-  #chatList { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
+  #chatList, #statusList { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
   .row { display: flex; gap: 12px; align-items: center; width: 100%; padding: 11px 14px; border: 0; background: transparent; text-align: left; border-bottom: 1px solid var(--line); }
   .row:hover, .row.active { background: var(--bg); }
   .row .meta { flex: 1; min-width: 0; }
@@ -91,6 +93,10 @@
   .row .top strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15.5px; }
   .row .top time { font-size: 12px; color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
   .row .last { color: var(--muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  #tabs { display: flex; background: var(--brand); padding: 0 8px; }
+  .tab { flex: 1; border: 0; border-bottom: 3px solid transparent; background: transparent; color: rgba(255,255,255,.75); padding: 11px 8px; font-weight: 700; font-size: 14px; }
+  .tab.active { color: #fff; border-bottom-color: #fff; }
+  .ring { box-shadow: 0 0 0 2.5px var(--panel), 0 0 0 5px var(--accent); }
   .side-note { padding: 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 
   #main { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--chat-bg); }
@@ -128,6 +134,21 @@
   #sheetBox button { padding: 15px 16px; border: 0; background: transparent; text-align: left; font-size: 16px; border-radius: 10px; }
   #sheetBox button:hover { background: var(--bg); }
   #sheetBox button.danger { color: var(--danger); }
+  #stModal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+  #stBox { width: min(100%, 480px); background: var(--panel); border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+  #stBox h2 { margin: 0; font-size: 18px; }
+  #stPrev { max-width: 100%; max-height: 220px; border-radius: 10px; object-fit: contain; justify-self: start; }
+  .st-actions { display: flex; gap: 8px; }
+  .st-actions button { flex: 1; }
+  .ghost { border: 1.5px solid var(--line); background: transparent; border-radius: 10px; padding: 12px 14px; font-weight: 600; }
+  #stView { position: fixed; inset: 0; background: #0b1410; color: #fff; z-index: 30; display: flex; flex-direction: column; }
+  #stView header { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; }
+  #stView .who { flex: 1; min-width: 0; line-height: 1.25; }
+  #stView .who small { opacity: .75; display: block; }
+  #stBody { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 12px 16px; text-align: center; overflow: auto; }
+  #stBody img { max-width: 100%; max-height: 70dvh; object-fit: contain; border-radius: 8px; }
+  #stBody p { margin: 0; font-size: 22px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; }
+  #stDel { margin: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 10px; padding: 12px; background: rgba(255,255,255,.14); color: #ff9c94; font-weight: 700; }
   #viewer { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: grid; place-items: center; z-index: 30; padding: 12px; }
   #viewer img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
@@ -174,6 +195,9 @@
       <span class="avatar" id="meAvatar"></span>
       <div class="who"><strong id="meName"></strong><small data-i18n="connected"></small></div>
       <button class="langbtn" type="button" aria-label="Wolof / Français"></button>
+      <button class="icon-btn" id="btnTheme" type="button" data-i18n-label="theme">
+        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
       <button class="icon-btn" id="btnNew" type="button" data-i18n-label="newChat">
         <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       </button>
@@ -186,7 +210,12 @@
       <button class="primary" type="submit" data-i18n="open"></button>
       <div id="formNote" hidden></div>
     </form>
+    <nav id="tabs">
+      <button class="tab active" id="tabChats" type="button" data-i18n="tabChats"></button>
+      <button class="tab" id="tabStatus" type="button" data-i18n="tabStatus"></button>
+    </nav>
     <ul id="chatList"></ul>
+    <ul id="statusList" hidden></ul>
   </aside>
 
   <main id="main">
@@ -225,6 +254,31 @@
 </div>
 
 <div id="sheet" hidden><div id="sheetBox"></div></div>
+<div id="stModal" hidden>
+  <form id="stBox">
+    <h2 data-i18n="newStatus"></h2>
+    <input class="field" id="stText" maxlength="300" autocomplete="off" data-i18n-ph="statusPh" data-i18n-label="statusPh">
+    <img id="stPrev" alt="" hidden>
+    <input type="file" id="stFile" accept="image/*" hidden>
+    <button class="ghost" id="stPick" type="button" data-i18n="attach"></button>
+    <p class="hint" id="stErr" hidden></p>
+    <div class="st-actions">
+      <button class="ghost" id="stCancel" type="button" data-i18n="cancel"></button>
+      <button class="primary" type="submit" data-i18n="publish"></button>
+    </div>
+  </form>
+</div>
+<div id="stView" hidden>
+  <header>
+    <span class="avatar" id="stAv"></span>
+    <div class="who"><strong id="stName"></strong><small id="stWhen"></small></div>
+    <button class="icon-btn" id="stClose" type="button" data-i18n-label="close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div id="stBody"></div>
+  <button id="stDel" type="button" data-i18n="del" hidden></button>
+</div>
 <div id="viewer" hidden><img id="viewerImg" alt=""></div>
 
 <script type="module">
@@ -290,7 +344,19 @@ const T = {
     logout: "Génn",
     you: "Yaw",
     photoLabel: "Nataal",
-    back: "Dellu"
+    back: "Dellu",
+    tabChats: "Waxtaan",
+    tabStatus: "Statut",
+    myStatus: "Sama statut",
+    tapAdd: "Bësal ngir yokk",
+    tapView: "Bësal ngir gis",
+    newStatus: "Statut bu bees",
+    statusPh: "Bindal lenn ci sa statut",
+    publish: "Yónnee",
+    noStatus: "Amul statut bu bees ci sa xarit yi.",
+    statusErr: "Mënuma yónnee statut bi.",
+    theme: "Leer / Lëndëm",
+    close: "Tëj"
   },
   fr: {
     loginText: "Discutez en temps réel avec vos amis. Connectez-vous avec votre compte Google pour commencer.",
@@ -330,7 +396,19 @@ const T = {
     logout: "Se déconnecter",
     you: "Vous",
     photoLabel: "Photo",
-    back: "Retour"
+    back: "Retour",
+    tabChats: "Discussions",
+    tabStatus: "Statut",
+    myStatus: "Mon statut",
+    tapAdd: "Appuyez pour ajouter",
+    tapView: "Appuyez pour voir",
+    newStatus: "Nouveau statut",
+    statusPh: "Écrivez quelque chose",
+    publish: "Publier",
+    noStatus: "Aucun statut récent de vos contacts.",
+    statusErr: "Impossible de publier le statut.",
+    theme: "Thème clair / sombre",
+    close: "Fermer"
   }
 };
 
@@ -355,6 +433,10 @@ let replyTo = null;
 let justOpened = false;
 let unsubChats = null;
 let unsubMsgs = null;
+let unsubSt = null;
+let statuses = new Map();
+let tab = "chats";
+let stImg = "";
 
 /* ---------- Outils ---------- */
 const initial = (s) => ((s || "").trim()[0] || "?");
@@ -443,6 +525,7 @@ function applyI18n() {
   document.querySelectorAll(".langbtn").forEach((b) => { b.textContent = lang === "wo" ? "FR" : "WO"; });
   if (profile) {
     renderList();
+    renderStatus();
     if (current) { refreshChatHeader(); rerenderMsgs(); renderReplyBar(); }
   }
 }
@@ -520,6 +603,8 @@ $("btnOut").addEventListener("click", () => { signOut(auth); });
 function cleanup() {
   if (unsubChats) { unsubChats(); unsubChats = null; }
   if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+  if (unsubSt) { unsubSt(); unsubSt = null; }
+  statuses = new Map();
   profile = null; current = null; chats = new Map(); lastDocs = []; replyTo = null;
 }
 
@@ -537,7 +622,15 @@ function startApp() {
     chats = new Map();
     snap.forEach((d) => chats.set(d.id, { id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
     renderList();
+    renderStatus();
   }, () => renderList(true));
+  if (unsubSt) unsubSt();
+  unsubSt = onSnapshot(collection(db, "statuses"), (snap) => {
+    statuses = new Map();
+    snap.forEach((d) => statuses.set(d.id, { id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    renderStatus();
+  }, () => {});
+  setTab("chats");
   renderList();
 }
 
@@ -577,11 +670,6 @@ function renderList(err) {
   if (!profile) return;
   const ul = $("chatList");
   ul.replaceChildren();
-  ul.append(row({
-    title: t("general"), last: t("generalLast"), group: true,
-    active: current && current.id === "general",
-    onClick: () => openChat({ id: "general", kind: "general" })
-  }));
   const items = [...chats.values()].sort((a, b) => {
     const ta = dateOf(a.updatedAt), tb = dateOf(b.updatedAt);
     return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
@@ -604,6 +692,7 @@ function renderList(err) {
 }
 
 $("btnNew").addEventListener("click", () => {
+  setTab("chats");
   const f = $("newForm");
   f.hidden = !f.hidden;
   $("formNote").hidden = true;
@@ -867,6 +956,131 @@ $("file").addEventListener("change", async () => {
   } catch (err) {
     showErr(t("photoErr"));
   }
+});
+
+/* ---------- Thème clair / sombre ---------- */
+function applyTheme(th) {
+  document.documentElement.setAttribute("data-theme", th);
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", th === "dark" ? "#0f8a70" : "#0b6b57");
+}
+$("btnTheme").addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("senmessage-theme", next); } catch (e) {}
+});
+
+/* ---------- Onglets ---------- */
+function setTab(n) {
+  tab = n;
+  $("chatList").hidden = n !== "chats";
+  $("statusList").hidden = n !== "status";
+  $("tabChats").classList.toggle("active", n === "chats");
+  $("tabStatus").classList.toggle("active", n === "status");
+  if (n !== "chats") $("newForm").hidden = true;
+}
+$("tabChats").addEventListener("click", () => setTab("chats"));
+$("tabStatus").addEventListener("click", () => setTab("status"));
+
+/* ---------- Statuts (24 heures) ---------- */
+const stActive = (s) => { const d = dateOf(s.ts); return !!d && Date.now() - d.getTime() < 864e5; };
+function renderStatus() {
+  if (!profile) return;
+  const ul = $("statusList");
+  ul.replaceChildren();
+  const mine = statuses.get(profile.uid);
+  const mineOk = !!mine && stActive(mine);
+  ul.append(row({
+    title: t("myStatus"), last: mineOk ? t("tapView") : t("tapAdd"),
+    time: mineOk ? listTime(dateOf(mine.ts)) : "", photo: profile.photo,
+    onClick: () => (mineOk ? openStatus(mine) : openStModal())
+  }));
+  if (mineOk) ul.append(row({ title: t("newStatus"), last: "", photo: "", onClick: openStModal }));
+  const contacts = new Set([...chats.values()].map((c) => otherOf(c).id));
+  const list = [...statuses.values()]
+    .filter((s) => s.id !== profile.uid && contacts.has(s.id) && stActive(s))
+    .sort((a, b) => dateOf(b.ts) - dateOf(a.ts));
+  for (const s of list) {
+    ul.append(row({
+      title: s.name || "?", last: s.text || "📷 " + t("photoLabel"),
+      time: listTime(dateOf(s.ts)), photo: s.photo, onClick: () => openStatus(s)
+    }));
+  }
+  if (!list.length) {
+    const n = document.createElement("li");
+    n.className = "side-note";
+    n.textContent = t("noStatus");
+    ul.append(n);
+  }
+}
+function openStModal() {
+  stImg = "";
+  $("stText").value = "";
+  $("stPrev").hidden = true;
+  $("stErr").hidden = true;
+  $("stModal").hidden = false;
+  $("stText").focus();
+}
+$("stCancel").addEventListener("click", () => { $("stModal").hidden = true; });
+$("stModal").addEventListener("click", (e) => { if (e.target === $("stModal")) $("stModal").hidden = true; });
+$("stPick").addEventListener("click", () => $("stFile").click());
+$("stFile").addEventListener("change", async () => {
+  const f = $("stFile").files[0];
+  $("stFile").value = "";
+  if (!f) return;
+  try {
+    stImg = await shrink(f);
+    $("stPrev").src = stImg;
+    $("stPrev").hidden = false;
+    $("stErr").hidden = true;
+  } catch (e) {
+    $("stErr").textContent = t("photoErr");
+    $("stErr").hidden = false;
+  }
+});
+$("stBox").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("stText").value.trim();
+  if (!text && !stImg) return;
+  try {
+    await setDoc(doc(db, "statuses", profile.uid), {
+      uid: profile.uid, name: profile.name, photo: profile.photo || "",
+      text, img: stImg, ts: serverTimestamp()
+    });
+    $("stModal").hidden = true;
+  } catch (err) {
+    $("stErr").textContent = t("statusErr");
+    $("stErr").hidden = false;
+  }
+});
+let stOpen = null;
+function openStatus(s) {
+  stOpen = s;
+  setAvatar($("stAv"), s.name, s.photo, false);
+  $("stName").textContent = s.id === profile.uid ? t("myStatus") : (s.name || "?");
+  const d = dateOf(s.ts);
+  $("stWhen").textContent = d ? dayLabel(d) + " · " + hhmm(d) : "";
+  const body = $("stBody");
+  body.replaceChildren();
+  if (typeof s.img === "string" && s.img.startsWith("data:image/")) {
+    const im = document.createElement("img");
+    im.alt = t("photoLabel");
+    im.src = s.img;
+    body.append(im);
+  }
+  if (s.text) {
+    const p = document.createElement("p");
+    p.textContent = s.text;
+    body.append(p);
+  }
+  $("stDel").hidden = s.id !== profile.uid;
+  $("stView").hidden = false;
+}
+$("stClose").addEventListener("click", () => { $("stView").hidden = true; stOpen = null; });
+$("stDel").addEventListener("click", async () => {
+  try { await deleteDoc(doc(db, "statuses", profile.uid)); } catch (e) {}
+  $("stView").hidden = true;
+  stOpen = null;
 });
 
 applyI18n();
