@@ -72,7 +72,7 @@
   .login-card .langbtn { justify-self: center; border: 1.5px solid var(--line); background: transparent; border-radius: 8px; padding: 4px 12px; font-size: 12px; font-weight: 700; color: var(--muted); }
 
   #app { height: 100dvh; display: grid; grid-template-columns: minmax(300px, 380px) 1fr; background: var(--panel); }
-  #side { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--line); background: var(--panel); }
+  #side { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--line); background: var(--panel); }
   .bar { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)); background: var(--brand); color: var(--brand-ink); min-height: 62px; }
   .bar .avatar { width: 38px; height: 38px; font-size: 15px; background: #cfeee3; color: #06382c; }
   .bar .who { flex: 1; min-width: 0; line-height: 1.25; }
@@ -80,12 +80,12 @@
   .bar .who small { display: block; opacity: .85; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bar .langbtn { border: 1.5px solid rgba(255,255,255,.6); background: transparent; color: inherit; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
 
-  #newForm { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bg); }
-  #newForm .field { padding: 10px 12px; }
-  #newForm .primary { padding: 10px 14px; font-size: 15px; }
-  #formNote { grid-column: 1 / -1; font-size: 13px; color: var(--danger); }
+  #searchWrap { position: relative; padding: 10px 12px 6px; background: var(--panel); }
+  #searchWrap svg { position: absolute; left: 26px; top: 50%; transform: translateY(-35%); width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+  #searchInput { width: 100%; padding: 11px 14px 11px 40px; font-size: 16px; border: 0; border-radius: 12px; background: var(--bg); }
+  #formNote { padding: 4px 4px 0; font-size: 13px; color: var(--danger); }
 
-  #chatList, #statusList { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
+  #chatList, #statusList { list-style: none; margin: 0; padding: 0 0 calc(92px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; flex: 1; min-height: 0; }
   .row { display: flex; gap: 12px; align-items: center; width: 100%; padding: 11px 14px; border: 0; background: transparent; text-align: left; border-bottom: 1px solid var(--line); }
   .row:hover, .row.active { background: var(--bg); }
   .row .meta { flex: 1; min-width: 0; }
@@ -93,9 +93,10 @@
   .row .top strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15.5px; }
   .row .top time { font-size: 12px; color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
   .row .last { color: var(--muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  #tabs { display: flex; background: var(--brand); padding: 0 8px; }
-  .tab { flex: 1; border: 0; border-bottom: 3px solid transparent; background: transparent; color: rgba(255,255,255,.75); padding: 11px 8px; font-weight: 700; font-size: 14px; }
-  .tab.active { color: #fff; border-bottom-color: #fff; }
+  #tabbar { position: absolute; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 4px; padding: 6px; border-radius: 999px; z-index: 5; background: var(--panel); background: color-mix(in srgb, var(--panel) 84%, transparent); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.18); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+  .tab { flex: 1; display: grid; justify-items: center; gap: 2px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); padding: 7px 8px 6px; font-size: 12px; font-weight: 700; }
+  .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.active { background: var(--bg); color: var(--brand); }
   .ring { box-shadow: 0 0 0 2.5px var(--panel), 0 0 0 5px var(--accent); }
   .side-note { padding: 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 
@@ -205,10 +206,10 @@
   :root[data-theme="glass"] #app { background: transparent; }
   :root[data-theme="glass"] #side,
   :root[data-theme="glass"] .bar,
-  :root[data-theme="glass"] #tabs,
+  :root[data-theme="glass"] #tabbar,
   :root[data-theme="glass"] #composer,
   :root[data-theme="glass"] #replybar,
-  :root[data-theme="glass"] #newForm,
+  :root[data-theme="glass"] #searchWrap,
   :root[data-theme="glass"] .login-card,
   :root[data-theme="glass"] #sheetBox,
   :root[data-theme="glass"] #stBox,
@@ -218,8 +219,11 @@
     backdrop-filter: blur(22px) saturate(170%);
   }
   :root[data-theme="glass"] #side { border-right: 1px solid rgba(255,255,255,.3); }
-  :root[data-theme="glass"] .bar,
-  :root[data-theme="glass"] #tabs { background: rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.28); }
+  :root[data-theme="glass"] .bar { background: rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.28); }
+  :root[data-theme="glass"] #tabbar { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 12px 34px rgba(0,0,0,.28); }
+  :root[data-theme="glass"] .tab.active { background: rgba(255,255,255,.26); color: #fff; }
+  :root[data-theme="glass"] #searchWrap { background: transparent; }
+  :root[data-theme="glass"] #searchInput { background: rgba(255,255,255,.18); }
   :root[data-theme="glass"] .login-card,
   :root[data-theme="glass"] #sheetBox,
   :root[data-theme="glass"] #stBox { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 18px 50px rgba(0,0,0,.28); }
@@ -284,17 +288,23 @@
         <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
       </button>
     </header>
-    <form id="newForm" hidden>
-      <input class="field" id="friendInput" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" data-i18n-ph="friendPh" data-i18n-label="friendPh">
-      <button class="primary" type="submit" data-i18n="open"></button>
+    <div id="searchWrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-i18n-ph="searchPh" data-i18n-label="searchPh">
       <div id="formNote" hidden></div>
-    </form>
-    <nav id="tabs">
-      <button class="tab active" id="tabChats" type="button" data-i18n="tabChats"></button>
-      <button class="tab" id="tabStatus" type="button" data-i18n="tabStatus"></button>
-    </nav>
+    </div>
     <ul id="chatList"></ul>
     <ul id="statusList" hidden></ul>
+    <nav id="tabbar">
+      <button class="tab active" id="tabChats" type="button">
+        <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>
+        <span data-i18n="tabChats"></span>
+      </button>
+      <button class="tab" id="tabStatus" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3a9 9 0 0 1 7.8 4.5M21 12a9 9 0 0 1-4.5 7.8M12 21a9 9 0 0 1-7.8-4.5M3 12a9 9 0 0 1 4.5-7.8"/></svg>
+        <span data-i18n="tabStatus"></span>
+      </button>
+    </nav>
   </aside>
 
   <main id="main">
@@ -446,6 +456,9 @@ const T = {
     themeDark: "Lëndëm",
     themeGlass: "Liquid Glass",
     close: "Tëj",
+    searchPh: "Wut ab xarit",
+    searchUser: "Wut « {n} »",
+    searchHint: "Bësal ngir ubbi waxtaan bi",
     voice: "Baat",
     voiceLabel: "Baat",
     recording: "Di duxal baat…",
@@ -506,6 +519,9 @@ const T = {
     themeDark: "Sombre",
     themeGlass: "Liquid Glass",
     close: "Fermer",
+    searchPh: "Rechercher un ami",
+    searchUser: "Chercher « {n} »",
+    searchHint: "Appuyez pour ouvrir la discussion",
     voice: "Message vocal",
     voiceLabel: "Message vocal",
     recording: "Enregistrement…",
@@ -538,6 +554,7 @@ let unsubMsgs = null;
 let unsubSt = null;
 let statuses = new Map();
 let tab = "chats";
+let searchQ = "";
 let stImg = "";
 
 /* ---------- Outils ---------- */
@@ -772,7 +789,7 @@ function renderList(err) {
   if (!profile) return;
   const ul = $("chatList");
   ul.replaceChildren();
-  const items = [...chats.values()].sort((a, b) => {
+  const items = [...chats.values()].filter((c) => !searchQ || otherOf(c).name.toLowerCase().includes(searchQ)).sort((a, b) => {
     const ta = dateOf(a.updatedAt), tb = dateOf(b.updatedAt);
     return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
   });
@@ -790,21 +807,28 @@ function renderList(err) {
   const n = document.createElement("li");
   n.className = "side-note";
   if (err) { n.textContent = t("loadErr"); ul.append(n); }
-  else if (!items.length) { n.textContent = t("noChats"); ul.append(n); }
+  else if (!items.length && !searchQ) { n.textContent = t("noChats"); ul.append(n); }
+  if (searchQ && !err && ![...chats.values()].some((c) => otherOf(c).name.toLowerCase() === searchQ)) {
+    ul.append(row({ title: t("searchUser", { n: searchQ }), last: t("searchHint"), photo: "", onClick: () => findFriend(searchQ) }));
+  }
 }
 
 $("btnNew").addEventListener("click", () => {
   setTab("chats");
-  const f = $("newForm");
-  f.hidden = !f.hidden;
-  $("formNote").hidden = true;
-  if (!f.hidden) $("friendInput").focus();
+  $("searchInput").focus();
 });
-$("newForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
+$("searchInput").addEventListener("input", () => {
+  searchQ = $("searchInput").value.trim().toLowerCase();
+  $("formNote").hidden = true;
+  renderList();
+  renderStatus();
+});
+$("searchInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && searchQ) { e.preventDefault(); findFriend(searchQ); }
+});
+async function findFriend(lower) {
   const note = $("formNote");
   note.hidden = true;
-  const lower = $("friendInput").value.trim().toLowerCase();
   if (!lower) return;
   if (lower === profile.name) { note.textContent = t("selfChat"); note.hidden = false; return; }
   try {
@@ -813,14 +837,16 @@ $("newForm").addEventListener("submit", async (e) => {
     const uid = n.data().uid;
     const u = await getDoc(doc(db, "users", uid));
     const d = u.exists() ? u.data() : { name: lower, photo: "" };
-    $("friendInput").value = "";
-    $("newForm").hidden = true;
+    $("searchInput").value = "";
+    searchQ = "";
+    renderList();
+    renderStatus();
     openDirect(uid, d.name, d.photo || "");
   } catch (err) {
     note.textContent = t("loadErr");
     note.hidden = false;
   }
-});
+}
 
 /* ---------- Discussion ---------- */
 function openDirect(friendId, friendName, friendPhoto) {
@@ -1100,7 +1126,6 @@ function setTab(n) {
   $("statusList").hidden = n !== "status";
   $("tabChats").classList.toggle("active", n === "chats");
   $("tabStatus").classList.toggle("active", n === "status");
-  if (n !== "chats") $("newForm").hidden = true;
 }
 $("tabChats").addEventListener("click", () => setTab("chats"));
 $("tabStatus").addEventListener("click", () => setTab("status"));
@@ -1121,7 +1146,7 @@ function renderStatus() {
   if (mineOk) ul.append(row({ title: t("newStatus"), last: "", photo: "", onClick: openStModal }));
   const contacts = new Set([...chats.values()].map((c) => otherOf(c).id));
   const list = [...statuses.values()]
-    .filter((s) => s.id !== profile.uid && contacts.has(s.id) && stActive(s))
+    .filter((s) => s.id !== profile.uid && contacts.has(s.id) && stActive(s) && (!searchQ || (s.name || "").toLowerCase().includes(searchQ)))
     .sort((a, b) => dateOf(b.ts) - dateOf(a.ts));
   for (const s of list) {
     ul.append(row({
