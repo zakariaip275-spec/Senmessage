@@ -174,6 +174,75 @@
     .msg { animation: pop .14s ease-out; }
     @keyframes pop { from { transform: translateY(4px); opacity: 0; } to { transform: none; opacity: 1; } }
   }
+
+  /* ---------- Thème Liquid Glass ---------- */
+  :root[data-theme="glass"] {
+    color-scheme: dark;
+    --brand: rgba(255,255,255,.16);
+    --brand-ink: #ffffff;
+    --bg: rgba(255,255,255,.12);
+    --panel: rgba(255,255,255,.14);
+    --line: rgba(255,255,255,.28);
+    --ink: #ffffff;
+    --muted: rgba(255,255,255,.74);
+    --bubble-out: rgba(60,220,200,.34);
+    --bubble-in: rgba(255,255,255,.2);
+    --chat-bg: transparent;
+    --accent: #7ff3e4;
+    --danger: #ffb4ab;
+    --glass-grad: linear-gradient(135deg, #2fd6c3, #4f8cff);
+  }
+  :root[data-theme="glass"] body {
+    background-color: #0a1f3d;
+    background-image:
+      radial-gradient(circle at 12% 18%, #2dd4bf 0, transparent 42%),
+      radial-gradient(circle at 88% 12%, #6366f1 0, transparent 46%),
+      radial-gradient(circle at 75% 88%, #22d3ee 0, transparent 46%),
+      radial-gradient(circle at 8% 92%, #8b5cf6 0, transparent 42%);
+    background-attachment: fixed;
+  }
+  :root[data-theme="glass"] .screen { background: transparent; }
+  :root[data-theme="glass"] #app { background: transparent; }
+  :root[data-theme="glass"] #side,
+  :root[data-theme="glass"] .bar,
+  :root[data-theme="glass"] #tabs,
+  :root[data-theme="glass"] #composer,
+  :root[data-theme="glass"] #replybar,
+  :root[data-theme="glass"] #newForm,
+  :root[data-theme="glass"] .login-card,
+  :root[data-theme="glass"] #sheetBox,
+  :root[data-theme="glass"] #stBox,
+  :root[data-theme="glass"] .day,
+  :root[data-theme="glass"] .msg {
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+  }
+  :root[data-theme="glass"] #side { border-right: 1px solid rgba(255,255,255,.3); }
+  :root[data-theme="glass"] .bar,
+  :root[data-theme="glass"] #tabs { background: rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.28); }
+  :root[data-theme="glass"] .login-card,
+  :root[data-theme="glass"] #sheetBox,
+  :root[data-theme="glass"] #stBox { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 18px 50px rgba(0,0,0,.28); }
+  :root[data-theme="glass"] .msg { border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.14); }
+  :root[data-theme="glass"] .day { border: 1px solid rgba(255,255,255,.3); box-shadow: none; }
+  :root[data-theme="glass"] #composer,
+  :root[data-theme="glass"] #replybar { background: rgba(255,255,255,.14); border-top: 1px solid rgba(255,255,255,.28); }
+  :root[data-theme="glass"] #text,
+  :root[data-theme="glass"] .field { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.34); }
+  :root[data-theme="glass"] ::placeholder { color: rgba(255,255,255,.65); opacity: 1; }
+  :root[data-theme="glass"] .primary,
+  :root[data-theme="glass"] #send,
+  :root[data-theme="glass"] .vplay { background: var(--glass-grad); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 16px rgba(20,60,140,.35); }
+  :root[data-theme="glass"] .google,
+  :root[data-theme="glass"] .ghost { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); }
+  :root[data-theme="glass"] .row { border-bottom-color: rgba(255,255,255,.2); }
+  :root[data-theme="glass"] .row:hover,
+  :root[data-theme="glass"] .row.active { background: rgba(255,255,255,.16); }
+  :root[data-theme="glass"] .avatar { color: #06382c; }
+  :root[data-theme="glass"] .login-card .langbtn { border-color: rgba(255,255,255,.5); }
+  :root[data-theme="glass"] #sheet,
+  :root[data-theme="glass"] #stModal { background: rgba(5,15,40,.45); }
+  .theme-opt { display: flex; align-items: center; justify-content: space-between; }
 </style>
 </head>
 <body>
@@ -372,7 +441,10 @@ const T = {
     publish: "Yónnee",
     noStatus: "Amul statut bu bees ci sa xarit yi.",
     statusErr: "Mënuma yónnee statut bi.",
-    theme: "Leer / Lëndëm",
+    theme: "Melo",
+    themeLight: "Leer",
+    themeDark: "Lëndëm",
+    themeGlass: "Liquid Glass",
     close: "Tëj",
     voice: "Baat",
     voiceLabel: "Baat",
@@ -429,7 +501,10 @@ const T = {
     publish: "Publier",
     noStatus: "Aucun statut récent de vos contacts.",
     statusErr: "Impossible de publier le statut.",
-    theme: "Thème clair / sombre",
+    theme: "Thème",
+    themeLight: "Clair",
+    themeDark: "Sombre",
+    themeGlass: "Liquid Glass",
     close: "Fermer",
     voice: "Message vocal",
     voiceLabel: "Message vocal",
@@ -993,12 +1068,29 @@ $("file").addEventListener("change", async () => {
 function applyTheme(th) {
   document.documentElement.setAttribute("data-theme", th);
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute("content", th === "dark" ? "#0f8a70" : "#0b6b57");
+  if (m) m.setAttribute("content", th === "dark" ? "#0f8a70" : th === "glass" ? "#0a1f3d" : "#0b6b57");
 }
 $("btnTheme").addEventListener("click", () => {
-  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  applyTheme(next);
-  try { localStorage.setItem("senmessage-theme", next); } catch (e) {}
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const cur = document.documentElement.getAttribute("data-theme");
+  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"]]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "theme-opt";
+    const l = document.createElement("span");
+    l.textContent = t(key);
+    const c = document.createElement("span");
+    c.textContent = cur === id ? "✓" : "";
+    b.append(l, c);
+    b.addEventListener("click", () => {
+      closeSheet();
+      applyTheme(id);
+      try { localStorage.setItem("senmessage-theme", id); } catch (e) {}
+    });
+    box.append(b);
+  }
+  $("sheet").hidden = false;
 });
 
 /* ---------- Onglets ---------- */
