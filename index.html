@@ -428,6 +428,22 @@
   [dir="rtl"] #send svg, [dir="rtl"] #back svg { transform: scaleX(-1); }
   [dir="rtl"] .row, [dir="rtl"] #sheetBox button { text-align: right; }
   .theme-opt { display: flex; align-items: center; justify-content: space-between; }
+  #chatSearch { padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  #chatSearch input { width: 100%; padding: 8px 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; }
+  .msg .tick { color: var(--muted); }
+  :root:root .msg .tick.seen { color: #2aa8e8; }
+  .msg .fwd, .msg .edited { font-size: 11px; color: var(--muted); font-style: italic; }
+  .msg .reacts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .msg .reacts span { background: rgba(0,0,0,.08); border-radius: 12px; padding: 1px 7px; font-size: 13px; }
+  .msg .reacts span.me { outline: 1.5px solid var(--accent); }
+  .msg .doc { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.07); color: inherit; text-decoration: none; margin-bottom: 4px; }
+  .msg .doc b { display: block; font-size: 14px; word-break: break-all; }
+  .msg .doc small { color: var(--muted); }
+  .msg mark { background: #ffe066; color: #000; border-radius: 3px; }
+  .react-row { display: flex; justify-content: space-around; padding: 4px 0 10px; }
+  .react-row button { font-size: 26px; background: none; border: 0; padding: 4px 6px; border-radius: 50%; cursor: pointer; }
+  .react-row button.on { background: rgba(0,0,0,.12); }
+  .sheet-title { text-align: center; font-weight: 600; padding: 6px 0 10px; }
 </style>
 </head>
 <body>
@@ -503,6 +519,9 @@
         </button>
         <span class="avatar" id="chatAvatar"></span>
         <div class="who"><strong id="chatTitle"></strong><small id="chatSub"></small></div>
+        <button class="icon-btn" id="btnSearchChat" type="button" data-i18n-label="searchChat">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        </button>
         <button class="icon-btn" id="btnCall" type="button" data-i18n-label="callAudio" hidden>
           <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
         </button>
@@ -510,6 +529,7 @@
           <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
         </button>
       </header>
+      <div id="chatSearch" hidden><input id="chatSearchInput" type="search" autocomplete="off" data-i18n-ph="searchChat"></div>
       <div id="err" hidden></div>
       <div id="msgs" aria-live="polite"></div>
       <div id="replybar" hidden>
@@ -523,6 +543,7 @@
           <svg viewBox="0 0 24 24"><path d="M21.4 11.1l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>
         </button>
         <input type="file" id="file" accept="image/*" hidden>
+        <input type="file" id="fileDoc" hidden>
         <input id="text" maxlength="2000" data-i18n-ph="msgPh" data-i18n-label="msgPh">
         <div id="recbar" hidden><span class="recdot"></span><span id="recTime">0:00</span><span id="recLabel" data-i18n="recording"></span></div>
         <button class="icon-btn plain" id="btnMic" type="button" data-i18n-label="voice">
@@ -589,7 +610,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
-  query, orderBy, where, limitToLast, serverTimestamp
+  query, orderBy, where, limitToLast, serverTimestamp, deleteField
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -696,7 +717,23 @@ const T = {
     voiceLabel: "Baat",
     recording: "Di duxal baat…",
     micErr: "Mënuma jëfandikoo mikro bi. Nanga ko may (autoriser).",
-    voiceLong: "Baat bi yàgg na lool (2 simili ba pare)."
+    voiceLong: "Baat bi yàgg na lool (2 simili ba pare).",
+    forward: "Yónnee ci keneen",
+    edit: "Soppi",
+    copy: "Kopi",
+    edited: "soppi nañu",
+    editing: "Di soppi bataaxal bi",
+    fwdTitle: "Yónnee ci…",
+    fwdLabel: "↪ Yónnee nañu ko",
+    typing: "day bind…",
+    searchChat: "Seet ci waxtaan wi",
+    docLabel: "Dokimaa",
+    photoPick: "Nataal",
+    docPick: "Dokimaa (PDF, Word…)",
+    fileTooBig: "Dencukaay bi rëy na lool (650 Ko ngir ñu ko yónnee).",
+    fileErr: "Mënuma yónnee dokimaa bi.",
+    copied: "Kopi na",
+    noMatch: "Amul dara"
   },
   en: {
     loginText: "Chat with your friends in real time. Sign in with your Google account to get started.",
@@ -785,7 +822,23 @@ const T = {
     voiceLabel: "Voice message",
     recording: "Recording…",
     micErr: "Can't use the microphone. Allow it in your browser.",
-    voiceLong: "The voice message is too long (2 minutes max)."
+    voiceLong: "The voice message is too long (2 minutes max).",
+    forward: "Forward",
+    edit: "Edit",
+    copy: "Copy",
+    edited: "edited",
+    editing: "Editing message",
+    fwdTitle: "Forward to…",
+    fwdLabel: "↪ Forwarded",
+    typing: "typing…",
+    searchChat: "Search in chat",
+    docLabel: "Document",
+    photoPick: "Photo",
+    docPick: "Document (PDF, Word…)",
+    fileTooBig: "File too big (max 650 KB).",
+    fileErr: "Could not send the document.",
+    copied: "Copied",
+    noMatch: "No results"
   },
   es: {
     loginText: "Chatea en tiempo real con tus amigos. Inicia sesión con tu cuenta de Google para empezar.",
@@ -874,7 +927,23 @@ const T = {
     voiceLabel: "Mensaje de voz",
     recording: "Grabando…",
     micErr: "No se puede usar el micrófono. Permítelo en el navegador.",
-    voiceLong: "El mensaje de voz es demasiado largo (máximo 2 minutos)."
+    voiceLong: "El mensaje de voz es demasiado largo (máximo 2 minutos).",
+    forward: "Reenviar",
+    edit: "Editar",
+    copy: "Copiar",
+    edited: "editado",
+    editing: "Editando mensaje",
+    fwdTitle: "Reenviar a…",
+    fwdLabel: "↪ Reenviado",
+    typing: "escribiendo…",
+    searchChat: "Buscar en el chat",
+    docLabel: "Documento",
+    photoPick: "Foto",
+    docPick: "Documento (PDF, Word…)",
+    fileTooBig: "Archivo demasiado grande (máx. 650 KB).",
+    fileErr: "No se pudo enviar el documento.",
+    copied: "Copiado",
+    noMatch: "Sin resultados"
   },
   pt: {
     loginText: "Converse em tempo real com seus amigos. Entre com sua conta Google para começar.",
@@ -963,7 +1032,23 @@ const T = {
     voiceLabel: "Mensagem de voz",
     recording: "Gravando…",
     micErr: "Não foi possível usar o microfone. Permita no navegador.",
-    voiceLong: "A mensagem de voz é muito longa (máximo de 2 minutos)."
+    voiceLong: "A mensagem de voz é muito longa (máximo de 2 minutos).",
+    forward: "Encaminhar",
+    edit: "Editar",
+    copy: "Copiar",
+    edited: "editado",
+    editing: "Editando mensagem",
+    fwdTitle: "Encaminhar para…",
+    fwdLabel: "↪ Encaminhada",
+    typing: "a escrever…",
+    searchChat: "Pesquisar na conversa",
+    docLabel: "Documento",
+    photoPick: "Foto",
+    docPick: "Documento (PDF, Word…)",
+    fileTooBig: "Arquivo demasiado grande (máx. 650 KB).",
+    fileErr: "Não foi possível enviar o documento.",
+    copied: "Copiado",
+    noMatch: "Sem resultados"
   },
   ar: {
     loginText: "تحدّث مع أصدقائك لحظة بلحظة. سجّل الدخول بحساب Google للبدء.",
@@ -1052,7 +1137,23 @@ const T = {
     voiceLabel: "رسالة صوتية",
     recording: "جارٍ التسجيل…",
     micErr: "تعذّر استخدام الميكروفون. اسمح به في المتصفح.",
-    voiceLong: "الرسالة الصوتية طويلة جدًا (دقيقتان كحد أقصى)."
+    voiceLong: "الرسالة الصوتية طويلة جدًا (دقيقتان كحد أقصى).",
+    forward: "إعادة توجيه",
+    edit: "تعديل",
+    copy: "نسخ",
+    edited: "معدّلة",
+    editing: "تعديل الرسالة",
+    fwdTitle: "إعادة توجيه إلى…",
+    fwdLabel: "↪ معاد توجيهها",
+    typing: "يكتب…",
+    searchChat: "بحث في المحادثة",
+    docLabel: "مستند",
+    photoPick: "صورة",
+    docPick: "مستند (PDF, Word…)",
+    fileTooBig: "الملف كبير جدًا (الحد 650 ك.ب).",
+    fileErr: "تعذّر إرسال المستند.",
+    copied: "تم النسخ",
+    noMatch: "لا نتائج"
   },
   fr: {
     loginText: "Discutez en temps réel avec vos amis. Connectez-vous avec votre compte Google pour commencer.",
@@ -1141,7 +1242,23 @@ const T = {
     voiceLabel: "Message vocal",
     recording: "Enregistrement…",
     micErr: "Impossible d'utiliser le micro. Autorisez-le dans le navigateur.",
-    voiceLong: "Le message vocal est trop long (2 minutes maximum)."
+    voiceLong: "Le message vocal est trop long (2 minutes maximum).",
+    forward: "Transférer",
+    edit: "Modifier",
+    copy: "Copier",
+    edited: "modifié",
+    editing: "Modification du message",
+    fwdTitle: "Transférer vers…",
+    fwdLabel: "↪ Transféré",
+    typing: "écrit…",
+    searchChat: "Chercher dans la discussion",
+    docLabel: "Document",
+    photoPick: "Photo",
+    docPick: "Document (PDF, Word…)",
+    fileTooBig: "Fichier trop gros (max 650 Ko).",
+    fileErr: "Impossible d'envoyer le document.",
+    copied: "Copié",
+    noMatch: "Aucun résultat"
   }
 };
 
@@ -1175,6 +1292,7 @@ let readAt = {};
 let chatsInit = false;
 let peerSeen = 0;
 let unsubPeer = null;
+let editing = null, readsMap = {}, typingMap = {}, unsubReads = null, unsubTyping = null, lastReadW = 0, lastTypeW = 0, typingTimer = 0, chatFilter = "";
 let timers = [];
 let statuses = new Map();
 let tab = "chats";
@@ -1536,6 +1654,23 @@ function openDirect(friendId, friendName, friendPhoto) {
   });
 }
 
+function isTyping() {
+  return Object.entries(typingMap).some(([u, v]) => { const d = dateOf(v); return u !== profile.uid && d && Date.now() - d.getTime() < 6000; });
+}
+$("text").addEventListener("input", () => {
+  if (!current || !$("text").value || Date.now() - lastTypeW < 2500) return;
+  lastTypeW = Date.now();
+  setDoc(doc(db, "typing", current.id), { [profile.uid]: serverTimestamp() }, { merge: true }).catch(() => {});
+});
+$("btnSearchChat").addEventListener("click", () => {
+  const on = $("chatSearch").hidden;
+  $("chatSearch").hidden = !on;
+  chatFilter = "";
+  $("chatSearchInput").value = "";
+  if (on) $("chatSearchInput").focus();
+  rerenderMsgs();
+});
+$("chatSearchInput").addEventListener("input", () => { chatFilter = $("chatSearchInput").value.trim(); rerenderMsgs(); });
 function refreshChatHeader() {
   if (!current) return;
   if (current.kind === "general") {
@@ -1545,7 +1680,7 @@ function refreshChatHeader() {
     setAvatar($("chatAvatar"), t("general"), "", true);
   } else {
     $("chatTitle").textContent = current.title;
-    $("chatSub").textContent = presenceText();
+    $("chatSub").textContent = isTyping() ? "✍ " + t("typing") : presenceText();
     $("btnCall").hidden = $("btnVideo").hidden = !current.direct;
     setAvatar($("chatAvatar"), current.title, current.photo, false);
   }
@@ -1574,7 +1709,24 @@ function openChat(c) {
     $("err").hidden = true;
     lastDocs = snap.docs.map((d) => ({ id: d.id, pending: d.metadata.hasPendingWrites, ...d.data({ serverTimestamps: "estimate" }) }));
     rerenderMsgs();
+    markSeen();
   }, () => { showErr(t("readErr")); });
+  readsMap = {}; typingMap = {}; chatFilter = ""; editing = null; renderReplyBar();
+  $("chatSearch").hidden = true; $("chatSearchInput").value = "";
+  if (unsubReads) unsubReads();
+  if (unsubTyping) unsubTyping();
+  unsubReads = onSnapshot(doc(db, "reads", c.id), (sn) => {
+    if (!current || current.id !== c.id) return;
+    readsMap = sn.exists() ? sn.data({ serverTimestamps: "estimate" }) : {};
+    rerenderMsgs();
+  }, () => {});
+  unsubTyping = onSnapshot(doc(db, "typing", c.id), (sn) => {
+    if (!current || current.id !== c.id) return;
+    typingMap = sn.exists() ? sn.data({ serverTimestamps: "estimate" }) : {};
+    refreshChatHeader();
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(refreshChatHeader, 6500);
+  }, () => {});
   if (matchMedia("(min-width: 761px)").matches) $("text").focus();
 }
 
@@ -1585,9 +1737,24 @@ $("back").addEventListener("click", () => {
   current = null;
   lastDocs = [];
   if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+  if (unsubReads) { unsubReads(); unsubReads = null; }
+  if (unsubTyping) { unsubTyping(); unsubTyping = null; }
+  chatFilter = ""; editing = null; $("chatSearch").hidden = true;
   renderList();
 });
 
+function isSeen(m, d) {
+  if (!current || !current.direct || !d) return false;
+  const others = current.direct.members.filter((x) => x !== profile.uid);
+  return others.length > 0 && others.every((o) => { const r = dateOf(readsMap[o]); return r && r.getTime() >= d.getTime() - 1000; });
+}
+function markSeen() {
+  if (!current || document.visibilityState !== "visible") return;
+  const last = lastDocs[lastDocs.length - 1];
+  if (!last || last.from === profile.uid || Date.now() - lastReadW < 2000) return;
+  lastReadW = Date.now();
+  setDoc(doc(db, "reads", current.id), { [profile.uid]: serverTimestamp() }, { merge: true }).catch(() => {});
+}
 function rerenderMsgs() {
   const box = $("msgs");
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
@@ -1595,7 +1762,11 @@ function rerenderMsgs() {
   const lastMine = !!last && last.from === profile.uid;
   box.replaceChildren();
   let lastDay = "";
+  const fq = chatFilter.toLowerCase();
+  let shown = 0;
   for (const m of lastDocs) {
+    if (fq && !((m.text || "").toLowerCase().includes(fq) || (m.file && m.file.name.toLowerCase().includes(fq)))) continue;
+    shown++;
     const d = dateOf(m.ts);
     if (d) {
       const label = dayLabel(d);
@@ -1617,6 +1788,12 @@ function rerenderMsgs() {
       f.textContent = m.name || "?";
       el.append(f);
     }
+    if (m.fwd) {
+      const fw = document.createElement("div");
+      fw.className = "fwd";
+      fw.textContent = t("fwdLabel");
+      el.append(fw);
+    }
     if (m.replyTo) {
       const q = document.createElement("div");
       q.className = "quote";
@@ -1636,21 +1813,64 @@ function rerenderMsgs() {
       el.append(im);
     }
     if (typeof m.audio === "string" && m.audio.startsWith("data:audio/")) el.append(audioPlayer(m));
+    if (m.file && typeof m.file.data === "string" && m.file.data.startsWith("data:")) {
+      const a = document.createElement("a");
+      a.className = "doc";
+      a.href = m.file.data;
+      a.download = m.file.name;
+      a.addEventListener("click", (ev) => ev.stopPropagation());
+      const ic = document.createElement("span");
+      ic.textContent = "📄";
+      const bx = document.createElement("div");
+      const nm = document.createElement("b");
+      nm.textContent = m.file.name;
+      const sz = document.createElement("small");
+      sz.textContent = Math.max(1, Math.round((m.file.size || 0) / 1024)) + " Ko";
+      bx.append(nm, sz);
+      a.append(ic, bx);
+      el.append(a);
+    }
     if (m.text) {
       const tx = document.createElement("span");
       tx.className = "t";
-      tx.textContent = m.text;
+      if (fq) {
+        const i = m.text.toLowerCase().indexOf(fq);
+        if (i >= 0) {
+          const mk = document.createElement("mark");
+          mk.textContent = m.text.slice(i, i + fq.length);
+          tx.append(m.text.slice(0, i), mk, m.text.slice(i + fq.length));
+        } else tx.textContent = m.text;
+      } else tx.textContent = m.text;
       el.append(tx);
+    }
+    if (m.reactions) {
+      const cnt = {};
+      for (const e of Object.values(m.reactions)) cnt[e] = (cnt[e] || 0) + 1;
+      const keys = Object.keys(cnt);
+      if (keys.length) {
+        const rb = document.createElement("div");
+        rb.className = "reacts";
+        for (const e of keys) {
+          const sp = document.createElement("span");
+          sp.textContent = e + (cnt[e] > 1 ? " " + cnt[e] : "");
+          if (m.reactions[profile.uid] === e) sp.className = "me";
+          rb.append(sp);
+        }
+        el.append(rb);
+      }
     }
     const info = document.createElement("div");
     info.className = "info";
     const tm = document.createElement("time");
     tm.textContent = hhmm(d);
+    if (m.edited) { const ed = document.createElement("span"); ed.className = "edited"; ed.textContent = t("edited"); info.append(ed); }
     info.append(tm);
     if (mine) {
       const tk = document.createElement("span");
       tk.className = "tick";
-      tk.textContent = m.pending ? "◷" : "✓";
+      const seen = !m.pending && isSeen(m, d);
+      if (seen) tk.classList.add("seen");
+      tk.textContent = m.pending ? "◷" : seen ? "✓✓" : "✓";
       info.append(tk);
     }
     el.append(info);
@@ -1658,6 +1878,7 @@ function rerenderMsgs() {
     el.addEventListener("keydown", (ev) => { if (ev.key === "Enter") openSheet(m); });
     box.append(el);
   }
+  if (fq && !shown) { const nm = document.createElement("div"); nm.className = "day"; nm.textContent = t("noMatch"); box.append(nm); }
   if (justOpened || nearBottom || lastMine) box.scrollTop = box.scrollHeight;
   justOpened = false;
 }
@@ -1665,9 +1886,25 @@ function rerenderMsgs() {
 /* ---------- Répondre, supprimer ---------- */
 function closeSheet() { $("sheet").hidden = true; }
 $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeSheet(); });
+const msgRef = (m) => doc(db, "chats", current.id, "messages", m.id);
+async function react(m, e) {
+  try { await updateDoc(msgRef(m), { ["reactions." + profile.uid]: (m.reactions && m.reactions[profile.uid] === e) ? deleteField() : e }); }
+  catch (err) { showErr(t("sendErr")); }
+}
 function openSheet(m) {
   const box = $("sheetBox");
   box.replaceChildren();
+  const rr = document.createElement("div");
+  rr.className = "react-row";
+  for (const e of ["👍", "❤️", "😂", "😮", "😢", "🙏"]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = e;
+    if (m.reactions && m.reactions[profile.uid] === e) b.className = "on";
+    b.addEventListener("click", () => { closeSheet(); react(m, e); });
+    rr.append(b);
+  }
+  box.append(rr);
   const add = (label, cls, fn) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -1677,8 +1914,47 @@ function openSheet(m) {
     box.append(b);
   };
   add(t("reply"), "", () => setReply(m));
+  if (m.text) add(t("copy"), "", () => { try { navigator.clipboard.writeText(m.text); } catch (e) {} });
+  add(t("forward"), "", () => openForward(m));
+  if (m.from === profile.uid && m.text && !m.audio && !m.file) add(t("edit"), "", () => startEdit(m));
   if (m.from === profile.uid) add(t("del"), "danger", () => removeMsg(m));
   add(t("cancel"), "", () => {});
+  $("sheet").hidden = false;
+}
+function startEdit(m) {
+  editing = m; replyTo = null;
+  renderReplyBar();
+  $("text").value = m.text;
+  $("text").focus();
+}
+function openForward(m) {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div");
+  h.className = "sheet-title";
+  h.textContent = t("fwdTitle");
+  box.append(h);
+  for (const c of chats.values()) {
+    const o = otherOf(c);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = o.name;
+    b.addEventListener("click", async () => {
+      closeSheet();
+      const data = { text: m.text || "", fwd: true };
+      for (const k of ["img", "audio", "dur", "file"]) if (m[k] != null) data[k] = m[k];
+      try {
+        await postTo({ id: [profile.uid, o.id].sort().join("_"), direct: {
+          members: [profile.uid, o.id], names: { [profile.uid]: profile.name, [o.id]: o.name },
+          photos: { [profile.uid]: profile.photo || "", [o.id]: o.photo || "" } } }, data);
+      } catch (e) { showErr(t("sendErr")); }
+    });
+    box.append(b);
+  }
+  const x = document.createElement("button");
+  x.type = "button"; x.textContent = t("cancel");
+  x.addEventListener("click", closeSheet);
+  box.append(x);
   $("sheet").hidden = false;
 }
 function setReply(m) {
@@ -1688,10 +1964,11 @@ function setReply(m) {
   $("text").focus();
 }
 function renderReplyBar() {
-  $("replybar").hidden = !replyTo;
-  if (replyTo) { $("replyName").textContent = t("replying", { n: replyTo.name }); $("replyText").textContent = replyTo.text; }
+  $("replybar").hidden = !replyTo && !editing;
+  if (editing) { $("replyName").textContent = t("editing"); $("replyText").textContent = editing.text; }
+  else if (replyTo) { $("replyName").textContent = t("replying", { n: replyTo.name }); $("replyText").textContent = replyTo.text; }
 }
-$("replyX").addEventListener("click", () => { replyTo = null; renderReplyBar(); });
+$("replyX").addEventListener("click", () => { if (editing) $("text").value = ""; editing = null; replyTo = null; renderReplyBar(); });
 async function removeMsg(m) {
   if (!current) return;
   try { await deleteDoc(doc(db, "chats", current.id, "messages", m.id)); }
@@ -1700,26 +1977,30 @@ async function removeMsg(m) {
 $("viewer").addEventListener("click", () => { $("viewer").hidden = true; $("viewerImg").removeAttribute("src"); });
 
 /* ---------- Envoi : texte et photos ---------- */
-async function sendMessage({ text, img, audio, dur }) {
+function previewOf(d) {
+  return d.text ? d.text : d.audio ? "🎤 " + t("voiceLabel") : d.file ? "📎 " + d.file.name : "📷 " + t("photoLabel");
+}
+async function postTo(c, extra) {
+  const data = { from: profile.uid, name: profile.name, ts: serverTimestamp(), ...extra };
+  if (c.direct) {
+    await setDoc(doc(db, "chats", c.id), {
+      ...c.direct, last: previewOf(data).slice(0, 120), from: profile.uid, updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
+  await addDoc(collection(db, "chats", c.id, "messages"), data);
+}
+async function sendMessage({ text, img, audio, dur, file }) {
   const c = current;
   if (!c) return;
-  const data = { from: profile.uid, name: profile.name, text: text || "", ts: serverTimestamp() };
+  const data = { text: text || "" };
   if (img) data.img = img;
+  if (file) data.file = file;
   if (audio) { data.audio = audio; data.dur = dur || 0; }
   if (replyTo) data.replyTo = replyTo;
   replyTo = null;
   renderReplyBar();
-  try {
-    if (c.direct) {
-      const preview = text ? text : audio ? "🎤 " + t("voiceLabel") : "📷 " + t("photoLabel");
-      await setDoc(doc(db, "chats", c.id), {
-        ...c.direct, last: preview.slice(0, 120), from: profile.uid, updatedAt: serverTimestamp()
-      }, { merge: true });
-    }
-    await addDoc(collection(db, "chats", c.id, "messages"), data);
-  } catch (err) {
-    showErr(t("sendErr"));
-  }
+  try { await postTo(c, data); }
+  catch (err) { showErr(t("sendErr")); }
 }
 
 $("composer").addEventListener("submit", (e) => {
@@ -1729,6 +2010,11 @@ $("composer").addEventListener("submit", (e) => {
   if (!text || !current) return;
   input.value = "";
   input.focus();
+  if (editing) {
+    const m = editing; editing = null; renderReplyBar();
+    if (text !== m.text) updateDoc(msgRef(m), { text, edited: true }).catch(() => showErr(t("sendErr")));
+    return;
+  }
   sendMessage({ text });
 });
 
@@ -1755,7 +2041,26 @@ async function shrink(file) {
   }
   throw new Error("too big");
 }
-$("btnAttach").addEventListener("click", () => $("file").click());
+$("btnAttach").addEventListener("click", () => {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const mk = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", () => { closeSheet(); fn(); }); box.append(b); };
+  mk("📷 " + t("photoPick"), () => $("file").click());
+  mk("📎 " + t("docPick"), () => $("fileDoc").click());
+  mk(t("cancel"), () => {});
+  $("sheet").hidden = false;
+});
+$("fileDoc").addEventListener("change", async () => {
+  const f = $("fileDoc").files[0];
+  $("fileDoc").value = "";
+  if (!f || !current) return;
+  if (f.size > 650 * 1024) { showErr(t("fileTooBig")); return; }
+  try {
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    if (data.length > 900000) { showErr(t("fileTooBig")); return; }
+    await sendMessage({ text: "", file: { name: f.name.slice(0, 80), type: f.type || "application/octet-stream", size: f.size, data } });
+  } catch (e) { showErr(t("fileErr")); }
+});
 $("file").addEventListener("change", async () => {
   const f = $("file").files[0];
   $("file").value = "";
