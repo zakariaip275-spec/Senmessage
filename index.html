@@ -230,7 +230,7 @@
     --danger: #ffb4ab;
     --glass-grad: linear-gradient(135deg, #2fd6c3, #4f8cff);
   }
-  :root[data-theme="glass"] body {
+  :root:is([data-theme="glass"],[data-theme="crystal"]) body {
     background-color: #0a1f3d;
     background-image:
       radial-gradient(circle at 12% 18%, #2dd4bf 0, transparent 42%),
@@ -239,50 +239,192 @@
       radial-gradient(circle at 8% 92%, #8b5cf6 0, transparent 42%);
     background-attachment: fixed;
   }
-  :root[data-theme="glass"] .screen { background: transparent; }
-  :root[data-theme="glass"] #app { background: transparent; }
-  :root[data-theme="glass"] #side,
-  :root[data-theme="glass"] .bar,
-  :root[data-theme="glass"] #tabbar,
-  :root[data-theme="glass"] #composer,
-  :root[data-theme="glass"] #replybar,
-  :root[data-theme="glass"] #searchWrap,
-  :root[data-theme="glass"] .login-card,
-  :root[data-theme="glass"] #sheetBox,
-  :root[data-theme="glass"] #stBox,
-  :root[data-theme="glass"] .day,
-  :root[data-theme="glass"] .msg {
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .screen { background: transparent; }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #app { background: transparent; }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #side,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .bar,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #tabbar,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #composer,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #replybar,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #searchWrap,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .login-card,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #sheetBox,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #stBox,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .day,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .msg {
     -webkit-backdrop-filter: blur(22px) saturate(170%);
     backdrop-filter: blur(22px) saturate(170%);
   }
-  :root[data-theme="glass"] #side { border-right: 1px solid rgba(255,255,255,.3); }
-  :root[data-theme="glass"] .bar { background: rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.28); }
-  :root[data-theme="glass"] #tabbar { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 12px 34px rgba(0,0,0,.28); }
-  :root[data-theme="glass"] .tab.active { background: rgba(255,255,255,.26); color: #fff; }
-  :root[data-theme="glass"] #searchWrap { background: transparent; }
-  :root[data-theme="glass"] #searchInput { background: rgba(255,255,255,.18); }
-  :root[data-theme="glass"] .login-card,
-  :root[data-theme="glass"] #sheetBox,
-  :root[data-theme="glass"] #stBox { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 18px 50px rgba(0,0,0,.28); }
-  :root[data-theme="glass"] .msg { border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.14); }
-  :root[data-theme="glass"] .day { border: 1px solid rgba(255,255,255,.3); box-shadow: none; }
-  :root[data-theme="glass"] #composer,
-  :root[data-theme="glass"] #replybar { background: rgba(255,255,255,.14); border-top: 1px solid rgba(255,255,255,.28); }
-  :root[data-theme="glass"] #text,
-  :root[data-theme="glass"] .field { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.34); }
-  :root[data-theme="glass"] ::placeholder { color: rgba(255,255,255,.65); opacity: 1; }
-  :root[data-theme="glass"] .primary,
-  :root[data-theme="glass"] #send,
-  :root[data-theme="glass"] .vplay { background: var(--glass-grad); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 16px rgba(20,60,140,.35); }
-  :root[data-theme="glass"] .google,
-  :root[data-theme="glass"] .ghost { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); }
-  :root[data-theme="glass"] .row { border-bottom-color: rgba(255,255,255,.2); }
-  :root[data-theme="glass"] .row:hover,
-  :root[data-theme="glass"] .row.active { background: rgba(255,255,255,.16); }
-  :root[data-theme="glass"] .avatar { color: #06382c; }
-  :root[data-theme="glass"] .login-card .langbtn { border-color: rgba(255,255,255,.5); }
-  :root[data-theme="glass"] #sheet,
-  :root[data-theme="glass"] #stModal { background: rgba(5,15,40,.45); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #side { border-right: 1px solid rgba(255,255,255,.3); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .bar { background: rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.28); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #tabbar { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 12px 34px rgba(0,0,0,.28); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .tab.active { background: rgba(255,255,255,.26); color: #fff; }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #searchWrap { background: transparent; }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #searchInput { background: rgba(255,255,255,.18); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .login-card,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #sheetBox,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #stBox { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 18px 50px rgba(0,0,0,.28); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .msg { border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.14); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .day { border: 1px solid rgba(255,255,255,.3); box-shadow: none; }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #composer,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #replybar { background: rgba(255,255,255,.14); border-top: 1px solid rgba(255,255,255,.28); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #text,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .field { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.34); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) ::placeholder { color: rgba(255,255,255,.65); opacity: 1; }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .primary,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #send,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .vplay { background: var(--glass-grad); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 16px rgba(20,60,140,.35); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .google,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .ghost { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .row { border-bottom-color: rgba(255,255,255,.2); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .row:hover,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .row.active { background: rgba(255,255,255,.16); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .avatar { color: #06382c; }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .login-card .langbtn { border-color: rgba(255,255,255,.5); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #sheet,
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #stModal { background: rgba(5,15,40,.45); }
+
+  /* ---------- Thème Cristal (verre transparent, fond flou) ---------- */
+  :root[data-theme="crystal"] {
+    color-scheme: dark;
+    --brand: rgba(255,255,255,.12);
+    --brand-ink: #ffffff;
+    --bg: rgba(255,255,255,.12);
+    --panel: rgba(255,255,255,.09);
+    --line: rgba(255,255,255,.34);
+    --ink: #ffffff;
+    --muted: rgba(255,255,255,.82);
+    --bubble-out: rgba(255,255,255,.3);
+    --bubble-in: rgba(255,255,255,.14);
+    --chat-bg: transparent;
+    --accent: #bfe9ff;
+    --danger: #ffc2bb;
+    --glass-grad: linear-gradient(135deg, rgba(255,255,255,.5), rgba(255,255,255,.2));
+  }
+  :root[data-theme="crystal"] body { background-color: #1b2a4a; background-image: none; text-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  :root[data-theme="crystal"] body::before {
+    content: ""; position: fixed; inset: -14%; z-index: -1;
+    background:
+      radial-gradient(circle at 16% 24%, rgba(255,126,179,.95) 0 9%, transparent 10%),
+      radial-gradient(circle at 78% 16%, rgba(255,214,102,.95) 0 7%, transparent 8%),
+      radial-gradient(circle at 64% 62%, rgba(94,234,212,.9) 0 11%, transparent 12%),
+      radial-gradient(circle at 28% 78%, rgba(167,139,250,.95) 0 10%, transparent 11%),
+      radial-gradient(circle at 90% 84%, rgba(251,113,133,.9) 0 8%, transparent 9%),
+      radial-gradient(circle at 44% 40%, rgba(56,189,248,.85) 0 6%, transparent 7%),
+      linear-gradient(135deg, #1e3a8a, #7c3aed 48%, #f97316);
+    filter: blur(36px) saturate(150%);
+  }
+  :root[data-theme="crystal"] .bar { background: rgba(255,255,255,.08); }
+  :root[data-theme="crystal"] #tabbar,
+  :root[data-theme="crystal"] .login-card,
+  :root[data-theme="crystal"] #sheetBox,
+  :root[data-theme="crystal"] #stBox,
+  :root[data-theme="crystal"] #side,
+  :root[data-theme="crystal"] .bar,
+  :root[data-theme="crystal"] #composer,
+  :root[data-theme="crystal"] .msg { -webkit-backdrop-filter: blur(30px) saturate(190%); backdrop-filter: blur(30px) saturate(190%); }
+  :root[data-theme="crystal"] .login-card,
+  :root[data-theme="crystal"] #sheetBox,
+  :root[data-theme="crystal"] #stBox { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.5); }
+  :root[data-theme="crystal"] #tabbar { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.5); }
+  :root[data-theme="crystal"] .tab.active { background: rgba(255,255,255,.28); }
+  :root[data-theme="crystal"] .msg.out { background: rgba(255,255,255,.3); }
+  :root[data-theme="crystal"] .primary,
+  :root[data-theme="crystal"] #send,
+  :root[data-theme="crystal"] .vplay { color: #fff; border: 1px solid rgba(255,255,255,.6); }
+
+  /* ---------- Thème Noir Violet (effet de profondeur) ---------- */
+  :root[data-theme="violet"] {
+    color-scheme: dark;
+    --brand: #7c3aed; --brand-ink: #ffffff;
+    --bg: #150d26; --panel: #1b1133; --line: #32215a;
+    --ink: #f3ecff; --muted: #a999c9;
+    --bubble-out: #6d28d9; --bubble-in: #261845; --chat-bg: #0e0819;
+    --accent: #c4a1ff; --danger: #ff8fa3;
+  }
+  :root[data-theme="violet"] body {
+    background: radial-gradient(1200px 700px at 15% -10%, rgba(124,58,237,.35), transparent 60%), radial-gradient(900px 600px at 100% 100%, rgba(91,33,182,.3), transparent 55%), #0a0612;
+    background-attachment: fixed;
+  }
+  :root[data-theme="violet"] .screen { background: radial-gradient(900px 600px at 50% 0, rgba(124,58,237,.45), transparent 65%), #0a0612; }
+  :root[data-theme="violet"] #app { background: transparent; }
+  :root[data-theme="violet"] #main { background: radial-gradient(800px 500px at 70% 0, rgba(91,33,182,.28), transparent 60%), var(--chat-bg); }
+  :root[data-theme="violet"] #side { z-index: 3; box-shadow: 10px 0 34px rgba(0,0,0,.6); border-right-color: #2a1b4d; }
+  :root[data-theme="violet"] .bar { background: linear-gradient(180deg, #6d28d9, #3b1380); box-shadow: 0 10px 26px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.22); position: relative; z-index: 4; }
+  :root[data-theme="violet"] .row:hover,
+  :root[data-theme="violet"] .row.active { background: linear-gradient(90deg, #2d1d52, #1b1133); box-shadow: inset 3px 0 0 #a78bfa; }
+  :root[data-theme="violet"] .avatar { background: linear-gradient(145deg, #d6bcff, #8b5cf6); color: #1c0b3f; box-shadow: 0 6px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5); }
+  :root[data-theme="violet"] .bar .avatar { background: linear-gradient(145deg, #ede0ff, #b794ff); }
+  :root[data-theme="violet"] .msg.out { background: linear-gradient(145deg, #8b4cf7, #5b21b6); box-shadow: 0 12px 24px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3); }
+  :root[data-theme="violet"] .msg.in { background: linear-gradient(145deg, #34226a, #1f1340); box-shadow: 0 12px 24px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+  :root[data-theme="violet"] .day { box-shadow: 0 6px 14px rgba(0,0,0,.5); background: #261845; }
+  :root[data-theme="violet"] #composer,
+  :root[data-theme="violet"] #replybar { position: relative; z-index: 3; box-shadow: 0 -12px 30px rgba(0,0,0,.55); border-top-color: #2a1b4d; }
+  :root[data-theme="violet"] #text,
+  :root[data-theme="violet"] .field,
+  :root[data-theme="violet"] #searchInput { background: #0f0820; box-shadow: inset 0 3px 9px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.06); }
+  :root[data-theme="violet"] .primary,
+  :root[data-theme="violet"] #send,
+  :root[data-theme="violet"] .vplay { background: linear-gradient(145deg, #a273ff, #6d28d9); color: #fff; box-shadow: 0 10px 20px rgba(109,40,217,.55), 0 2px 4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.45); transition: transform .12s, box-shadow .12s; }
+  :root[data-theme="violet"] .primary:active,
+  :root[data-theme="violet"] #send:active { transform: translateY(2px) scale(.97); box-shadow: 0 3px 8px rgba(109,40,217,.5), inset 0 1px 0 rgba(255,255,255,.3); }
+  :root[data-theme="violet"] #tabbar { background: rgba(27,17,51,.88); border: 1px solid #3b2870; box-shadow: 0 22px 44px rgba(0,0,0,.7), 0 5px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14); }
+  :root[data-theme="violet"] .tab.active { background: linear-gradient(145deg, #3b2870, #281a4f); color: #d8c2ff; box-shadow: inset 0 3px 8px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.08); }
+  :root[data-theme="violet"] .login-card,
+  :root[data-theme="violet"] #sheetBox,
+  :root[data-theme="violet"] #stBox { background: linear-gradient(160deg, #241545, #170d2e); box-shadow: 0 36px 70px rgba(0,0,0,.7), 0 10px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14); border: 1px solid #36245f; }
+  :root[data-theme="violet"] .google,
+  :root[data-theme="violet"] .ghost { background: #241545; border-color: #3b2870; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+
+  /* ---------- Thème Noir et Or (luxe) ---------- */
+  :root[data-theme="gold"] {
+    color-scheme: dark;
+    --brand: #d4af37; --brand-ink: #f6e7b4;
+    --bg: #0c0c0d; --panel: #141412; --line: #2f2a18;
+    --ink: #f5edd3; --muted: #a99d7a;
+    --bubble-out: #c9a227; --bubble-in: #1c1a14; --chat-bg: #080808;
+    --accent: #e6c35c; --danger: #ff8f80;
+  }
+  :root[data-theme="gold"] body { background: radial-gradient(900px 500px at 50% -10%, rgba(212,175,55,.2), transparent 60%), #060606; background-attachment: fixed; }
+  :root[data-theme="gold"] .screen { background: radial-gradient(800px 520px at 50% 0, rgba(212,175,55,.3), transparent 65%), #060606; }
+  :root[data-theme="gold"] #app { background: transparent; }
+  :root[data-theme="gold"] #main { background: radial-gradient(700px 420px at 60% 0, rgba(212,175,55,.1), transparent 60%), repeating-linear-gradient(45deg, rgba(212,175,55,.025) 0 2px, transparent 2px 14px), var(--chat-bg); }
+  :root[data-theme="gold"] #side { border-right: 1px solid #3a3115; }
+  :root[data-theme="gold"] .bar { background: linear-gradient(180deg, #1c1707, #0b0a05); border-bottom: 1px solid #6e5a1c; box-shadow: 0 8px 22px rgba(0,0,0,.6); color: #f6e7b4; }
+  :root[data-theme="gold"] .bar .who strong { letter-spacing: .03em; }
+  :root[data-theme="gold"] .avatar,
+  :root[data-theme="gold"] .bar .avatar { background: linear-gradient(145deg, #f8e08e, #b8921f); color: #1b1403; box-shadow: 0 4px 12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.5); }
+  :root[data-theme="gold"] .row { border-bottom-color: #25210f; }
+  :root[data-theme="gold"] .row:hover,
+  :root[data-theme="gold"] .row.active { background: linear-gradient(90deg, #211c0a, #141412); box-shadow: inset 3px 0 0 #d4af37; }
+  :root[data-theme="gold"] .row .top strong { letter-spacing: .02em; }
+  :root[data-theme="gold"] .msg.out { background: linear-gradient(145deg, #e8c85c, #b8921f); color: #1b1403; box-shadow: 0 8px 18px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.45); }
+  :root[data-theme="gold"] .msg.out .info,
+  :root[data-theme="gold"] .msg.out .tick { color: #3b2f09; }
+  :root[data-theme="gold"] .msg.out .quote { background: rgba(0,0,0,.14); }
+  :root[data-theme="gold"] .msg.out .quote b,
+  :root[data-theme="gold"] .msg.out .quote span { color: #3b2f09; }
+  :root[data-theme="gold"] .msg.in { background: linear-gradient(145deg, #1f1c13, #15130d); border: 1px solid #3a3115; box-shadow: 0 8px 18px rgba(0,0,0,.55); }
+  :root[data-theme="gold"] .day { background: #141412; border: 1px solid #3a3115; color: #d9c27a; box-shadow: none; }
+  :root[data-theme="gold"] #composer,
+  :root[data-theme="gold"] #replybar { background: #0e0d0a; border-top: 1px solid #4a3e16; }
+  :root[data-theme="gold"] #text,
+  :root[data-theme="gold"] .field,
+  :root[data-theme="gold"] #searchInput { background: #17150f; border: 1px solid #332c14; }
+  :root[data-theme="gold"] .primary,
+  :root[data-theme="gold"] #send,
+  :root[data-theme="gold"] .vplay { background: linear-gradient(135deg, #f8e08e, #c9a227 55%, #a8821a); color: #1b1403; box-shadow: 0 6px 16px rgba(201,162,39,.35), inset 0 1px 0 rgba(255,255,255,.55); }
+  :root[data-theme="gold"] #tabbar { background: rgba(14,13,10,.92); border: 1px solid #6e5a1c; box-shadow: 0 16px 36px rgba(0,0,0,.7), 0 0 0 1px rgba(212,175,55,.12), inset 0 1px 0 rgba(255,235,160,.18); }
+  :root[data-theme="gold"] .tab.active { background: rgba(212,175,55,.16); color: #f1d16b; }
+  :root[data-theme="gold"] .login-card .logo { filter: sepia(1) saturate(3) hue-rotate(5deg) brightness(.95); }
+  :root[data-theme="gold"] .login-card h1 { background: linear-gradient(135deg, #f8e08e, #c9a227); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .04em; }
+  :root[data-theme="gold"] .login-card,
+  :root[data-theme="gold"] #sheetBox,
+  :root[data-theme="gold"] #stBox { background: linear-gradient(160deg, #1a170c, #0f0e09); border: 1px solid #6e5a1c; box-shadow: 0 30px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,235,160,.15); }
+  :root[data-theme="gold"] .google,
+  :root[data-theme="gold"] .ghost { background: #17150f; border-color: #4a3e16; }
+  :root[data-theme="gold"] .badge { background: linear-gradient(135deg, #f8e08e, #c9a227); }
+  :root[data-theme="gold"] .vbar { accent-color: #d4af37; }
   .theme-opt { display: flex; align-items: center; justify-content: space-between; }
 </style>
 </head>
@@ -518,6 +660,9 @@ const T = {
     themeLight: "Leer",
     themeDark: "Lëndëm",
     themeGlass: "Liquid Glass",
+    themeCrystal: "Cristal flou",
+    themeViolet: "Noir Violet",
+    themeGold: "Noir ak Wurus",
     close: "Tëj",
     online: "Nekk na",
     lastSeen: "Mujj gis: {t}",
@@ -604,6 +749,9 @@ const T = {
     themeLight: "Clair",
     themeDark: "Sombre",
     themeGlass: "Liquid Glass",
+    themeCrystal: "Cristal flou",
+    themeViolet: "Noir Violet",
+    themeGold: "Noir et Or",
     close: "Fermer",
     online: "En ligne",
     lastSeen: "Vu {t}",
@@ -1245,13 +1393,13 @@ $("file").addEventListener("change", async () => {
 function applyTheme(th) {
   document.documentElement.setAttribute("data-theme", th);
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute("content", th === "dark" ? "#0f8a70" : th === "glass" ? "#0a1f3d" : "#0b6b57");
+  if (m) m.setAttribute("content", ({ dark: "#0f8a70", glass: "#0a1f3d", crystal: "#1b2a4a", violet: "#1b1133", gold: "#0b0a05" })[th] || "#0b6b57");
 }
 $("btnTheme").addEventListener("click", () => {
   const box = $("sheetBox");
   box.replaceChildren();
   const cur = document.documentElement.getAttribute("data-theme");
-  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"]]) {
+  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"], ["crystal", "themeCrystal"], ["violet", "themeViolet"], ["gold", "themeGold"]]) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "theme-opt";
