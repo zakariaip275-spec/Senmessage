@@ -444,6 +444,16 @@
   .react-row button { font-size: 26px; background: none; border: 0; padding: 4px 6px; border-radius: 50%; cursor: pointer; }
   .react-row button.on { background: rgba(0,0,0,.12); }
   .sheet-title { text-align: center; font-weight: 600; padding: 6px 0 10px; }
+  #meAvatar, #chatAvatar, #meName, #chatTitle { cursor: pointer; }
+  .sheet-input { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; }
+  .big-av { display: flex; justify-content: center; padding: 8px 0; }
+  .big-av .avatar { width: 84px; height: 84px; font-size: 34px; }
+  .sheet-note { text-align: center; color: var(--muted); font-size: 14px; padding: 2px 12px 8px; }
+  #sheetBox label.pick { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 16px; }
+  #stViews { padding: 8px 14px; font-size: 14px; background: rgba(255,255,255,.1); }
+  #stReply { display: flex; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  #stReply input { flex: 1; padding: 11px 14px; border-radius: 22px; border: 0; font: inherit; }
+  #stReply button { border: 0; border-radius: 50%; width: 44px; background: var(--accent); color: #fff; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -544,6 +554,7 @@
         </button>
         <input type="file" id="file" accept="image/*" hidden>
         <input type="file" id="fileDoc" hidden>
+        <input type="file" id="profFile" accept="image/*" hidden>
         <input id="text" maxlength="2000" data-i18n-ph="msgPh" data-i18n-label="msgPh">
         <div id="recbar" hidden><span class="recdot"></span><span id="recTime">0:00</span><span id="recLabel" data-i18n="recording"></span></div>
         <button class="icon-btn plain" id="btnMic" type="button" data-i18n-label="voice">
@@ -601,6 +612,8 @@
     </button>
   </header>
   <div id="stBody"></div>
+  <div id="stViews" hidden></div>
+  <form id="stReply" hidden><input id="stReplyText" maxlength="300" autocomplete="off" data-i18n-ph="stReplyPh"><button type="submit">➤</button></form>
   <button id="stDel" type="button" data-i18n="del" hidden></button>
 </div>
 <div id="viewer" hidden><img id="viewerImg" alt=""></div>
@@ -610,7 +623,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
-  query, orderBy, where, limitToLast, serverTimestamp, deleteField
+  query, orderBy, where, limitToLast, serverTimestamp, deleteField, arrayUnion, arrayRemove
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -733,7 +746,28 @@ const T = {
     fileTooBig: "Dencukaay bi rëy na lool (650 Ko ngir ñu ko yónnee).",
     fileErr: "Mënuma yónnee dokimaa bi.",
     copied: "Kopi na",
-    noMatch: "Amul dara"
+    noMatch: "Amul dara",
+    pfTitle: "Sama profil",
+    pfBio: "Sa bio (misaal : Dakar 🇸🇳)",
+    pfPhoto: "Soppi nataal bi",
+    pfSave: "Denc",
+    chPin: "Takk ko ci kaw",
+    chUnpin: "Jële ko ci kaw",
+    chMute: "Noppi (sourdine)",
+    chUnmute: "Dellu def kàdd yi",
+    chBlock: "Tëj ko",
+    chUnblock: "Ubbi ko",
+    blockedMsg: "Tëjoon nga ko. Ubbil ko ngir bind ko.",
+    newGroup: "Mbooloo bu bees",
+    grpName: "Tur wi mbooloo",
+    grpNeed: "Tànnal ñuy ci mbooloo mi (benn ba tuut).",
+    grpCreate: "Sos mbooloo mi",
+    grpLeave: "Génn ci mbooloo mi",
+    grpAdd: "Yokk ñu",
+    grpMembers: "{n} way-mbooloo",
+    seenBy: "Gis nañu ko : {n}",
+    stReplyPh: "Tontu statu bi…",
+    noBio: "Amul bio"
   },
   en: {
     loginText: "Chat with your friends in real time. Sign in with your Google account to get started.",
@@ -838,7 +872,28 @@ const T = {
     fileTooBig: "File too big (max 650 KB).",
     fileErr: "Could not send the document.",
     copied: "Copied",
-    noMatch: "No results"
+    noMatch: "No results",
+    pfTitle: "My profile",
+    pfBio: "Your bio (e.g. Dakar 🇸🇳)",
+    pfPhoto: "Change photo",
+    pfSave: "Save",
+    chPin: "Pin",
+    chUnpin: "Unpin",
+    chMute: "Mute",
+    chUnmute: "Unmute",
+    chBlock: "Block",
+    chUnblock: "Unblock",
+    blockedMsg: "You blocked this contact. Unblock to write to them.",
+    newGroup: "New group",
+    grpName: "Group name",
+    grpNeed: "Pick at least one person.",
+    grpCreate: "Create group",
+    grpLeave: "Leave group",
+    grpAdd: "Add members",
+    grpMembers: "{n} members",
+    seenBy: "Seen by {n}",
+    stReplyPh: "Reply to status…",
+    noBio: "No bio"
   },
   es: {
     loginText: "Chatea en tiempo real con tus amigos. Inicia sesión con tu cuenta de Google para empezar.",
@@ -943,7 +998,28 @@ const T = {
     fileTooBig: "Archivo demasiado grande (máx. 650 KB).",
     fileErr: "No se pudo enviar el documento.",
     copied: "Copiado",
-    noMatch: "Sin resultados"
+    noMatch: "Sin resultados",
+    pfTitle: "Mi perfil",
+    pfBio: "Tu bio (ej.: Dakar 🇸🇳)",
+    pfPhoto: "Cambiar foto",
+    pfSave: "Guardar",
+    chPin: "Fijar",
+    chUnpin: "Desfijar",
+    chMute: "Silenciar",
+    chUnmute: "Quitar silencio",
+    chBlock: "Bloquear",
+    chUnblock: "Desbloquear",
+    blockedMsg: "Bloqueaste este contacto. Desbloquéalo para escribirle.",
+    newGroup: "Nuevo grupo",
+    grpName: "Nombre del grupo",
+    grpNeed: "Elige al menos una persona.",
+    grpCreate: "Crear grupo",
+    grpLeave: "Salir del grupo",
+    grpAdd: "Añadir miembros",
+    grpMembers: "{n} miembros",
+    seenBy: "Visto por {n}",
+    stReplyPh: "Responder al estado…",
+    noBio: "Sin bio"
   },
   pt: {
     loginText: "Converse em tempo real com seus amigos. Entre com sua conta Google para começar.",
@@ -1048,7 +1124,28 @@ const T = {
     fileTooBig: "Arquivo demasiado grande (máx. 650 KB).",
     fileErr: "Não foi possível enviar o documento.",
     copied: "Copiado",
-    noMatch: "Sem resultados"
+    noMatch: "Sem resultados",
+    pfTitle: "Meu perfil",
+    pfBio: "Sua bio (ex.: Dakar 🇸🇳)",
+    pfPhoto: "Mudar foto",
+    pfSave: "Salvar",
+    chPin: "Fixar",
+    chUnpin: "Desafixar",
+    chMute: "Silenciar",
+    chUnmute: "Reativar som",
+    chBlock: "Bloquear",
+    chUnblock: "Desbloquear",
+    blockedMsg: "Você bloqueou este contato. Desbloqueie para escrever.",
+    newGroup: "Novo grupo",
+    grpName: "Nome do grupo",
+    grpNeed: "Escolha pelo menos uma pessoa.",
+    grpCreate: "Criar grupo",
+    grpLeave: "Sair do grupo",
+    grpAdd: "Adicionar membros",
+    grpMembers: "{n} membros",
+    seenBy: "Visto por {n}",
+    stReplyPh: "Responder ao status…",
+    noBio: "Sem bio"
   },
   ar: {
     loginText: "تحدّث مع أصدقائك لحظة بلحظة. سجّل الدخول بحساب Google للبدء.",
@@ -1153,7 +1250,28 @@ const T = {
     fileTooBig: "الملف كبير جدًا (الحد 650 ك.ب).",
     fileErr: "تعذّر إرسال المستند.",
     copied: "تم النسخ",
-    noMatch: "لا نتائج"
+    noMatch: "لا نتائج",
+    pfTitle: "ملفي الشخصي",
+    pfBio: "نبذتك (مثال: داكار 🇸🇳)",
+    pfPhoto: "تغيير الصورة",
+    pfSave: "حفظ",
+    chPin: "تثبيت",
+    chUnpin: "إلغاء التثبيت",
+    chMute: "كتم",
+    chUnmute: "إلغاء الكتم",
+    chBlock: "حظر",
+    chUnblock: "إلغاء الحظر",
+    blockedMsg: "لقد حظرت جهة الاتصال هذه. ألغِ الحظر لمراسلتها.",
+    newGroup: "مجموعة جديدة",
+    grpName: "اسم المجموعة",
+    grpNeed: "اختر شخصًا واحدًا على الأقل.",
+    grpCreate: "إنشاء المجموعة",
+    grpLeave: "مغادرة المجموعة",
+    grpAdd: "إضافة أعضاء",
+    grpMembers: "{n} أعضاء",
+    seenBy: "شاهده {n}",
+    stReplyPh: "الرد على الحالة…",
+    noBio: "لا نبذة"
   },
   fr: {
     loginText: "Discutez en temps réel avec vos amis. Connectez-vous avec votre compte Google pour commencer.",
@@ -1258,7 +1376,28 @@ const T = {
     fileTooBig: "Fichier trop gros (max 650 Ko).",
     fileErr: "Impossible d'envoyer le document.",
     copied: "Copié",
-    noMatch: "Aucun résultat"
+    noMatch: "Aucun résultat",
+    pfTitle: "Mon profil",
+    pfBio: "Ta bio (ex : Dakar 🇸🇳)",
+    pfPhoto: "Changer la photo",
+    pfSave: "Enregistrer",
+    chPin: "Épingler",
+    chUnpin: "Désépingler",
+    chMute: "Mettre en sourdine",
+    chUnmute: "Réactiver le son",
+    chBlock: "Bloquer",
+    chUnblock: "Débloquer",
+    blockedMsg: "Tu as bloqué ce contact. Débloque-le pour lui écrire.",
+    newGroup: "Nouveau groupe",
+    grpName: "Nom du groupe",
+    grpNeed: "Choisis au moins une personne.",
+    grpCreate: "Créer le groupe",
+    grpLeave: "Quitter le groupe",
+    grpAdd: "Ajouter des membres",
+    grpMembers: "{n} membres",
+    seenBy: "Vu par {n}",
+    stReplyPh: "Répondre au statut…",
+    noBio: "Pas de bio"
   }
 };
 
@@ -1292,6 +1431,7 @@ let readAt = {};
 let chatsInit = false;
 let peerSeen = 0;
 let unsubPeer = null;
+let myBlocks = {}, unsubBlocks = null, prefs = { pins: {}, mutes: {} }, peerBio = "", unsubViews = null;
 let editing = null, readsMap = {}, typingMap = {}, unsubReads = null, unsubTyping = null, lastReadW = 0, lastTypeW = 0, typingTimer = 0, chatFilter = "";
 let timers = [];
 let statuses = new Map();
@@ -1324,7 +1464,7 @@ function show(name) {
 function setAvatar(el, name, photo, group) {
   el.replaceChildren();
   el.classList.toggle("group", !!group);
-  if (photo && /^https:\/\//.test(photo)) {
+  if (photo && /^(https:\/\/|data:image\/)/.test(photo)) {
     const i = document.createElement("img");
     i.alt = "";
     i.referrerPolicy = "no-referrer";
@@ -1445,7 +1585,7 @@ onAuthStateChanged(auth, async (u) => {
     const snap = await getDoc(doc(db, "users", u.uid));
     if (snap.exists()) {
       const d = snap.data();
-      profile = { uid: u.uid, name: d.name, photo: d.photo || u.photoURL || "" };
+      profile = { uid: u.uid, name: d.name, photo: d.photo || u.photoURL || "", bio: d.bio || "" };
       startApp();
     } else {
       profile = null;
@@ -1487,6 +1627,8 @@ function cleanup() {
   if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
   if (unsubSt) { unsubSt(); unsubSt = null; }
   if (unsubCalls) { unsubCalls(); unsubCalls = null; }
+  if (unsubBlocks) { unsubBlocks(); unsubBlocks = null; }
+  myBlocks = {};
   if (unsubPeer) { unsubPeer(); unsubPeer = null; }
   timers.forEach(clearInterval);
   timers = [];
@@ -1507,6 +1649,9 @@ function startApp() {
   $("chat").hidden = true;
   $("empty").hidden = false;
   loadUnread();
+  try { prefs = Object.assign({ pins: {}, mutes: {} }, JSON.parse(localStorage.getItem("senmessage-prefs-" + profile.uid) || "{}")); } catch (e) { prefs = { pins: {}, mutes: {} }; }
+  if (unsubBlocks) unsubBlocks();
+  unsubBlocks = onSnapshot(doc(db, "blocks", profile.uid), (sn) => { myBlocks = sn.exists() ? sn.data() : {}; renderList(); }, () => {});
   chatsInit = false;
   timers.forEach(clearInterval);
   timers = [setInterval(beat, 60000), setInterval(() => { if (current) refreshChatHeader(); }, 20000)];
@@ -1585,27 +1730,35 @@ function renderList(err) {
     li.append(nb);
     ul.append(li);
   }
-  const items = [...chats.values()].filter((c) => !searchQ || otherOf(c).name.toLowerCase().includes(searchQ)).sort((a, b) => {
+  const nameOf = (c) => (c.isGroup ? (c.name || "?") : otherOf(c).name);
+  if (!searchQ) ul.append(row({ title: "👥 " + t("newGroup"), last: "", group: true, photo: "", onClick: openNewGroup }));
+  const items = [...chats.values()].filter((c) => !searchQ || nameOf(c).toLowerCase().includes(searchQ)).sort((a, b) => {
+    const pa = prefs.pins[a.id] ? 1 : 0, pb = prefs.pins[b.id] ? 1 : 0;
+    if (pa !== pb) return pb - pa;
     const ta = dateOf(a.updatedAt), tb = dateOf(b.updatedAt);
     return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
   });
   for (const c of items) {
-    const o = otherOf(c);
+    const g = !!c.isGroup;
+    const o = g ? { id: c.id, name: c.name || "?", photo: "" } : otherOf(c);
+    const pre = (prefs.pins[c.id] ? "📌 " : "") + (prefs.mutes[c.id] ? "🔕 " : "");
+    const who = c.from === profile.uid ? t("you") : (g && c.names && c.from ? (c.names[c.from] || "") : "");
     ul.append(row({
-      title: o.name,
-      last: (c.from === profile.uid ? t("you") + " : " : "") + (c.last || ""),
+      title: pre + o.name,
+      last: (who ? who + " : " : "") + (c.last || ""),
       time: listTime(dateOf(c.updatedAt)),
       photo: o.photo,
+      group: g,
       badge: unread[c.id] || 0,
       active: current && current.id === c.id,
-      onClick: () => openDirect(o.id, o.name, o.photo)
+      onClick: () => (g ? openChat(groupSpec(c)) : openDirect(o.id, o.name, o.photo))
     }));
   }
   const n = document.createElement("li");
   n.className = "side-note";
   if (err) { n.textContent = t("loadErr"); ul.append(n); }
   else if (!items.length && !searchQ) { n.textContent = t("noChats"); ul.append(n); }
-  if (searchQ && !err && ![...chats.values()].some((c) => otherOf(c).name.toLowerCase() === searchQ)) {
+  if (searchQ && !err && ![...chats.values()].some((c) => !c.isGroup && otherOf(c).name.toLowerCase() === searchQ)) {
     ul.append(row({ title: t("searchUser", { n: searchQ }), last: t("searchHint"), photo: "", onClick: () => findFriend(searchQ) }));
   }
 }
@@ -1654,6 +1807,157 @@ function openDirect(friendId, friendName, friendPhoto) {
   });
 }
 
+
+/* ---------- Profil, fiche contact, épingler, sourdine, bloquer, groupes ---------- */
+function savePrefs() { try { localStorage.setItem("senmessage-prefs-" + profile.uid, JSON.stringify(prefs)); } catch (e) {} }
+async function smallPhoto(file) {
+  const im = await loadImage(file);
+  const c = document.createElement("canvas");
+  c.width = c.height = 96;
+  const k = Math.max(96 / im.naturalWidth, 96 / im.naturalHeight);
+  const w = im.naturalWidth * k, h = im.naturalHeight * k;
+  c.getContext("2d").drawImage(im, (96 - w) / 2, (96 - h) / 2, w, h);
+  return c.toDataURL("image/jpeg", 0.75);
+}
+function sheetBtn(box, label, fn, cls, keep) {
+  const b = document.createElement("button");
+  b.type = "button";
+  if (cls) b.className = cls;
+  b.textContent = label;
+  b.addEventListener("click", () => { if (!keep) closeSheet(); fn(); });
+  box.append(b);
+  return b;
+}
+function openProfile() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  let photo = profile.photo || "";
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = t("pfTitle");
+  const wrap = document.createElement("div"); wrap.className = "big-av";
+  const av = document.createElement("span"); av.className = "avatar";
+  setAvatar(av, profile.name, photo, false);
+  wrap.append(av);
+  const bio = document.createElement("input");
+  bio.className = "sheet-input"; bio.maxLength = 80; bio.value = profile.bio || ""; bio.placeholder = t("pfBio");
+  box.append(h, wrap);
+  sheetBtn(box, "📷 " + t("pfPhoto"), () => $("profFile").click(), "", true);
+  box.append(bio);
+  $("profFile").onchange = async () => {
+    const f = $("profFile").files[0];
+    $("profFile").value = "";
+    if (!f) return;
+    try { photo = await smallPhoto(f); setAvatar(av, profile.name, photo, false); } catch (e) { showErr(t("photoErr")); }
+  };
+  sheetBtn(box, t("pfSave"), async () => {
+    try {
+      await setDoc(doc(db, "users", profile.uid), { photo, bio: bio.value.trim().slice(0, 80) }, { merge: true });
+      profile.photo = photo; profile.bio = bio.value.trim().slice(0, 80);
+      setAvatar($("meAvatar"), profile.name, profile.photo, false);
+    } catch (e) { showErr(t("sendErr")); }
+  });
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+$("meAvatar").addEventListener("click", openProfile);
+$("meName").addEventListener("click", openProfile);
+
+function peerIdOf(c) { return c && c.direct ? c.direct.members.find((x) => x !== profile.uid) : ""; }
+function openCard() {
+  if (!current || current.kind === "general") return;
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const id = current.id;
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = current.title;
+  const wrap = document.createElement("div"); wrap.className = "big-av";
+  const av = document.createElement("span"); av.className = "avatar";
+  setAvatar(av, current.title, current.photo, !!current.group);
+  wrap.append(av);
+  const note = document.createElement("div"); note.className = "sheet-note";
+  box.append(h, wrap, note);
+  if (current.direct) note.textContent = peerBio || t("noBio");
+  else note.textContent = t("grpMembers", { n: current.members.length }) + " : " + current.members.map((u) => (current.names && current.names[u]) || "?").join(", ");
+  sheetBtn(box, prefs.pins[id] ? "📌 " + t("chUnpin") : "📌 " + t("chPin"), () => { if (prefs.pins[id]) delete prefs.pins[id]; else prefs.pins[id] = 1; savePrefs(); renderList(); });
+  sheetBtn(box, prefs.mutes[id] ? "🔔 " + t("chUnmute") : "🔕 " + t("chMute"), () => { if (prefs.mutes[id]) delete prefs.mutes[id]; else prefs.mutes[id] = 1; savePrefs(); renderList(); });
+  if (current.direct) {
+    const p = peerIdOf(current);
+    sheetBtn(box, myBlocks[p] ? t("chUnblock") : "🚫 " + t("chBlock"), () => {
+      setDoc(doc(db, "blocks", profile.uid), { [p]: myBlocks[p] ? deleteField() : true }, { merge: true }).catch(() => showErr(t("sendErr")));
+    }, "danger");
+  } else {
+    if (current.owner === profile.uid) sheetBtn(box, "➕ " + t("grpAdd"), () => openAddMembers());
+    sheetBtn(box, t("grpLeave"), async () => {
+      try { await updateDoc(doc(db, "chats", id), { members: arrayRemove(profile.uid) }); $("back").click(); }
+      catch (e) { showErr(t("sendErr")); }
+    }, "danger");
+  }
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+$("chatAvatar").addEventListener("click", openCard);
+$("chatTitle").addEventListener("click", openCard);
+
+function contactList() {
+  const seen = new Map();
+  for (const c of chats.values()) if (!c.isGroup) { const o = otherOf(c); seen.set(o.id, o); }
+  return [...seen.values()];
+}
+function groupSpec(c) {
+  return { id: c.id, kind: "group", title: c.name || "?", photo: "", group: true, members: c.members || [], names: c.names || {}, owner: c.owner || "" };
+}
+function openNewGroup() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = t("newGroup");
+  const nm = document.createElement("input"); nm.className = "sheet-input"; nm.maxLength = 40; nm.placeholder = t("grpName");
+  box.append(h, nm);
+  const checks = [];
+  for (const o of contactList()) {
+    const l = document.createElement("label"); l.className = "pick";
+    const cb = document.createElement("input"); cb.type = "checkbox";
+    l.append(cb, document.createTextNode(o.name));
+    box.append(l);
+    checks.push([cb, o]);
+  }
+  const er = document.createElement("div"); er.className = "sheet-note"; er.hidden = true; er.textContent = t("grpNeed");
+  box.append(er);
+  sheetBtn(box, t("grpCreate"), async () => {
+    const sel = checks.filter(([cb]) => cb.checked).map(([, o]) => o);
+    const name = nm.value.trim();
+    if (!sel.length || !name) { er.hidden = false; return; }
+    closeSheet();
+    const names = { [profile.uid]: profile.name };
+    sel.forEach((o) => { names[o.id] = o.name; });
+    const members = [profile.uid, ...sel.map((o) => o.id)];
+    try {
+      const ref = await addDoc(collection(db, "chats"), { isGroup: true, name, owner: profile.uid, members, names, photos: {}, last: "", from: "", updatedAt: serverTimestamp() });
+      openChat(groupSpec({ id: ref.id, name, owner: profile.uid, members, names }));
+    } catch (e) { showErr(t("sendErr")); }
+  }, "", true);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+function openAddMembers() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = t("grpAdd");
+  box.append(h);
+  for (const o of contactList().filter((x) => !current.members.includes(x.id))) {
+    sheetBtn(box, o.name, async () => {
+      try {
+        await updateDoc(doc(db, "chats", current.id), { members: arrayUnion(o.id), ["names." + o.id]: o.name });
+        current.members.push(o.id); current.names[o.id] = o.name; refreshChatHeader();
+      } catch (e) { showErr(t("sendErr")); }
+    });
+  }
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+function directSpec(id, name, photo) {
+  return { id: [profile.uid, id].sort().join("_"), direct: {
+    members: [profile.uid, id], names: { [profile.uid]: profile.name, [id]: name },
+    photos: { [profile.uid]: profile.photo || "", [id]: photo || "" } } };
+}
+
 function isTyping() {
   return Object.entries(typingMap).some(([u, v]) => { const d = dateOf(v); return u !== profile.uid && d && Date.now() - d.getTime() < 6000; });
 }
@@ -1678,6 +1982,11 @@ function refreshChatHeader() {
     $("chatSub").textContent = t("generalSub");
     $("btnCall").hidden = $("btnVideo").hidden = true;
     setAvatar($("chatAvatar"), t("general"), "", true);
+  } else if (current.group) {
+    $("chatTitle").textContent = current.title;
+    $("chatSub").textContent = isTyping() ? "✍ " + t("typing") : t("grpMembers", { n: current.members.length });
+    $("btnCall").hidden = $("btnVideo").hidden = true;
+    setAvatar($("chatAvatar"), current.title, "", true);
   } else {
     $("chatTitle").textContent = current.title;
     $("chatSub").textContent = isTyping() ? "✍ " + t("typing") : presenceText();
@@ -1744,8 +2053,8 @@ $("back").addEventListener("click", () => {
 });
 
 function isSeen(m, d) {
-  if (!current || !current.direct || !d) return false;
-  const others = current.direct.members.filter((x) => x !== profile.uid);
+  if (!current || !d || !(current.direct || current.group)) return false;
+  const others = (current.direct ? current.direct.members : current.members).filter((x) => x !== profile.uid);
   return others.length > 0 && others.every((o) => { const r = dateOf(readsMap[o]); return r && r.getTime() >= d.getTime() - 1000; });
 }
 function markSeen() {
@@ -1782,7 +2091,7 @@ function rerenderMsgs() {
     const el = document.createElement("div");
     el.className = "msg " + (mine ? "out" : "in");
     el.tabIndex = 0;
-    if (!mine && current && current.kind === "general") {
+    if (!mine && current && (current.kind === "general" || current.group)) {
       const f = document.createElement("span");
       f.className = "from";
       f.textContent = m.name || "?";
@@ -1935,19 +2244,18 @@ function openForward(m) {
   h.textContent = t("fwdTitle");
   box.append(h);
   for (const c of chats.values()) {
-    const o = otherOf(c);
+    const g = !!c.isGroup;
+    const o = g ? { id: c.id, name: c.name || "?", photo: "" } : otherOf(c);
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = o.name;
+    b.textContent = (g ? "👥 " : "") + o.name;
     b.addEventListener("click", async () => {
       closeSheet();
       const data = { text: m.text || "", fwd: true };
       for (const k of ["img", "audio", "dur", "file"]) if (m[k] != null) data[k] = m[k];
       try {
-        await postTo({ id: [profile.uid, o.id].sort().join("_"), direct: {
-          members: [profile.uid, o.id], names: { [profile.uid]: profile.name, [o.id]: o.name },
-          photos: { [profile.uid]: profile.photo || "", [o.id]: o.photo || "" } } }, data);
-      } catch (e) { showErr(t("sendErr")); }
+        await postTo(g ? { id: c.id, group: true } : directSpec(o.id, o.name, o.photo), data);
+      } catch (e) { showErr(e && e.message === "blocked" ? t("blockedMsg") : t("sendErr")); }
     });
     box.append(b);
   }
@@ -1982,7 +2290,10 @@ function previewOf(d) {
 }
 async function postTo(c, extra) {
   const data = { from: profile.uid, name: profile.name, ts: serverTimestamp(), ...extra };
-  if (c.direct) {
+  if (c.direct && myBlocks[peerIdOf(c)]) throw new Error("blocked");
+  if (c.group) {
+    await updateDoc(doc(db, "chats", c.id), { last: previewOf(data).slice(0, 120), from: profile.uid, updatedAt: serverTimestamp() });
+  } else if (c.direct) {
     await setDoc(doc(db, "chats", c.id), {
       ...c.direct, last: previewOf(data).slice(0, 120), from: profile.uid, updatedAt: serverTimestamp()
     }, { merge: true });
@@ -2000,7 +2311,7 @@ async function sendMessage({ text, img, audio, dur, file }) {
   replyTo = null;
   renderReplyBar();
   try { await postTo(c, data); }
-  catch (err) { showErr(t("sendErr")); }
+  catch (err) { showErr(err && err.message === "blocked" ? t("blockedMsg") : t("sendErr")); }
 }
 
 $("composer").addEventListener("submit", (e) => {
@@ -2129,7 +2440,7 @@ function renderStatus() {
     onClick: () => (mineOk ? openStatus(mine) : openStModal())
   }));
   if (mineOk) ul.append(row({ title: t("newStatus"), last: "", photo: "", onClick: openStModal }));
-  const contacts = new Set([...chats.values()].map((c) => otherOf(c).id));
+  const contacts = new Set([...chats.values()].filter((c) => !c.isGroup).map((c) => otherOf(c).id));
   const list = [...statuses.values()]
     .filter((s) => s.id !== profile.uid && contacts.has(s.id) && stActive(s) && (!searchQ || (s.name || "").toLowerCase().includes(searchQ)))
     .sort((a, b) => dateOf(b.ts) - dateOf(a.ts));
@@ -2187,8 +2498,25 @@ $("stBox").addEventListener("submit", async (e) => {
   }
 });
 let stOpen = null;
+function closeStView() {
+  if (unsubViews) { unsubViews(); unsubViews = null; }
+  $("stView").hidden = true;
+  stOpen = null;
+}
 function openStatus(s) {
   stOpen = s;
+  if (unsubViews) { unsubViews(); unsubViews = null; }
+  $("stViews").hidden = true;
+  $("stReply").hidden = s.id === profile.uid;
+  $("stReplyText").value = "";
+  if (s.id !== profile.uid) setDoc(doc(db, "statuses", s.id, "views", profile.uid), { name: profile.name, ts: serverTimestamp() }).catch(() => {});
+  else unsubViews = onSnapshot(collection(db, "statuses", profile.uid, "views"), (snap) => {
+    const st = dateOf(s.ts);
+    const names = [];
+    snap.forEach((d) => { const v = d.data({ serverTimestamps: "estimate" }); const vt = dateOf(v.ts); if (!st || !vt || vt.getTime() >= st.getTime() - 1000) names.push(v.name || "?"); });
+    $("stViews").textContent = "👁 " + t("seenBy", { n: names.length }) + (names.length ? " · " + names.join(", ") : "");
+    $("stViews").hidden = false;
+  }, () => {});
   setAvatar($("stAv"), s.name, s.photo, false);
   $("stName").textContent = s.id === profile.uid ? t("myStatus") : (s.name || "?");
   const d = dateOf(s.ts);
@@ -2209,11 +2537,22 @@ function openStatus(s) {
   $("stDel").hidden = s.id !== profile.uid;
   $("stView").hidden = false;
 }
-$("stClose").addEventListener("click", () => { $("stView").hidden = true; stOpen = null; });
+$("stClose").addEventListener("click", closeStView);
+$("stReply").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("stReplyText").value.trim();
+  const s = stOpen;
+  if (!text || !s) return;
+  try {
+    await postTo(directSpec(s.id, s.name || "?", s.photo || ""), { text, replyTo: { name: s.name || "?", text: (s.text || ("📷 " + t("photoLabel"))).slice(0, 80) } });
+    closeStView();
+    setTab("chats");
+    openDirect(s.id, s.name || "?", s.photo || "");
+  } catch (err) { showErr(err && err.message === "blocked" ? t("blockedMsg") : t("sendErr")); }
+});
 $("stDel").addEventListener("click", async () => {
   try { await deleteDoc(doc(db, "statuses", profile.uid)); } catch (e) {}
-  $("stView").hidden = true;
-  stOpen = null;
+  closeStView();
 });
 
 /* ---------- Messages vocaux ---------- */
@@ -2449,6 +2788,7 @@ function listenIncoming() {
   unsubCalls = onSnapshot(query(collection(db, "calls"), where("to", "==", profile.uid)), (snap) => {
     snap.forEach((ds) => {
       const d = ds.data({ serverTimestamps: "estimate" });
+      if (myBlocks[d.from]) return;
       const ts = dateOf(d.ts);
       const fresh = !!ts && Date.now() - ts.getTime() < 60000;
       if (d.status === "ringing" && fresh && !call) {
@@ -2519,7 +2859,7 @@ function presenceText() {
 }
 function setupPresence(c) {
   if (unsubPeer) { unsubPeer(); unsubPeer = null; }
-  peerSeen = 0;
+  peerSeen = 0; peerBio = "";
   if (!c.direct) return;
   const peerId = c.direct.members.find((m) => m !== profile.uid);
   unsubPeer = onSnapshot(doc(db, "users", peerId), (snap) => {
@@ -2527,6 +2867,8 @@ function setupPresence(c) {
     const d = snap.exists() ? snap.data({ serverTimestamps: "estimate" }) : null;
     const ts = d && dateOf(d.lastSeen);
     peerSeen = ts ? ts.getTime() : 0;
+    peerBio = (d && d.bio) || "";
+    if (d && d.photo && current.photo !== d.photo) current.photo = d.photo;
     refreshChatHeader();
   }, () => {});
 }
@@ -2579,6 +2921,7 @@ async function sysNotify(title, body, chatId) {
 function openFromNotif(chatId) {
   const c = chats.get(chatId);
   if (!c) return;
+  if (c.isGroup) { setTab("chats"); openChat(groupSpec(c)); return; }
   const o = otherOf(c);
   setTab("chats");
   openDirect(o.id, o.name, o.photo);
@@ -2586,10 +2929,10 @@ function openFromNotif(chatId) {
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.chatId) openFromNotif(e.data.chatId); });
 let toastTimer = 0;
 function showToast(c) {
-  const o = otherOf(c);
-  setAvatar($("toAv"), o.name, o.photo, false);
+  const o = c.isGroup ? { name: c.name || "?", photo: "" } : otherOf(c);
+  setAvatar($("toAv"), o.name, o.photo, !!c.isGroup);
   $("toName").textContent = o.name;
-  $("toText").textContent = c.last || t("newMsgFrom");
+  $("toText").textContent = (c.isGroup && c.names && c.names[c.from] ? c.names[c.from] + " : " : "") + (c.last || t("newMsgFrom"));
   $("toast").hidden = false;
   $("toast").onclick = () => { $("toast").hidden = true; openFromNotif(c.id); };
   clearTimeout(toastTimer);
@@ -2600,6 +2943,7 @@ function handleChatChanges(snap) {
     if (ch.type === "removed") return;
     const c = { id: ch.doc.id, ...ch.doc.data({ serverTimestamps: "estimate" }) };
     if (c.from === profile.uid) return;
+    if (!c.isGroup && myBlocks[otherOf(c).id]) return;
     const ts = dateOf(c.updatedAt);
     const ms = ts ? ts.getTime() : 0;
     const watching = current && current.id === c.id && !document.hidden;
@@ -2607,7 +2951,8 @@ function handleChatChanges(snap) {
     if (ms <= (readAt[c.id] || 0)) return;
     if (!chatsInit) { if (!unread[c.id]) unread[c.id] = 1; return; }
     unread[c.id] = (unread[c.id] || 0) + 1;
-    if (document.hidden) sysNotify(otherOf(c).name, c.last || t("newMsgFrom"), c.id);
+    if (prefs.mutes[c.id]) return;
+    if (document.hidden) sysNotify(c.isGroup ? (c.name || "?") : otherOf(c).name, (c.isGroup && c.names && c.names[c.from] ? c.names[c.from] + " : " : "") + (c.last || t("newMsgFrom")), c.id);
     else showToast(c);
     beep();
     try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
