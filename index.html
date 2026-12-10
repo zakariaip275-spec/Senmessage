@@ -81,8 +81,8 @@
   .bar .langbtn { border: 1.5px solid rgba(255,255,255,.6); background: transparent; color: inherit; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
 
   #searchWrap { position: relative; padding: 10px 12px 6px; background: var(--panel); }
-  #searchWrap svg { position: absolute; left: 26px; top: 50%; transform: translateY(-35%); width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
-  #searchInput { width: 100%; padding: 11px 14px 11px 40px; font-size: 16px; border: 0; border-radius: 12px; background: var(--bg); }
+  #searchWrap svg { position: absolute; inset-inline-start: 26px; top: 50%; transform: translateY(-35%); width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+  #searchInput { width: 100%; padding-block: 11px; padding-inline: 40px 14px; font-size: 16px; border: 0; border-radius: 12px; background: var(--bg); }
   #formNote { padding: 4px 4px 0; font-size: 13px; color: var(--danger); }
 
   #chatList, #statusList { list-style: none; margin: 0; padding: 0 0 calc(92px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; flex: 1; min-height: 0; }
@@ -172,7 +172,7 @@
   .lastrow .last { flex: 1; min-width: 0; margin-top: 0; }
   .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #04241b; font-size: 12px; font-weight: 800; display: grid; place-items: center; flex: none; }
   .tab { position: relative; }
-  .tabbadge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e53935; color: #fff; font-style: normal; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+  .tabbadge { position: absolute; top: 2px; inset-inline-start: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e53935; color: #fff; font-style: normal; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
   .notice { padding: 10px 12px; }
   .notice button { width: 100%; border: 1.5px dashed var(--accent); background: transparent; border-radius: 12px; padding: 11px; font-weight: 700; color: var(--accent); }
   #toast { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 44; max-width: 460px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #17211d; color: #fff; box-shadow: 0 10px 34px rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.15); cursor: pointer; }
@@ -425,6 +425,8 @@
   :root[data-theme="gold"] .ghost { background: #17150f; border-color: #4a3e16; }
   :root[data-theme="gold"] .badge { background: linear-gradient(135deg, #f8e08e, #c9a227); }
   :root[data-theme="gold"] .vbar { accent-color: #d4af37; }
+  [dir="rtl"] #send svg, [dir="rtl"] #back svg { transform: scaleX(-1); }
+  [dir="rtl"] .row, [dir="rtl"] #sheetBox button { text-align: right; }
   .theme-opt { display: flex; align-items: center; justify-content: space-between; }
 </style>
 </head>
@@ -696,6 +698,362 @@ const T = {
     micErr: "Mënuma jëfandikoo mikro bi. Nanga ko may (autoriser).",
     voiceLong: "Baat bi yàgg na lool (2 simili ba pare)."
   },
+  en: {
+    loginText: "Chat with your friends in real time. Sign in with your Google account to get started.",
+    google: "Continue with Google",
+    chooseName: "Choose your name",
+    chooseNameText: "Your friends will find you with this name. 3 to 20 characters (a-z, 0-9).",
+    namePh: "e.g. zakaria",
+    start: "Get started",
+    nameShort: "The name must be 3 to 20 characters (a-z, 0-9, . _ -).",
+    nameTaken: "This name is already taken. Choose another one.",
+    connected: "Online",
+    newChat: "New chat",
+    friendPh: "Your friend's name",
+    open: "Open",
+    general: "General",
+    generalSub: "Anyone can write here",
+    generalLast: "Open to everyone",
+    noChats: "No private chats yet. Search for a friend's name above.",
+    emptyText: "Pick a chat or search for a friend to start writing.",
+    privateSub: "Private chat",
+    msgPh: "Type a message",
+    send: "Send",
+    attach: "Send a photo",
+    today: "Today",
+    yesterday: "Yesterday",
+    reply: "Reply",
+    del: "Delete",
+    cancel: "Cancel",
+    replying: "Replying to {n}",
+    friendNotFound: "Nobody is called “{n}”.",
+    selfChat: "That's your own name.",
+    sendErr: "The message was not sent. Check your connection.",
+    readErr: "Can't read messages. Check your connection.",
+    loadErr: "Can't load your chats.",
+    loginErr: "Sign-in failed. Try again.",
+    photoErr: "Can't send this photo.",
+    logout: "Sign out",
+    you: "You",
+    photoLabel: "Photo",
+    back: "Back",
+    tabChats: "Chats",
+    tabStatus: "Status",
+    myStatus: "My status",
+    tapAdd: "Tap to add",
+    tapView: "Tap to view",
+    newStatus: "New status",
+    statusPh: "Write something",
+    publish: "Post",
+    noStatus: "No recent status from your contacts.",
+    statusErr: "Can't post the status.",
+    theme: "Theme",
+    themeLight: "Light",
+    themeDark: "Dark",
+    themeGlass: "Liquid Glass",
+    themeCrystal: "Frosted Crystal",
+    themeViolet: "Black Violet",
+    themeGold: "Black & Gold",
+    close: "Close",
+    online: "Online",
+    lastSeen: "Last seen {t}",
+    notifOn: "Turn on notifications",
+    newMsgFrom: "New message",
+    callAudio: "Voice call",
+    callVideo: "Video call",
+    calling: "Calling…",
+    connecting: "Connecting…",
+    declined: "Call declined",
+    ended: "Call ended",
+    noAnswer: "No answer",
+    callFail: "The call failed. Check your connection.",
+    callErr: "Can't start the call.",
+    camErr: "Can't use the camera. Allow it in your browser.",
+    incomingAudio: "is calling you",
+    incomingVideo: "is video calling you",
+    accept: "Answer",
+    decline: "Decline",
+    mute: "Mic",
+    camera: "Camera",
+    hangup: "Hang up",
+    langLabel: "Language",
+    logoutShort: "Sign out",
+    searchPh: "Search for a friend",
+    searchUser: "Search “{n}”",
+    searchHint: "Tap to open the chat",
+    voice: "Voice message",
+    voiceLabel: "Voice message",
+    recording: "Recording…",
+    micErr: "Can't use the microphone. Allow it in your browser.",
+    voiceLong: "The voice message is too long (2 minutes max)."
+  },
+  es: {
+    loginText: "Chatea en tiempo real con tus amigos. Inicia sesión con tu cuenta de Google para empezar.",
+    google: "Continuar con Google",
+    chooseName: "Elige tu nombre",
+    chooseNameText: "Tus amigos te encontrarán con este nombre. De 3 a 20 caracteres (a-z, 0-9).",
+    namePh: "Ej. zakaria",
+    start: "Empezar",
+    nameShort: "El nombre debe tener de 3 a 20 caracteres (a-z, 0-9, . _ -).",
+    nameTaken: "Este nombre ya está en uso. Elige otro.",
+    connected: "Conectado",
+    newChat: "Nuevo chat",
+    friendPh: "Nombre de tu amigo",
+    open: "Abrir",
+    general: "General",
+    generalSub: "Todos pueden escribir aquí",
+    generalLast: "Abierto a todos",
+    noChats: "Aún no hay chats privados. Busca el nombre de un amigo arriba.",
+    emptyText: "Elige un chat o busca a un amigo para escribirle.",
+    privateSub: "Chat privado",
+    msgPh: "Escribe un mensaje",
+    send: "Enviar",
+    attach: "Enviar una foto",
+    today: "Hoy",
+    yesterday: "Ayer",
+    reply: "Responder",
+    del: "Eliminar",
+    cancel: "Cancelar",
+    replying: "Respondiendo a {n}",
+    friendNotFound: "Nadie se llama «{n}».",
+    selfChat: "Ese es tu propio nombre.",
+    sendErr: "No se envió el mensaje. Revisa tu conexión.",
+    readErr: "No se pueden leer los mensajes. Revisa tu conexión.",
+    loadErr: "No se pueden cargar tus chats.",
+    loginErr: "Error al iniciar sesión. Inténtalo de nuevo.",
+    photoErr: "No se puede enviar esta foto.",
+    logout: "Cerrar sesión",
+    you: "Tú",
+    photoLabel: "Foto",
+    back: "Atrás",
+    tabChats: "Chats",
+    tabStatus: "Estados",
+    myStatus: "Mi estado",
+    tapAdd: "Toca para añadir",
+    tapView: "Toca para ver",
+    newStatus: "Nuevo estado",
+    statusPh: "Escribe algo",
+    publish: "Publicar",
+    noStatus: "No hay estados recientes de tus contactos.",
+    statusErr: "No se puede publicar el estado.",
+    theme: "Tema",
+    themeLight: "Claro",
+    themeDark: "Oscuro",
+    themeGlass: "Liquid Glass",
+    themeCrystal: "Cristal esmerilado",
+    themeViolet: "Negro y violeta",
+    themeGold: "Negro y oro",
+    close: "Cerrar",
+    online: "En línea",
+    lastSeen: "Visto {t}",
+    notifOn: "Activar notificaciones",
+    newMsgFrom: "Mensaje nuevo",
+    callAudio: "Llamada de voz",
+    callVideo: "Videollamada",
+    calling: "Llamando…",
+    connecting: "Conectando…",
+    declined: "Llamada rechazada",
+    ended: "Llamada finalizada",
+    noAnswer: "Sin respuesta",
+    callFail: "La llamada falló. Revisa tu conexión.",
+    callErr: "No se puede iniciar la llamada.",
+    camErr: "No se puede usar la cámara. Permítela en el navegador.",
+    incomingAudio: "te está llamando",
+    incomingVideo: "te está haciendo una videollamada",
+    accept: "Contestar",
+    decline: "Rechazar",
+    mute: "Micrófono",
+    camera: "Cámara",
+    hangup: "Colgar",
+    langLabel: "Idioma",
+    logoutShort: "Salir",
+    searchPh: "Buscar a un amigo",
+    searchUser: "Buscar «{n}»",
+    searchHint: "Toca para abrir el chat",
+    voice: "Mensaje de voz",
+    voiceLabel: "Mensaje de voz",
+    recording: "Grabando…",
+    micErr: "No se puede usar el micrófono. Permítelo en el navegador.",
+    voiceLong: "El mensaje de voz es demasiado largo (máximo 2 minutos)."
+  },
+  pt: {
+    loginText: "Converse em tempo real com seus amigos. Entre com sua conta Google para começar.",
+    google: "Continuar com o Google",
+    chooseName: "Escolha seu nome",
+    chooseNameText: "Seus amigos vão encontrar você por este nome. De 3 a 20 caracteres (a-z, 0-9).",
+    namePh: "Ex.: zakaria",
+    start: "Começar",
+    nameShort: "O nome deve ter de 3 a 20 caracteres (a-z, 0-9, . _ -).",
+    nameTaken: "Este nome já está em uso. Escolha outro.",
+    connected: "Conectado",
+    newChat: "Nova conversa",
+    friendPh: "Nome do seu amigo",
+    open: "Abrir",
+    general: "Geral",
+    generalSub: "Todos podem escrever aqui",
+    generalLast: "Aberto a todos",
+    noChats: "Ainda não há conversas privadas. Procure o nome de um amigo acima.",
+    emptyText: "Escolha uma conversa ou procure um amigo para escrever.",
+    privateSub: "Conversa privada",
+    msgPh: "Digite uma mensagem",
+    send: "Enviar",
+    attach: "Enviar uma foto",
+    today: "Hoje",
+    yesterday: "Ontem",
+    reply: "Responder",
+    del: "Apagar",
+    cancel: "Cancelar",
+    replying: "Respondendo a {n}",
+    friendNotFound: "Ninguém se chama “{n}”.",
+    selfChat: "Esse é o seu próprio nome.",
+    sendErr: "A mensagem não foi enviada. Verifique sua conexão.",
+    readErr: "Não foi possível ler as mensagens. Verifique sua conexão.",
+    loadErr: "Não foi possível carregar suas conversas.",
+    loginErr: "Falha ao entrar. Tente novamente.",
+    photoErr: "Não foi possível enviar esta foto.",
+    logout: "Sair",
+    you: "Você",
+    photoLabel: "Foto",
+    back: "Voltar",
+    tabChats: "Conversas",
+    tabStatus: "Status",
+    myStatus: "Meu status",
+    tapAdd: "Toque para adicionar",
+    tapView: "Toque para ver",
+    newStatus: "Novo status",
+    statusPh: "Escreva algo",
+    publish: "Publicar",
+    noStatus: "Nenhum status recente dos seus contatos.",
+    statusErr: "Não foi possível publicar o status.",
+    theme: "Tema",
+    themeLight: "Claro",
+    themeDark: "Escuro",
+    themeGlass: "Liquid Glass",
+    themeCrystal: "Cristal fosco",
+    themeViolet: "Preto e violeta",
+    themeGold: "Preto e dourado",
+    close: "Fechar",
+    online: "Online",
+    lastSeen: "Visto {t}",
+    notifOn: "Ativar notificações",
+    newMsgFrom: "Nova mensagem",
+    callAudio: "Chamada de voz",
+    callVideo: "Chamada de vídeo",
+    calling: "Chamando…",
+    connecting: "Conectando…",
+    declined: "Chamada recusada",
+    ended: "Chamada encerrada",
+    noAnswer: "Sem resposta",
+    callFail: "A chamada falhou. Verifique sua conexão.",
+    callErr: "Não foi possível iniciar a chamada.",
+    camErr: "Não foi possível usar a câmera. Permita no navegador.",
+    incomingAudio: "está ligando para você",
+    incomingVideo: "está fazendo uma chamada de vídeo",
+    accept: "Atender",
+    decline: "Recusar",
+    mute: "Microfone",
+    camera: "Câmera",
+    hangup: "Desligar",
+    langLabel: "Idioma",
+    logoutShort: "Sair",
+    searchPh: "Procurar um amigo",
+    searchUser: "Procurar “{n}”",
+    searchHint: "Toque para abrir a conversa",
+    voice: "Mensagem de voz",
+    voiceLabel: "Mensagem de voz",
+    recording: "Gravando…",
+    micErr: "Não foi possível usar o microfone. Permita no navegador.",
+    voiceLong: "A mensagem de voz é muito longa (máximo de 2 minutos)."
+  },
+  ar: {
+    loginText: "تحدّث مع أصدقائك لحظة بلحظة. سجّل الدخول بحساب Google للبدء.",
+    google: "المتابعة باستخدام Google",
+    chooseName: "اختر اسمك",
+    chooseNameText: "سيجدك أصدقاؤك بهذا الاسم. من 3 إلى 20 حرفًا (a-z, 0-9).",
+    namePh: "مثال: zakaria",
+    start: "ابدأ",
+    nameShort: "يجب أن يتكوّن الاسم من 3 إلى 20 حرفًا (a-z, 0-9, . _ -).",
+    nameTaken: "هذا الاسم مستخدم بالفعل. اختر اسمًا آخر.",
+    connected: "متصل",
+    newChat: "محادثة جديدة",
+    friendPh: "اسم صديقك",
+    open: "فتح",
+    general: "عام",
+    generalSub: "يمكن للجميع الكتابة هنا",
+    generalLast: "مفتوح للجميع",
+    noChats: "لا توجد محادثات خاصة بعد. ابحث عن اسم صديق في الأعلى.",
+    emptyText: "اختر محادثة أو ابحث عن صديق لتبدأ الكتابة.",
+    privateSub: "محادثة خاصة",
+    msgPh: "اكتب رسالة",
+    send: "إرسال",
+    attach: "إرسال صورة",
+    today: "اليوم",
+    yesterday: "أمس",
+    reply: "ردّ",
+    del: "حذف",
+    cancel: "إلغاء",
+    replying: "الرد على {n}",
+    friendNotFound: "لا أحد باسم «{n}».",
+    selfChat: "هذا اسمك أنت.",
+    sendErr: "لم يتم إرسال الرسالة. تحقق من اتصالك.",
+    readErr: "تعذّرت قراءة الرسائل. تحقق من اتصالك.",
+    loadErr: "تعذّر تحميل محادثاتك.",
+    loginErr: "فشل تسجيل الدخول. حاول مرة أخرى.",
+    photoErr: "تعذّر إرسال هذه الصورة.",
+    logout: "تسجيل الخروج",
+    you: "أنت",
+    photoLabel: "صورة",
+    back: "رجوع",
+    tabChats: "المحادثات",
+    tabStatus: "الحالة",
+    myStatus: "حالتي",
+    tapAdd: "اضغط للإضافة",
+    tapView: "اضغط للعرض",
+    newStatus: "حالة جديدة",
+    statusPh: "اكتب شيئًا",
+    publish: "نشر",
+    noStatus: "لا توجد حالات حديثة من جهات اتصالك.",
+    statusErr: "تعذّر نشر الحالة.",
+    theme: "المظهر",
+    themeLight: "فاتح",
+    themeDark: "داكن",
+    themeGlass: "Liquid Glass",
+    themeCrystal: "كريستال ضبابي",
+    themeViolet: "أسود وبنفسجي",
+    themeGold: "أسود وذهبي",
+    close: "إغلاق",
+    online: "متصل الآن",
+    lastSeen: "آخر ظهور {t}",
+    notifOn: "تفعيل الإشعارات",
+    newMsgFrom: "رسالة جديدة",
+    callAudio: "مكالمة صوتية",
+    callVideo: "مكالمة فيديو",
+    calling: "جارٍ الاتصال…",
+    connecting: "جارٍ الاتصال بالشبكة…",
+    declined: "تم رفض المكالمة",
+    ended: "انتهت المكالمة",
+    noAnswer: "لا يوجد رد",
+    callFail: "فشلت المكالمة. تحقق من اتصالك.",
+    callErr: "تعذّر بدء المكالمة.",
+    camErr: "تعذّر استخدام الكاميرا. اسمح بها في المتصفح.",
+    incomingAudio: "يتصل بك",
+    incomingVideo: "يتصل بك عبر الفيديو",
+    accept: "ردّ",
+    decline: "رفض",
+    mute: "الميكروفون",
+    camera: "الكاميرا",
+    hangup: "إنهاء",
+    langLabel: "اللغة",
+    logoutShort: "خروج",
+    searchPh: "ابحث عن صديق",
+    searchUser: "بحث عن «{n}»",
+    searchHint: "اضغط لفتح المحادثة",
+    voice: "رسالة صوتية",
+    voiceLabel: "رسالة صوتية",
+    recording: "جارٍ التسجيل…",
+    micErr: "تعذّر استخدام الميكروفون. اسمح به في المتصفح.",
+    voiceLong: "الرسالة الصوتية طويلة جدًا (دقيقتان كحد أقصى)."
+  },
   fr: {
     loginText: "Discutez en temps réel avec vos amis. Connectez-vous avec votre compte Google pour commencer.",
     google: "Continuer avec Google",
@@ -789,7 +1147,9 @@ const T = {
 
 let lang = "wo";
 try { lang = localStorage.getItem("senmessage-lang") || "wo"; } catch (e) {}
-if (lang !== "wo" && lang !== "fr") lang = "wo";
+const LANGS = [["wo", "Wolof", "WO"], ["fr", "Français", "FR"], ["en", "English", "EN"], ["ar", "العربية", "AR"], ["es", "Español", "ES"], ["pt", "Português", "PT"]];
+if (!LANGS.some((l) => l[0] === lang)) lang = "wo";
+const LOCALES = { wo: "fr-FR", fr: "fr-FR", en: "en-GB", ar: "ar-u-nu-latn", es: "es-ES", pt: "pt-PT" };
 try { localStorage.removeItem("senmessage-me"); } catch (e) {}
 
 const t = (k, v) => {
@@ -824,7 +1184,7 @@ let stImg = "";
 /* ---------- Outils ---------- */
 const initial = (s) => ((s || "").trim()[0] || "?");
 const dateOf = (ts) => (ts && ts.toDate ? ts.toDate() : null);
-const hhmm = (d) => d ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+const hhmm = (d) => d ? d.toLocaleTimeString(LOCALES[lang], { hour: "2-digit", minute: "2-digit" }) : "";
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 function dayLabel(d) {
@@ -832,11 +1192,11 @@ function dayLabel(d) {
   if (sameDay(d, now)) return t("today");
   const y = new Date(now); y.setDate(y.getDate() - 1);
   if (sameDay(d, y)) return t("yesterday");
-  return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return d.toLocaleDateString(LOCALES[lang], { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 function listTime(d) {
   if (!d) return "";
-  return sameDay(d, new Date()) ? hhmm(d) : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+  return sameDay(d, new Date()) ? hhmm(d) : d.toLocaleDateString(LOCALES[lang], { day: "2-digit", month: "2-digit" });
 }
 function show(name) {
   $("login").hidden = name !== "login";
@@ -901,22 +1261,43 @@ try { setLink("icon", "image/png", makeIcon(192)); setLink("apple-touch-icon", "
 
 /* ---------- Traduction de l'interface ---------- */
 function applyI18n() {
-  document.documentElement.lang = lang === "wo" ? "wo" : "fr";
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach((e) => { e.textContent = t(e.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((e) => { e.placeholder = t(e.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-label]").forEach((e) => { e.setAttribute("aria-label", t(e.dataset.i18nLabel)); });
-  document.querySelectorAll(".langbtn, .langglyph").forEach((b) => { b.textContent = lang === "wo" ? "FR" : "WO"; });
+  const code = LANGS.find((l) => l[0] === lang)[2];
+  document.querySelectorAll(".langglyph").forEach((b) => { b.textContent = code; });
+  document.querySelectorAll(".langbtn").forEach((b) => { b.textContent = code; });
   if (profile) {
     renderList();
     renderStatus();
     if (current) { refreshChatHeader(); rerenderMsgs(); renderReplyBar(); }
   }
 }
-document.querySelectorAll(".langbtn, .langtab").forEach((b) => b.addEventListener("click", () => {
-  lang = lang === "wo" ? "fr" : "wo";
+function setLang(code) {
+  lang = code;
   try { localStorage.setItem("senmessage-lang", lang); } catch (e) {}
   applyI18n();
-}));
+}
+function openLangSheet() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  for (const [code, name] of LANGS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "theme-opt";
+    const l = document.createElement("span");
+    l.textContent = name;
+    const c = document.createElement("span");
+    c.textContent = code === lang ? "✓" : "";
+    b.append(l, c);
+    b.addEventListener("click", () => { closeSheet(); setLang(code); });
+    box.append(b);
+  }
+  $("sheet").hidden = false;
+}
+document.querySelectorAll(".langbtn, .langtab").forEach((b) => b.addEventListener("click", openLangSheet));
 
 /* ---------- Connexion Google ---------- */
 function loginError(e) {
