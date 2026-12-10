@@ -839,7 +839,13 @@ const T = {
     grpMembers: "{n} way-mbooloo",
     seenBy: "Gis nañu ko : {n}",
     stReplyPh: "Tontu statu bi…",
-    noBio: "Amul bio"
+    noBio: "Amul bio",
+    aiSub: "Ndimbalkat IA",
+    aiHello: "Salaam ! Maa ngi SenIA 🤖. Laajal ma lépp : tontu naa ci wolof, farañse, àngale…",
+    aiOff: "SenIA jëkkul. Boroom app bi war na yokk bopp IA bi.",
+    aiErr: "SenIA mënul tontu. Jéemaatal ci kaw tuuti.",
+    aiLimit: "Laaj yi bari nañu. Jéemaatal ci benn simili.",
+    aiClear: "Far waxtaan wi"
   },
   en: {
     loginText: "Chat with your friends in real time. Sign in with your Google account to get started.",
@@ -966,7 +972,13 @@ const T = {
     grpMembers: "{n} members",
     seenBy: "Seen by {n}",
     stReplyPh: "Reply to status…",
-    noBio: "No bio"
+    noBio: "No bio",
+    aiSub: "AI assistant",
+    aiHello: "Hi! I'm SenIA 🤖. Ask me anything: I answer in Wolof, French, English…",
+    aiOff: "SenIA is not active yet. The app admin must add the AI key.",
+    aiErr: "SenIA could not answer. Try again in a moment.",
+    aiLimit: "Too many questions right now. Try again in a minute.",
+    aiClear: "Clear chat"
   },
   es: {
     loginText: "Chatea en tiempo real con tus amigos. Inicia sesión con tu cuenta de Google para empezar.",
@@ -1093,7 +1105,13 @@ const T = {
     grpMembers: "{n} miembros",
     seenBy: "Visto por {n}",
     stReplyPh: "Responder al estado…",
-    noBio: "Sin bio"
+    noBio: "Sin bio",
+    aiSub: "Asistente IA",
+    aiHello: "¡Hola! Soy SenIA 🤖. Pregúntame lo que quieras: respondo en wolof, francés, español…",
+    aiOff: "SenIA aún no está activa. El administrador debe añadir la clave de IA.",
+    aiErr: "SenIA no pudo responder. Inténtalo de nuevo en un momento.",
+    aiLimit: "Demasiadas preguntas ahora. Inténtalo en un minuto.",
+    aiClear: "Borrar el chat"
   },
   pt: {
     loginText: "Converse em tempo real com seus amigos. Entre com sua conta Google para começar.",
@@ -1220,7 +1238,13 @@ const T = {
     grpMembers: "{n} membros",
     seenBy: "Visto por {n}",
     stReplyPh: "Responder ao status…",
-    noBio: "Sem bio"
+    noBio: "Sem bio",
+    aiSub: "Assistente IA",
+    aiHello: "Olá! Sou a SenIA 🤖. Pergunte o que quiser: respondo em wolof, francês, português…",
+    aiOff: "A SenIA ainda não está ativa. O administrador deve adicionar a chave de IA.",
+    aiErr: "A SenIA não conseguiu responder. Tente de novo daqui a pouco.",
+    aiLimit: "Muitas perguntas agora. Tente de novo em um minuto.",
+    aiClear: "Limpar conversa"
   },
   ar: {
     loginText: "تحدّث مع أصدقائك لحظة بلحظة. سجّل الدخول بحساب Google للبدء.",
@@ -1347,7 +1371,13 @@ const T = {
     grpMembers: "{n} أعضاء",
     seenBy: "شاهده {n}",
     stReplyPh: "الرد على الحالة…",
-    noBio: "لا نبذة"
+    noBio: "لا نبذة",
+    aiSub: "مساعد ذكي",
+    aiHello: "مرحبًا! أنا SenIA 🤖. اسألني أي سؤال: أجيب بالولوف والفرنسية والعربية…",
+    aiOff: "SenIA غير مفعّلة بعد. يجب على مدير التطبيق إضافة مفتاح الذكاء الاصطناعي.",
+    aiErr: "تعذّر على SenIA الرد. حاول بعد قليل.",
+    aiLimit: "أسئلة كثيرة الآن. حاول بعد دقيقة.",
+    aiClear: "مسح المحادثة"
   },
   fr: {
     loginText: "Discutez en temps réel avec vos amis. Connectez-vous avec votre compte Google pour commencer.",
@@ -1474,7 +1504,13 @@ const T = {
     grpMembers: "{n} membres",
     seenBy: "Vu par {n}",
     stReplyPh: "Répondre au statut…",
-    noBio: "Pas de bio"
+    noBio: "Pas de bio",
+    aiSub: "Assistant IA",
+    aiHello: "Salut ! Je suis SenIA 🤖. Pose-moi n'importe quelle question : je réponds en wolof, français, anglais…",
+    aiOff: "SenIA n'est pas encore activée. L'administrateur de l'appli doit ajouter la clé IA.",
+    aiErr: "SenIA n'a pas pu répondre. Réessaie dans un instant.",
+    aiLimit: "Trop de questions pour le moment. Réessaie dans une minute.",
+    aiClear: "Effacer la discussion"
   }
 };
 
@@ -1807,6 +1843,7 @@ function renderList(err) {
     li.append(nb);
     ul.append(li);
   }
+  if (!searchQ || "senia".includes(searchQ)) ul.append(row({ title: "SenIA", last: "🤖 " + t("aiSub"), time: "", photo: "", active: current && current.id === "ai", onClick: () => openChat({ id: "ai", kind: "ai", title: "SenIA", photo: "" }) }));
   const nameOf = (c) => (c.isGroup ? (c.name || "?") : otherOf(c).name);
   if (!searchQ) ul.append(row({ title: "👥 " + t("newGroup"), last: "", group: true, photo: "", onClick: openNewGroup }));
   const items = [...chats.values()].filter((c) => !searchQ || nameOf(c).toLowerCase().includes(searchQ)).sort((a, b) => {
@@ -1941,6 +1978,7 @@ $("meName").addEventListener("click", openProfile);
 function peerIdOf(c) { return c && c.direct ? c.direct.members.find((x) => x !== profile.uid) : ""; }
 function openCard() {
   if (!current || current.kind === "general") return;
+  if (current.kind === "ai") { openAiCard(); return; }
   const box = $("sheetBox");
   box.replaceChildren();
   const id = current.id;
@@ -2035,11 +2073,89 @@ function directSpec(id, name, photo) {
     photos: { [profile.uid]: profile.photo || "", [id]: photo || "" } } };
 }
 
+/* ---------- SenIA : assistant IA intégré ---------- */
+const AI_MODELS = ["gemini-3.8-flash", "gemini-flash-latest"];
+let aiCfg = null, aiBusy = false, aiHist = [];
+const aiStoreKey = () => "senmessage-ai-" + profile.uid;
+function aiSave() { try { localStorage.setItem(aiStoreKey(), JSON.stringify(aiHist.slice(-60))); } catch (e) {} }
+function aiRender() {
+  lastDocs = aiHist.map((m, i) => ({ id: "a" + i, from: m.r === "user" ? profile.uid : "ai", name: m.r === "user" ? profile.name : "SenIA", text: m.t, ts: { toDate: () => new Date(m.ts) } }));
+  if (aiBusy) lastDocs.push({ id: "aiwait", from: "ai", name: "SenIA", text: "…", ts: { toDate: () => new Date() } });
+  rerenderMsgs();
+}
+function aiOpen() {
+  if (unsubReads) { unsubReads(); unsubReads = null; }
+  if (unsubTyping) { unsubTyping(); unsubTyping = null; }
+  readsMap = {}; typingMap = {}; chatFilter = ""; editing = null; renderReplyBar();
+  $("chatSearch").hidden = true; $("chatSearchInput").value = "";
+  $("err").hidden = true;
+  try { aiHist = JSON.parse(localStorage.getItem(aiStoreKey()) || "[]"); } catch (e) { aiHist = []; }
+  if (!aiHist.length) { aiHist.push({ r: "model", t: t("aiHello"), ts: Date.now(), g: 1 }); aiSave(); }
+  aiRender();
+  if (matchMedia("(min-width: 761px)").matches) $("text").focus();
+}
+async function aiCall() {
+  if (!aiCfg) {
+    try { const sn = await getDoc(doc(db, "config", "ai")); aiCfg = sn.exists() ? sn.data() : {}; } catch (e) { aiCfg = {}; }
+  }
+  if (!aiCfg.key) { aiCfg = null; throw new Error("off"); }
+  const contents = aiHist.filter((m) => !m.e).slice(-16).map((m) => ({ role: m.r, parts: [{ text: m.t }] }));
+  while (contents.length && contents[0].role !== "user") contents.shift();
+  const sys = "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée.";
+  const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents });
+  let lastErr = new Error("x");
+  for (const mdl of (aiCfg.model ? [aiCfg.model] : AI_MODELS)) {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + mdl + ":generateContent", {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": aiCfg.key }, body
+    });
+    if (r.status === 404) { lastErr = new Error("model"); continue; }
+    if (r.status === 429) throw new Error("limit");
+    if (!r.ok) throw new Error("http" + r.status);
+    const j = await r.json();
+    const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+    const txt = parts.map((p) => p.text || "").join("").replace(/\*\*/g, "").trim();
+    if (!txt) throw new Error("empty");
+    return txt;
+  }
+  throw lastErr;
+}
+async function askAI(text) {
+  if (aiBusy) return;
+  aiHist.push({ r: "user", t: text, ts: Date.now() });
+  aiBusy = true;
+  aiRender(); refreshChatHeader();
+  let out, bad = false;
+  try { out = await aiCall(); }
+  catch (e) { bad = true; out = e && e.message === "limit" ? t("aiLimit") : e && e.message === "off" ? t("aiOff") : t("aiErr"); }
+  aiBusy = false;
+  aiHist.push(bad ? { r: "model", t: out, ts: Date.now(), e: 1 } : { r: "model", t: out, ts: Date.now() });
+  aiSave();
+  if (current && current.kind === "ai") { aiRender(); refreshChatHeader(); }
+}
+function openAiSheet(m) {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  if (m.text && m.id !== "aiwait") sheetBtn(box, t("copy"), () => { try { navigator.clipboard.writeText(m.text); } catch (e) {} });
+  if (m.id !== "aiwait") sheetBtn(box, t("del"), () => { const i = parseInt(m.id.slice(1), 10); if (!isNaN(i)) { aiHist.splice(i, 1); aiSave(); aiRender(); } }, "danger");
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+function openAiCard() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "SenIA 🤖";
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("aiSub");
+  box.append(h, n);
+  sheetBtn(box, t("aiClear"), () => { aiHist = []; aiSave(); aiOpen(); }, "danger");
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+
 function isTyping() {
   return Object.entries(typingMap).some(([u, v]) => { const d = dateOf(v); return u !== profile.uid && d && Date.now() - d.getTime() < 6000; });
 }
 $("text").addEventListener("input", () => {
-  if (!current || !$("text").value || Date.now() - lastTypeW < 2500) return;
+  if (!current || current.kind === "ai" || !$("text").value || Date.now() - lastTypeW < 2500) return;
   lastTypeW = Date.now();
   setDoc(doc(db, "typing", current.id), { [profile.uid]: serverTimestamp() }, { merge: true }).catch(() => {});
 });
@@ -2059,6 +2175,11 @@ function refreshChatHeader() {
     $("chatSub").textContent = t("generalSub");
     $("btnCall").hidden = $("btnVideo").hidden = true;
     setAvatar($("chatAvatar"), t("general"), "", true);
+  } else if (current.kind === "ai") {
+    $("chatTitle").textContent = "SenIA";
+    $("chatSub").textContent = aiBusy ? "✍ " + t("typing") : t("aiSub");
+    $("btnCall").hidden = $("btnVideo").hidden = true;
+    setAvatar($("chatAvatar"), "SenIA", "", false);
   } else if (current.group) {
     $("chatTitle").textContent = current.title;
     $("chatSub").textContent = isTyping() ? "✍ " + t("typing") : t("grpMembers", { n: current.members.length });
@@ -2075,6 +2196,7 @@ function refreshChatHeader() {
 function openChat(c) {
   if (typeof stopRec === "function") stopRec(true);
   current = c;
+  $("btnAttach").hidden = $("btnMic").hidden = c.kind === "ai";
   lastDocs = [];
   replyTo = null;
   justOpened = true;
@@ -2089,6 +2211,7 @@ function openChat(c) {
   $("app").classList.add("chat-open");
   renderList();
   if (unsubMsgs) unsubMsgs();
+  if (c.kind === "ai") { aiOpen(); return; }
   const q = query(collection(db, "chats", c.id, "messages"), orderBy("ts"), limitToLast(60));
   unsubMsgs = onSnapshot(q, (snap) => {
     if (!current || current.id !== c.id) return;
@@ -2278,6 +2401,7 @@ async function react(m, e) {
   catch (err) { showErr(t("sendErr")); }
 }
 function openSheet(m) {
+  if (current && current.kind === "ai") { openAiSheet(m); return; }
   const box = $("sheetBox");
   box.replaceChildren();
   const rr = document.createElement("div");
@@ -2379,7 +2503,7 @@ async function postTo(c, extra) {
 }
 async function sendMessage({ text, img, audio, dur, file }) {
   const c = current;
-  if (!c) return;
+  if (!c || c.kind === "ai") return;
   const data = { text: text || "" };
   if (img) data.img = img;
   if (file) data.file = file;
@@ -2398,6 +2522,7 @@ $("composer").addEventListener("submit", (e) => {
   if (!text || !current) return;
   input.value = "";
   input.focus();
+  if (current.kind === "ai") { askAI(text); return; }
   if (editing) {
     const m = editing; editing = null; renderReplyBar();
     if (text !== m.text) updateDoc(msgRef(m), { text, edited: true }).catch(() => showErr(t("sendErr")));
