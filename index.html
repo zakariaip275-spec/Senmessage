@@ -454,6 +454,76 @@
   #stReply { display: flex; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
   #stReply input { flex: 1; padding: 11px 14px; border-radius: 22px; border: 0; font: inherit; }
   #stReply button { border: 0; border-radius: 50%; width: 44px; background: var(--accent); color: #fff; font-size: 18px; }
+  /* ---------- Thème Telegram (bleu nuit, verre liquide discret) + eau qui coule ---------- */
+  :root[data-theme="telegram"] {
+    color-scheme: dark;
+    --brand: #2b5278; --brand-ink: #fff;
+    --bg: #0b1422; --panel: #12203a; --line: rgba(140,190,255,.12);
+    --ink: #eef3f9; --muted: #7f93a8;
+    --bubble-out: #4f55c9; --bubble-in: #1c2f4d; --chat-bg: #0b1422;
+    --accent: #7db8ee; --danger: #ec7e7e;
+  }
+  :root[data-theme="telegram"] body { background: radial-gradient(700px 520px at 8% 0, rgba(38,100,180,.30), transparent 62%), radial-gradient(620px 520px at 100% 100%, rgba(28,76,146,.28), transparent 62%), #0a1220; background-attachment: fixed; }
+  :root[data-theme="telegram"] .screen { background: radial-gradient(800px 560px at 50% 0, rgba(38,100,180,.28), transparent 65%), #0a1220; }
+  :root[data-theme="telegram"] #app { background: transparent; }
+  :root[data-theme="telegram"] #side { background: rgba(14,27,48,.55); -webkit-backdrop-filter: blur(22px) saturate(130%); backdrop-filter: blur(22px) saturate(130%); border-right: 1px solid rgba(140,190,255,.12); }
+  :root[data-theme="telegram"] #main { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='24' cy='26' r='7'/><path d='M70 18l6 10 11 2-8 8 2 11-11-6-10 6 2-11-8-8 11-2z'/><path d='M116 24c6-8 14 8 22 0'/><rect x='18' y='84' width='18' height='13' rx='3'/><path d='M78 90h26M91 77v26'/><circle cx='128' cy='98' r='9'/><path d='M38 136q10-14 20 0t20 0'/><path d='M116 140l10-10 10 10z'/></svg>") 0 0 / 160px 160px, transparent; }
+  :root[data-theme="telegram"] #msgs { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='24' cy='26' r='7'/><path d='M70 18l6 10 11 2-8 8 2 11-11-6-10 6 2-11-8-8 11-2z'/><path d='M116 24c6-8 14 8 22 0'/><rect x='18' y='84' width='18' height='13' rx='3'/><path d='M78 90h26M91 77v26'/><circle cx='128' cy='98' r='9'/><path d='M38 136q10-14 20 0t20 0'/><path d='M116 140l10-10 10 10z'/></svg>") 0 0 / 160px 160px, transparent; }
+  :root[data-theme="telegram"] .bar { background: rgba(20,38,66,.6); -webkit-backdrop-filter: blur(18px) saturate(130%); backdrop-filter: blur(18px) saturate(130%); color: #eef3f9; border-bottom: 1px solid rgba(140,190,255,.12); box-shadow: none; }
+  :root[data-theme="telegram"] .bar small { color: #7f93a8; }
+  :root[data-theme="telegram"] .row { border-bottom: 0; }
+  :root[data-theme="telegram"] .row:hover,
+  :root[data-theme="telegram"] .row.active { background: rgba(74,130,200,.22); }
+  :root[data-theme="telegram"] .avatar,
+  :root[data-theme="telegram"] .bar .avatar { background: linear-gradient(160deg, #4aa7dd, #2a6fb8); color: #fff; box-shadow: none; }
+  :root[data-theme="telegram"] .badge { background: #2f76b5; color: #fff; }
+  :root[data-theme="telegram"] .msg { border-radius: 16px; box-shadow: none; }
+  :root[data-theme="telegram"] .msg.out { border-bottom-right-radius: 5px; color: #fff; background: linear-gradient(180deg, #7a3fb8 0%, #4f55c9 48%, #2679c9 100%); background-attachment: fixed; }
+  :root[data-theme="telegram"] .msg.in { border-bottom-left-radius: 5px; background: rgba(28,47,77,.78); border: 1px solid rgba(140,190,255,.10); color: #eef3f9; }
+  :root[data-theme="telegram"] .msg.out .info,
+  :root[data-theme="telegram"] .msg.out .tick { color: rgba(255,255,255,.75); }
+  :root[data-theme="telegram"] .msg.out .quote { background: rgba(255,255,255,.14); }
+  :root[data-theme="telegram"] .msg.out .quote b,
+  :root[data-theme="telegram"] .msg.out .quote span { color: #fff; }
+  :root:root[data-theme="telegram"] .msg .tick.seen { color: #fff; }
+  :root[data-theme="telegram"] .day { background: rgba(20,38,66,.7); color: #9fb3c8; }
+  :root[data-theme="telegram"] #composer,
+  :root[data-theme="telegram"] #replybar { background: rgba(20,38,66,.6); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid rgba(140,190,255,.12); }
+  :root[data-theme="telegram"] #text,
+  :root[data-theme="telegram"] .field,
+  :root[data-theme="telegram"] #searchInput { background: rgba(8,18,34,.55); border: 1px solid rgba(140,190,255,.10); color: #eef3f9; }
+  :root[data-theme="telegram"] #searchWrap { background: transparent; }
+  :root[data-theme="telegram"] #send,
+  :root[data-theme="telegram"] .vplay,
+  :root[data-theme="telegram"] .primary { background: #2a7fc4; color: #fff; box-shadow: none; }
+  :root[data-theme="telegram"] #tabbar { background: rgba(24,44,76,.5); border: 1px solid rgba(140,190,255,.18); box-shadow: 0 14px 32px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); }
+  :root[data-theme="telegram"] .tab.active { background: rgba(125,184,238,.16); color: #8ec5fa; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+  :root[data-theme="telegram"] #sheetBox,
+  :root[data-theme="telegram"] #stBox { background: rgba(18,32,58,.92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  /* eau qui coule */
+  #wave { display: none; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
+  :root[data-theme="telegram"] #wave { display: block; }
+  #wave.r { transform: scaleX(-1); }
+  #wave i { position: absolute; top: 0; bottom: 0; left: 0; width: 170%; display: flex; transform: translateX(100%); opacity: 0; }
+  #wave i b { flex: none; width: 70px; background: none; }
+  #wave i b svg { width: 100%; height: 100%; display: block; transform-origin: right center; }
+  #wave i u { flex: 1; text-decoration: none; background: linear-gradient(90deg, rgba(46,166,255,.55), rgba(106,179,243,.28) 70%, rgba(46,166,255,0)); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+  #wave i:nth-child(2) { filter: hue-rotate(40deg); }
+  #wave.go i { animation: waterGo 1s cubic-bezier(.45,.05,.35,1) forwards; }
+  #wave.go i:nth-child(1) { animation-delay: .1s; }
+  #wave.go i b svg { animation: wob .5s ease-in-out infinite alternate; }
+  @keyframes waterGo { 0% { transform: translateX(100%); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(-172%); opacity: 0; } }
+  @keyframes wob { from { transform: scaleX(.75) skewY(-1.2deg); } to { transform: scaleX(1.35) skewY(1.2deg); } }
+  @keyframes flowIn { from { opacity: 0; transform: translateX(var(--fx, 40px)) scale(.97); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+  :root[data-theme="telegram"] .flow > li { animation: flowIn .6s cubic-bezier(.2,.8,.25,1) both; }
+  :root[data-theme="telegram"] .flow > li:nth-child(1) { animation-delay: .28s; }
+  :root[data-theme="telegram"] .flow > li:nth-child(2) { animation-delay: .34s; }
+  :root[data-theme="telegram"] .flow > li:nth-child(3) { animation-delay: .40s; }
+  :root[data-theme="telegram"] .flow > li:nth-child(4) { animation-delay: .46s; }
+  :root[data-theme="telegram"] .flow > li:nth-child(5) { animation-delay: .52s; }
+  :root[data-theme="telegram"] .flow > li:nth-child(6) { animation-delay: .58s; }
+  :root[data-theme="telegram"] .flow > li:nth-child(n+7) { animation-delay: .64s; }
+  @media (prefers-reduced-motion: reduce) { #wave { display: none !important; } .flow > li { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -492,6 +562,7 @@
     </div>
     <ul id="chatList"></ul>
     <ul id="statusList" hidden></ul>
+    <div id="wave" aria-hidden="true"><i><b><svg viewBox="0 0 70 800" preserveAspectRatio="none"><path d="M70 0H34C4 60 62 110 28 170S6 290 38 350 64 470 24 530 4 650 38 710 46 780 34 800H70Z" fill="rgba(46,166,255,.55)"/></svg></b><u></u></i><i><b><svg viewBox="0 0 70 800" preserveAspectRatio="none"><path d="M70 0H40C10 80 58 130 22 200S10 300 44 380 60 480 20 560 8 680 42 740 40 790 40 800H70Z" fill="rgba(106,179,243,.4)"/></svg></b><u></u></i></div>
     <nav id="tabbar">
       <button class="tab active" id="tabChats" type="button">
         <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>
@@ -699,6 +770,7 @@ const T = {
     themeCrystal: "Cristal flou",
     themeViolet: "Noir Violet",
     themeGold: "Noir ak Wurus",
+    themeTelegram: "Telegram",
     close: "Tëj",
     online: "Nekk na",
     lastSeen: "Mujj gis: {t}",
@@ -825,6 +897,7 @@ const T = {
     themeCrystal: "Frosted Crystal",
     themeViolet: "Black Violet",
     themeGold: "Black & Gold",
+    themeTelegram: "Telegram",
     close: "Close",
     online: "Online",
     lastSeen: "Last seen {t}",
@@ -951,6 +1024,7 @@ const T = {
     themeCrystal: "Cristal esmerilado",
     themeViolet: "Negro y violeta",
     themeGold: "Negro y oro",
+    themeTelegram: "Telegram",
     close: "Cerrar",
     online: "En línea",
     lastSeen: "Visto {t}",
@@ -1077,6 +1151,7 @@ const T = {
     themeCrystal: "Cristal fosco",
     themeViolet: "Preto e violeta",
     themeGold: "Preto e dourado",
+    themeTelegram: "Telegram",
     close: "Fechar",
     online: "Online",
     lastSeen: "Visto {t}",
@@ -1203,6 +1278,7 @@ const T = {
     themeCrystal: "كريستال ضبابي",
     themeViolet: "أسود وبنفسجي",
     themeGold: "أسود وذهبي",
+    themeTelegram: "Telegram",
     close: "إغلاق",
     online: "متصل الآن",
     lastSeen: "آخر ظهور {t}",
@@ -1329,6 +1405,7 @@ const T = {
     themeCrystal: "Cristal flou",
     themeViolet: "Noir Violet",
     themeGold: "Noir et Or",
+    themeTelegram: "Telegram",
     close: "Fermer",
     online: "En ligne",
     lastSeen: "Vu {t}",
@@ -2390,13 +2467,13 @@ $("file").addEventListener("change", async () => {
 function applyTheme(th) {
   document.documentElement.setAttribute("data-theme", th);
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute("content", ({ dark: "#0f8a70", glass: "#0a1f3d", crystal: "#1b2a4a", violet: "#1b1133", gold: "#0b0a05" })[th] || "#0b6b57");
+  if (m) m.setAttribute("content", ({ dark: "#0f8a70", glass: "#0a1f3d", crystal: "#1b2a4a", violet: "#1b1133", gold: "#0b0a05", telegram: "#0a1220" })[th] || "#0b6b57");
 }
 $("btnTheme").addEventListener("click", () => {
   const box = $("sheetBox");
   box.replaceChildren();
   const cur = document.documentElement.getAttribute("data-theme");
-  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"], ["crystal", "themeCrystal"], ["violet", "themeViolet"], ["gold", "themeGold"]]) {
+  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"], ["crystal", "themeCrystal"], ["violet", "themeViolet"], ["gold", "themeGold"], ["telegram", "themeTelegram"]]) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "theme-opt";
@@ -2416,7 +2493,24 @@ $("btnTheme").addEventListener("click", () => {
 });
 
 /* ---------- Onglets ---------- */
+let waterTimer = 0;
+function waterFlow(toStatus) {
+  if (document.documentElement.getAttribute("data-theme") !== "telegram") return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const w = $("wave");
+  w.classList.remove("go");
+  w.classList.toggle("r", !toStatus);
+  const ul = toStatus ? $("statusList") : $("chatList");
+  ul.style.setProperty("--fx", toStatus ? "46px" : "-46px");
+  ul.classList.remove("flow");
+  void w.offsetWidth;
+  w.classList.add("go");
+  ul.classList.add("flow");
+  clearTimeout(waterTimer);
+  waterTimer = setTimeout(() => { w.classList.remove("go"); ul.classList.remove("flow"); }, 1600);
+}
 function setTab(n) {
+  if (n !== tab) waterFlow(n === "status");
   tab = n;
   $("chatList").hidden = n !== "chats";
   $("statusList").hidden = n !== "status";
