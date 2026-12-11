@@ -2075,12 +2075,12 @@ function directSpec(id, name, photo) {
 
 /* ---------- SenIA : assistant IA intégré ---------- */
 const AI_MODELS = ["gemini-3.8-flash", "gemini-flash-latest"];
-let aiCfg = null, aiBusy = false, aiHist = [];
+let aiCfg = null, aiBusy = false, aiHist = [], aiPartial = "";
 const aiStoreKey = () => "senmessage-ai-" + profile.uid;
 function aiSave() { try { localStorage.setItem(aiStoreKey(), JSON.stringify(aiHist.slice(-60))); } catch (e) {} }
 function aiRender() {
   lastDocs = aiHist.map((m, i) => ({ id: "a" + i, from: m.r === "user" ? profile.uid : "ai", name: m.r === "user" ? profile.name : "SenIA", text: m.t, ts: { toDate: () => new Date(m.ts) } }));
-  if (aiBusy) lastDocs.push({ id: "aiwait", from: "ai", name: "SenIA", text: "…", ts: { toDate: () => new Date() } });
+  if (aiBusy) lastDocs.push({ id: "aiwait", from: "ai", name: "SenIA", text: aiPartial || "…", ts: { toDate: () => new Date() } });
   rerenderMsgs();
 }
 function aiOpen() {
@@ -2094,7 +2094,7 @@ function aiOpen() {
   aiRender();
   if (matchMedia("(min-width: 761px)").matches) $("text").focus();
 }
-async function aiCall() {
+async function aiCall(onChunk) {
   if (!aiCfg) {
     try { const sn = await getDoc(doc(db, "config", "ai")); aiCfg = sn.exists() ? sn.data() : {}; } catch (e) { aiCfg = {}; }
   }
@@ -2105,15 +2105,35 @@ async function aiCall() {
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents });
   let lastErr = new Error("x");
   for (const mdl of (aiCfg.model ? [aiCfg.model] : AI_MODELS)) {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + mdl + ":generateContent", {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + mdl + ":streamGenerateContent?alt=sse", {
       method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": aiCfg.key }, body
     });
     if (r.status === 404) { lastErr = new Error("model"); continue; }
     if (r.status === 429) throw new Error("limit");
     if (!r.ok) throw new Error("http" + r.status);
-    const j = await r.json();
-    const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-    const txt = parts.map((p) => p.text || "").join("").replace(/\*\*/g, "").trim();
+    aiCfg.model = mdl;
+    let acc = "";
+    const rd = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line.startsWith("data:")) continue;
+        try {
+          const j = JSON.parse(line.slice(5));
+          const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+          const add = parts.map((p) => p.text || "").join("");
+          if (add) { acc += add; if (onChunk) onChunk(acc.replace(/\*\*/g, "")); }
+        } catch (e) {}
+      }
+    }
+    const txt = acc.replace(/\*\*/g, "").trim();
     if (!txt) throw new Error("empty");
     return txt;
   }
@@ -2125,9 +2145,10 @@ async function askAI(text) {
   aiBusy = true;
   aiRender(); refreshChatHeader();
   let out, bad = false;
-  try { out = await aiCall(); }
+  aiPartial = "";
+  try { out = await aiCall((p) => { aiPartial = p; if (current && current.kind === "ai") aiRender(); }); }
   catch (e) { bad = true; out = e && e.message === "limit" ? t("aiLimit") : e && e.message === "off" ? t("aiOff") : t("aiErr"); }
-  aiBusy = false;
+  aiBusy = false; aiPartial = "";
   aiHist.push(bad ? { r: "model", t: out, ts: Date.now(), e: 1 } : { r: "model", t: out, ts: Date.now() });
   aiSave();
   if (current && current.kind === "ai") { aiRender(); refreshChatHeader(); }
