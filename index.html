@@ -2173,7 +2173,7 @@ async function aiCall(onChunk) {
   if (!aiCfg.key) { aiCfg = null; throw new Error("off"); }
   const contents = aiHist.filter((m) => !m.e).slice(-16).map((m) => ({ role: m.r, parts: [{ text: m.t }] }));
   while (contents.length && contents[0].role !== "user") contents.shift();
-  const sys = "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée.";
+  const sys = "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas.";
   if (aiCfg.provider === "openai") return aiCallOpenAI(contents, sys, onChunk);
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents });
   let lastErr = new Error("x");
