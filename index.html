@@ -691,7 +691,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, deleteUser, reauthenticateWithPopup } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
   query, orderBy, where, limitToLast, serverTimestamp, deleteField, arrayUnion, arrayRemove
@@ -845,7 +845,15 @@ const T = {
     aiOff: "SenIA jëkkul. Boroom app bi war na yokk bopp IA bi.",
     aiErr: "SenIA mënul tontu. Jéemaatal ci kaw tuuti.",
     aiLimit: "Laaj yi bari nañu. Jéemaatal ci benn simili.",
-    aiClear: "Far waxtaan wi"
+    aiClear: "Far waxtaan wi",
+    reportBtn: "Yëgle ki",
+    reported: "Jërëjëf, yëgle bi dem na.",
+    privacyLink: "Sutura",
+    delAcc: "Far sama kompt",
+    delTitle: "Far sa kompt ?",
+    delNote: "Sa profil, sa tur ak sa statu yépp dinañu far. Du dellu.",
+    delConfirm: "Waaw, far ko ba abada",
+    delErr: "Mënul far. Génnal te dugaat, ba noppi jéemaat."
   },
   en: {
     loginText: "Chat with your friends in real time. Sign in with your Google account to get started.",
@@ -978,7 +986,15 @@ const T = {
     aiOff: "SenIA is not active yet. The app admin must add the AI key.",
     aiErr: "SenIA could not answer. Try again in a moment.",
     aiLimit: "Too many questions right now. Try again in a minute.",
-    aiClear: "Clear chat"
+    aiClear: "Clear chat",
+    reportBtn: "Report this contact",
+    reported: "Thanks, report sent.",
+    privacyLink: "Privacy",
+    delAcc: "Delete my account",
+    delTitle: "Delete your account?",
+    delNote: "Your profile, username and statuses will be erased. This cannot be undone.",
+    delConfirm: "Yes, delete permanently",
+    delErr: "Could not delete. Sign out, sign in again, then retry."
   },
   es: {
     loginText: "Chatea en tiempo real con tus amigos. Inicia sesión con tu cuenta de Google para empezar.",
@@ -1111,7 +1127,15 @@ const T = {
     aiOff: "SenIA aún no está activa. El administrador debe añadir la clave de IA.",
     aiErr: "SenIA no pudo responder. Inténtalo de nuevo en un momento.",
     aiLimit: "Demasiadas preguntas ahora. Inténtalo en un minuto.",
-    aiClear: "Borrar el chat"
+    aiClear: "Borrar el chat",
+    reportBtn: "Denunciar este contacto",
+    reported: "Gracias, denuncia enviada.",
+    privacyLink: "Privacidad",
+    delAcc: "Eliminar mi cuenta",
+    delTitle: "¿Eliminar tu cuenta?",
+    delNote: "Se borrarán tu perfil, nombre de usuario y estados. No se puede deshacer.",
+    delConfirm: "Sí, eliminar para siempre",
+    delErr: "No se pudo eliminar. Cierra sesión, entra de nuevo e inténtalo otra vez."
   },
   pt: {
     loginText: "Converse em tempo real com seus amigos. Entre com sua conta Google para começar.",
@@ -1244,7 +1268,15 @@ const T = {
     aiOff: "A SenIA ainda não está ativa. O administrador deve adicionar a chave de IA.",
     aiErr: "A SenIA não conseguiu responder. Tente de novo daqui a pouco.",
     aiLimit: "Muitas perguntas agora. Tente de novo em um minuto.",
-    aiClear: "Limpar conversa"
+    aiClear: "Limpar conversa",
+    reportBtn: "Denunciar este contato",
+    reported: "Obrigado, denúncia enviada.",
+    privacyLink: "Privacidade",
+    delAcc: "Excluir minha conta",
+    delTitle: "Excluir sua conta?",
+    delNote: "Seu perfil, nome de usuário e status serão apagados. Não é possível desfazer.",
+    delConfirm: "Sim, excluir definitivamente",
+    delErr: "Não foi possível excluir. Saia, entre de novo e tente outra vez."
   },
   ar: {
     loginText: "تحدّث مع أصدقائك لحظة بلحظة. سجّل الدخول بحساب Google للبدء.",
@@ -1377,7 +1409,15 @@ const T = {
     aiOff: "SenIA غير مفعّلة بعد. يجب على مدير التطبيق إضافة مفتاح الذكاء الاصطناعي.",
     aiErr: "تعذّر على SenIA الرد. حاول بعد قليل.",
     aiLimit: "أسئلة كثيرة الآن. حاول بعد دقيقة.",
-    aiClear: "مسح المحادثة"
+    aiClear: "مسح المحادثة",
+    reportBtn: "الإبلاغ عن جهة الاتصال",
+    reported: "شكرًا، تم إرسال البلاغ.",
+    privacyLink: "الخصوصية",
+    delAcc: "حذف حسابي",
+    delTitle: "حذف حسابك؟",
+    delNote: "سيتم حذف ملفك الشخصي واسم المستخدم والحالات. لا يمكن التراجع.",
+    delConfirm: "نعم، احذف نهائيًا",
+    delErr: "تعذّر الحذف. سجّل الخروج ثم الدخول وأعد المحاولة."
   },
   fr: {
     loginText: "Discutez en temps réel avec vos amis. Connectez-vous avec votre compte Google pour commencer.",
@@ -1510,7 +1550,15 @@ const T = {
     aiOff: "SenIA n'est pas encore activée. L'administrateur de l'appli doit ajouter la clé IA.",
     aiErr: "SenIA n'a pas pu répondre. Réessaie dans un instant.",
     aiLimit: "Trop de questions pour le moment. Réessaie dans une minute.",
-    aiClear: "Effacer la discussion"
+    aiClear: "Effacer la discussion",
+    reportBtn: "Signaler ce contact",
+    reported: "Merci, signalement envoyé.",
+    privacyLink: "Confidentialité",
+    delAcc: "Supprimer mon compte",
+    delTitle: "Supprimer ton compte ?",
+    delNote: "Ton profil, ton nom d'utilisateur et tes statuts seront effacés. Cette action est définitive.",
+    delConfirm: "Oui, supprimer définitivement",
+    delErr: "Suppression impossible. Déconnecte-toi, reconnecte-toi, puis réessaie."
   }
 };
 
@@ -1969,6 +2017,27 @@ function openProfile() {
       setAvatar($("meAvatar"), profile.name, profile.photo, false);
     } catch (e) { showErr(t("sendErr")); }
   });
+  sheetBtn(box, "🔒 " + t("privacyLink"), () => { window.open("privacy.html", "_blank"); });
+  sheetBtn(box, t("delAcc"), () => openDeleteAccount(), "danger");
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+function openDeleteAccount() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = t("delTitle");
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("delNote");
+  box.append(h, n);
+  sheetBtn(box, t("delConfirm"), async () => {
+    try {
+      const u = auth.currentUser;
+      try { await reauthenticateWithPopup(u, new GoogleAuthProvider()); } catch (e) { if (e && (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request")) return; throw e; }
+      const uid = profile.uid, low = profile.name.toLowerCase();
+      for (const p of [["statuses", uid], ["blocks", uid], ["users", uid], ["usernames", low]]) { try { await deleteDoc(doc(db, p[0], p[1])); } catch (e) {} }
+      try { for (const k of Object.keys(localStorage)) if (k.includes(uid)) localStorage.removeItem(k); } catch (e) {}
+      await deleteUser(u);
+    } catch (e) { showErr(t("delErr")); }
+  }, "danger");
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
 }
@@ -1995,6 +2064,9 @@ function openCard() {
   sheetBtn(box, prefs.mutes[id] ? "🔔 " + t("chUnmute") : "🔕 " + t("chMute"), () => { if (prefs.mutes[id]) delete prefs.mutes[id]; else prefs.mutes[id] = 1; savePrefs(); renderList(); });
   if (current.direct) {
     const p = peerIdOf(current);
+    sheetBtn(box, "🚩 " + t("reportBtn"), () => {
+      addDoc(collection(db, "reports"), { by: profile.uid, target: p, chatId: id, ts: serverTimestamp() }).then(() => showErr(t("reported"))).catch(() => showErr(t("sendErr")));
+    });
     sheetBtn(box, myBlocks[p] ? t("chUnblock") : "🚫 " + t("chBlock"), () => {
       setDoc(doc(db, "blocks", profile.uid), { [p]: myBlocks[p] ? deleteField() : true }, { merge: true }).catch(() => showErr(t("sendErr")));
     }, "danger");
