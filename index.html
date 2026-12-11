@@ -2180,9 +2180,18 @@ async function aiCall(onChunk) {
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + mdl + ":streamGenerateContent?alt=sse", {
       method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": aiCfg.key }, body
     });
-    if (r.status === 404) { lastErr = new Error("model"); continue; }
-    if (r.status === 429) throw new Error("limit");
-    if (!r.ok) throw new Error("http" + r.status);
+    if (r.status === 404) { lastErr = new Error("404 " + mdl + " introuvable"); continue; }
+    if (r.status === 429) {
+      let m = "";
+      try { const j = await r.json(); m = (j.error && j.error.message) || ""; } catch (e) {}
+      if (/free|niveau|billing|quota/i.test(m) && /not|pas|disabled|limit: 0/i.test(m)) throw new Error("429 " + m.slice(0, 160));
+      throw new Error("limit");
+    }
+    if (!r.ok) {
+      let m = "";
+      try { const j = await r.json(); m = (j.error && j.error.message) || ""; } catch (e) {}
+      throw new Error("http" + r.status + " " + mdl + " " + m.slice(0, 160));
+    }
     aiCfg.model = mdl;
     let acc = "";
     const rd = r.body.getReader();
@@ -2219,7 +2228,7 @@ async function askAI(text) {
   let out, bad = false;
   aiPartial = "";
   try { out = await aiCall((p) => { aiPartial = p; if (current && current.kind === "ai") aiRender(); }); }
-  catch (e) { bad = true; out = e && e.message === "limit" ? t("aiLimit") : e && e.message === "off" ? t("aiOff") : t("aiErr"); }
+  catch (e) { bad = true; out = e && e.message === "limit" ? t("aiLimit") : e && e.message === "off" ? t("aiOff") : t("aiErr") + " [" + String((e && e.message) || e).slice(0, 220) + "]"; }
   aiBusy = false; aiPartial = "";
   aiHist.push(bad ? { r: "model", t: out, ts: Date.now(), e: 1 } : { r: "model", t: out, ts: Date.now() });
   aiSave();
