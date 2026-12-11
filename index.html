@@ -2174,6 +2174,7 @@ async function aiCall(onChunk) {
   const contents = aiHist.filter((m) => !m.e).slice(-16).map((m) => ({ role: m.r, parts: [{ text: m.t }] }));
   while (contents.length && contents[0].role !== "user") contents.shift();
   const sys = "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée.";
+  if (aiCfg.provider === "openai") return aiCallOpenAI(contents, sys, onChunk);
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents });
   let lastErr = new Error("x");
   for (const mdl of (aiCfg.model ? [aiCfg.model] : AI_MODELS)) {
@@ -2210,6 +2211,50 @@ async function aiCall(onChunk) {
           const j = JSON.parse(line.slice(5));
           const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
           const add = parts.map((p) => p.text || "").join("");
+          if (add) { acc += add; if (onChunk) onChunk(acc.replace(/\*\*/g, "")); }
+        } catch (e) {}
+      }
+    }
+    const txt = acc.replace(/\*\*/g, "").trim();
+    if (!txt) throw new Error("empty");
+    return txt;
+  }
+  throw lastErr;
+}
+async function aiCallOpenAI(contents, sys, onChunk) {
+  const base = (aiCfg.url || "https://api.groq.com/openai/v1").replace(/\/+$/, "");
+  const models = aiCfg.model ? [aiCfg.model] : ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+  const messages = [{ role: "system", content: sys }, ...contents.map((c) => ({ role: c.role === "model" ? "assistant" : "user", content: c.parts[0].text }))];
+  let lastErr = new Error("x");
+  for (const mdl of models) {
+    const r = await fetch(base + "/chat/completions", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + aiCfg.key },
+      body: JSON.stringify({ model: mdl, messages, stream: true })
+    });
+    if (r.status === 404 || r.status === 400) {
+      let m = ""; try { const j = await r.json(); m = (j.error && j.error.message) || ""; } catch (e) {}
+      lastErr = new Error("http" + r.status + " " + mdl + " " + m.slice(0, 160)); continue;
+    }
+    if (r.status === 429) throw new Error("limit");
+    if (!r.ok) {
+      let m = ""; try { const j = await r.json(); m = (j.error && j.error.message) || ""; } catch (e) {}
+      throw new Error("http" + r.status + " " + mdl + " " + m.slice(0, 160));
+    }
+    aiCfg.model = mdl;
+    let acc = "", buf = "";
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line.startsWith("data:") || line.includes("[DONE]")) continue;
+        try {
+          const j = JSON.parse(line.slice(5));
+          const add = (j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content) || "";
           if (add) { acc += add; if (onChunk) onChunk(acc.replace(/\*\*/g, "")); }
         } catch (e) {}
       }
