@@ -592,6 +592,10 @@
   #sheetBox .glassrow { padding: 6px 16px 14px; display: grid; gap: 6px; }
   #sheetBox .glassrow input[type=range] { width: 100%; accent-color: var(--accent); }
   #sheetBox .glassrow small { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+
+  .older { align-self: center; border: 0; border-radius: 999px; padding: 8px 16px; margin: 6px auto; background: var(--panel); color: var(--accent); font-weight: 700; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); flex: none; }
+  .msg.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .msg .quote.go { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -989,6 +993,10 @@ const T = {
     iceWall: "Chat background",
     iceGlass: "Glass intensity",
     icePhoto: "My photo",
+    older: "Load older messages",
+    quoteOld: "This message is older. Load older messages first.",
+    chClear: "Clear chat (for me only)",
+    installApp: "Install the app",
     close: "Close",
     online: "Online",
     lastSeen: "Last seen {t}",
@@ -1147,6 +1155,10 @@ const T = {
     iceWall: "Fondo de los chats",
     iceGlass: "Intensidad del cristal",
     icePhoto: "Mi foto",
+    older: "Cargar mensajes anteriores",
+    quoteOld: "Este mensaje es más antiguo. Carga antes los mensajes anteriores.",
+    chClear: "Borrar el chat (solo para mí)",
+    installApp: "Instalar la app",
     close: "Cerrar",
     online: "En línea",
     lastSeen: "Visto {t}",
@@ -1305,6 +1317,10 @@ const T = {
     iceWall: "Fundo das conversas",
     iceGlass: "Intensidade do vidro",
     icePhoto: "Minha foto",
+    older: "Carregar mensagens anteriores",
+    quoteOld: "Esta mensagem é mais antiga. Carregue antes as mensagens anteriores.",
+    chClear: "Apagar a conversa (só para mim)",
+    installApp: "Instalar o app",
     close: "Fechar",
     online: "Online",
     lastSeen: "Visto {t}",
@@ -1463,6 +1479,10 @@ const T = {
     iceWall: "خلفية المحادثات",
     iceGlass: "شدّة الزجاج",
     icePhoto: "صورتي",
+    older: "تحميل الرسائل الأقدم",
+    quoteOld: "هذه الرسالة أقدم. حمّل الرسائل الأقدم أولًا.",
+    chClear: "مسح المحادثة (لي فقط)",
+    installApp: "تثبيت التطبيق",
     close: "إغلاق",
     online: "متصل الآن",
     lastSeen: "آخر ظهور {t}",
@@ -1621,6 +1641,10 @@ const T = {
     iceWall: "Fond des discussions",
     iceGlass: "Intensité du verre",
     icePhoto: "Ma photo",
+    older: "Voir les messages plus anciens",
+    quoteOld: "Ce message est plus ancien. Charge d'abord les anciens messages.",
+    chClear: "Effacer la discussion (pour moi)",
+    installApp: "Installer l'appli",
     close: "Fermer",
     online: "En ligne",
     lastSeen: "Vu {t}",
@@ -1750,7 +1774,7 @@ let readAt = {};
 let chatsInit = false;
 let peerSeen = 0;
 let unsubPeer = null;
-let myBlocks = {}, unsubBlocks = null, prefs = { pins: {}, mutes: {} }, peerBio = "", unsubViews = null;
+let myBlocks = {}, unsubBlocks = null, prefs = { pins: {}, mutes: {}, hidden: {} }, peerBio = "", unsubViews = null;
 let editing = null, readsMap = {}, typingMap = {}, unsubReads = null, unsubTyping = null, lastReadW = 0, lastTypeW = 0, typingTimer = 0, chatFilter = "";
 let timers = [];
 let statuses = new Map();
@@ -1967,7 +1991,7 @@ function startApp() {
   $("chat").hidden = true;
   $("empty").hidden = false;
   loadUnread();
-  try { prefs = Object.assign({ pins: {}, mutes: {} }, JSON.parse(localStorage.getItem("senmessage-prefs-" + profile.uid) || "{}")); } catch (e) { prefs = { pins: {}, mutes: {} }; }
+  try { prefs = Object.assign({ pins: {}, mutes: {}, hidden: {} }, JSON.parse(localStorage.getItem("senmessage-prefs-" + profile.uid) || "{}")); } catch (e) { prefs = { pins: {}, mutes: {}, hidden: {} }; }
   if (unsubBlocks) unsubBlocks();
   unsubBlocks = onSnapshot(doc(db, "blocks", profile.uid), (sn) => { myBlocks = sn.exists() ? sn.data() : {}; renderList(); }, () => {});
   chatsInit = false;
@@ -2051,7 +2075,7 @@ function renderList(err) {
   if (!searchQ || "senia".includes(searchQ)) ul.append(row({ title: "SenIA", last: "🤖 " + t("aiSub"), time: "", photo: "", active: current && current.id === "ai", onClick: () => openChat({ id: "ai", kind: "ai", title: "SenIA", photo: "" }) }));
   const nameOf = (c) => (c.isGroup ? (c.name || "?") : otherOf(c).name);
   if (!searchQ) ul.append(row({ title: "👥 " + t("newGroup"), last: "", group: true, photo: "", onClick: openNewGroup }));
-  const items = [...chats.values()].filter((c) => !searchQ || nameOf(c).toLowerCase().includes(searchQ)).sort((a, b) => {
+  const items = [...chats.values()].filter((c) => !isHidden(c) && (!searchQ || nameOf(c).toLowerCase().includes(searchQ))).sort((a, b) => {
     const pa = prefs.pins[a.id] ? 1 : 0, pb = prefs.pins[b.id] ? 1 : 0;
     if (pa !== pb) return pb - pa;
     const ta = dateOf(a.updatedAt), tb = dateOf(b.updatedAt);
@@ -2128,6 +2152,7 @@ function openDirect(friendId, friendName, friendPhoto) {
 
 
 /* ---------- Profil, fiche contact, épingler, sourdine, bloquer, groupes ---------- */
+const isHidden = (c) => { const h = prefs.hidden && prefs.hidden[c.id]; if (!h) return false; const u = dateOf(c.updatedAt); return !!u && u.getTime() <= h; };
 function savePrefs() { try { localStorage.setItem("senmessage-prefs-" + profile.uid, JSON.stringify(prefs)); } catch (e) {} }
 async function smallPhoto(file) {
   const im = await loadImage(file);
@@ -2233,6 +2258,7 @@ function openCard() {
       catch (e) { showErr(t("sendErr")); }
     }, "danger");
   }
+  sheetBtn(box, "🗑 " + t("chClear"), () => { prefs.hidden = prefs.hidden || {}; prefs.hidden[id] = Date.now(); savePrefs(); $("back").click(); }, "danger");
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
 }
@@ -2496,6 +2522,18 @@ function refreshChatHeader() {
   }
 }
 
+let msgLimit = 60, olderFlag = null;
+function subscribeMsgs(c) {
+  if (unsubMsgs) unsubMsgs();
+  const q = query(collection(db, "chats", c.id, "messages"), orderBy("ts"), limitToLast(msgLimit));
+  unsubMsgs = onSnapshot(q, (snap) => {
+    if (!current || current.id !== c.id) return;
+    $("err").hidden = true;
+    lastDocs = snap.docs.map((d) => ({ id: d.id, pending: d.metadata.hasPendingWrites, ...d.data({ serverTimestamps: "estimate" }) }));
+    rerenderMsgs();
+    markSeen();
+  }, () => { showErr(t("readErr")); });
+}
 function openChat(c) {
   if (typeof stopRec === "function") stopRec(true);
   current = c;
@@ -2515,14 +2553,8 @@ function openChat(c) {
   renderList();
   if (unsubMsgs) unsubMsgs();
   if (c.kind === "ai") { aiOpen(); return; }
-  const q = query(collection(db, "chats", c.id, "messages"), orderBy("ts"), limitToLast(60));
-  unsubMsgs = onSnapshot(q, (snap) => {
-    if (!current || current.id !== c.id) return;
-    $("err").hidden = true;
-    lastDocs = snap.docs.map((d) => ({ id: d.id, pending: d.metadata.hasPendingWrites, ...d.data({ serverTimestamps: "estimate" }) }));
-    rerenderMsgs();
-    markSeen();
-  }, () => { showErr(t("readErr")); });
+  msgLimit = 60; olderFlag = null;
+  subscribeMsgs(c);
   readsMap = {}; typingMap = {}; chatFilter = ""; editing = null; renderReplyBar();
   $("chatSearch").hidden = true; $("chatSearchInput").value = "";
   if (unsubReads) unsubReads();
@@ -2575,8 +2607,21 @@ function rerenderMsgs() {
   box.replaceChildren();
   let lastDay = "";
   const fq = chatFilter.toLowerCase();
+  if (!fq && lastDocs.length >= msgLimit && current && current.kind !== "ai") {
+    const ob = document.createElement("button");
+    ob.type = "button"; ob.className = "older"; ob.textContent = "⬆ " + t("older");
+    ob.addEventListener("click", () => {
+      olderFlag = { h: box.scrollHeight, t: box.scrollTop, n: lastDocs.length };
+      setTimeout(() => { olderFlag = null; }, 5000);
+      msgLimit += 60;
+      subscribeMsgs(current);
+    });
+    box.append(ob);
+  }
   let shown = 0;
+  const hidAt = (current && prefs.hidden && prefs.hidden[current.id]) || 0;
   for (const m of lastDocs) {
+    if (hidAt) { const d0 = dateOf(m.ts); if (d0 && d0.getTime() <= hidAt) continue; }
     if (fq && !((m.text || "").toLowerCase().includes(fq) || (m.file && m.file.name.toLowerCase().includes(fq)))) continue;
     shown++;
     const d = dateOf(m.ts);
@@ -2594,6 +2639,7 @@ function rerenderMsgs() {
     const el = document.createElement("div");
     el.className = "msg " + (mine ? "out" : "in");
     el.tabIndex = 0;
+    el.dataset.mid = m.id;
     if (!mine && current && (current.kind === "general" || current.group)) {
       const f = document.createElement("span");
       f.className = "from";
@@ -2614,6 +2660,17 @@ function rerenderMsgs() {
       const qs = document.createElement("span");
       qs.textContent = m.replyTo.text || "";
       q.append(qb, qs);
+      if (m.replyTo.id) {
+        q.classList.add("go");
+        q.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const tg = box.querySelector('[data-mid="' + CSS.escape(m.replyTo.id) + '"]');
+          if (!tg) { showErr(t("quoteOld")); return; }
+          tg.scrollIntoView({ block: "center", behavior: "smooth" });
+          tg.classList.add("flash");
+          setTimeout(() => tg.classList.remove("flash"), 1500);
+        });
+      }
       el.append(q);
     }
     if (typeof m.img === "string" && m.img.startsWith("data:image/")) {
@@ -2691,7 +2748,9 @@ function rerenderMsgs() {
     box.append(el);
   }
   if (fq && !shown) { const nm = document.createElement("div"); nm.className = "day"; nm.textContent = t("noMatch"); box.append(nm); }
-  if (justOpened || nearBottom || lastMine) box.scrollTop = box.scrollHeight;
+  if (olderFlag) {
+    if (lastDocs.length > olderFlag.n) { box.scrollTop = box.scrollHeight - olderFlag.h + olderFlag.t; olderFlag = null; }
+  } else if (justOpened || nearBottom || lastMine) box.scrollTop = box.scrollHeight;
   justOpened = false;
 }
 
@@ -2771,7 +2830,7 @@ function openForward(m) {
 }
 function setReply(m) {
   const txt = m.text || (m.audio ? "🎤 " + t("voiceLabel") : m.img ? "📷 " + t("photoLabel") : "");
-  replyTo = { name: m.from === profile.uid ? t("you") : (m.name || "?"), text: txt.slice(0, 80) };
+  replyTo = { id: m.id, name: m.from === profile.uid ? t("you") : (m.name || "?"), text: txt.slice(0, 80) };
   renderReplyBar();
   $("text").focus();
 }
@@ -2834,28 +2893,34 @@ $("composer").addEventListener("submit", (e) => {
   sendMessage({ text });
 });
 
-function loadImage(file) {
+async function loadImage(file) {
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) {}
+    try { return await createImageBitmap(file, { resizeWidth: 1600, resizeQuality: "medium" }); } catch (e) {}
+  }
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file);
     const im = new Image();
     im.onload = () => { URL.revokeObjectURL(url); res(im); };
-    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("image")); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("image-format")); };
     im.src = url;
   });
 }
 async function shrink(file) {
   const im = await loadImage(file);
-  const w = im.naturalWidth, h = im.naturalHeight;
-  for (const [max, q] of [[900, 0.72], [760, 0.62], [640, 0.52], [520, 0.45]]) {
+  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+  if (!w || !h) throw new Error("image-empty");
+  for (const [max, q] of [[900, 0.72], [760, 0.62], [640, 0.52], [520, 0.45], [420, 0.4], [320, 0.35]]) {
     const k = Math.min(1, max / Math.max(w, h));
     const c = document.createElement("canvas");
     c.width = Math.max(1, Math.round(w * k));
     c.height = Math.max(1, Math.round(h * k));
     c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
     const url = c.toDataURL("image/jpeg", q);
-    if (url.length < 260000) return url;
+    if (url.length < 260000) { if (im.close) im.close(); return url; }
   }
-  throw new Error("too big");
+  if (im.close) im.close();
+  throw new Error("too-big");
 }
 $("btnAttach").addEventListener("click", () => {
   const box = $("sheetBox");
@@ -2887,7 +2952,7 @@ $("file").addEventListener("change", async () => {
     $("text").value = "";
     await sendMessage({ text, img });
   } catch (err) {
-    showErr(t("photoErr"));
+    showErr(t("photoErr") + (err && err.message ? " [" + err.message + "]" : ""));
   }
 });
 
@@ -2972,6 +3037,9 @@ function applyIce() {
 }
 
 /* ---------- Paramètres ---------- */
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; });
+window.addEventListener("appinstalled", () => { installEvt = null; });
 function openSettings() {
   const box = $("sheetBox");
   box.replaceChildren();
@@ -3038,6 +3106,7 @@ function openSettings() {
   }
   sheetBtn(box, "🌍 " + t("langLabel"), openLangSheet, "", true);
   sheetBtn(box, "🔒 " + t(lockData() ? "lockOff" : "lockSet"), () => lockShow(lockData() ? "disable" : "set"));
+  if (installEvt) sheetBtn(box, "📲 " + t("installApp"), () => { const e = installEvt; installEvt = null; e.prompt(); });
   sheetBtn(box, "📄 " + t("privacyLink"), () => { window.open("privacy.html", "_blank"); });
   sheetBtn(box, "⎋ " + t("logoutShort"), () => { signOut(auth); }, "danger");
   $("sheet").hidden = false;
