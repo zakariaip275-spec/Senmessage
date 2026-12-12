@@ -596,6 +596,19 @@
   .older { align-self: center; border: 0; border-radius: 999px; padding: 8px 16px; margin: 6px auto; background: var(--panel); color: var(--accent); font-weight: 700; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); flex: none; }
   .msg.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
   .msg .quote.go { cursor: pointer; }
+
+  #sheetBox { max-height: 88vh; overflow-y: auto; }
+  #emojiPanel { background: var(--panel); border-top: 1px solid var(--line); padding: 6px 8px 8px; }
+  #emojiPanel .etabs { display: flex; gap: 8px; padding: 2px 4px 6px; }
+  #emojiPanel .etabs button { border: 0; background: transparent; color: var(--muted); font-weight: 700; padding: 6px 12px; border-radius: 999px; }
+  #emojiPanel .etabs button.on { background: var(--bg); color: var(--accent); }
+  #emojiGrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; max-height: 200px; overflow-y: auto; }
+  #emojiGrid.stk { grid-template-columns: repeat(4, 1fr); }
+  #emojiGrid button { border: 0; background: transparent; font-size: 26px; padding: 6px 0; border-radius: 10px; }
+  #emojiGrid.stk button { font-size: 52px; padding: 10px 0; }
+  #emojiGrid button:active { background: var(--bg); }
+  :root .msg.sticker, :root[data-theme] .msg.sticker { background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .msg.sticker .t { font-size: 72px; line-height: 1.1; display: block; }
 </style>
 </head>
 <body>
@@ -694,11 +707,19 @@
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
+      <div id="emojiPanel" hidden>
+        <div class="etabs"><button type="button" id="etE" class="on"></button><button type="button" id="etS"></button></div>
+        <div id="emojiGrid"></div>
+      </div>
       <form id="composer" autocomplete="off">
         <button class="icon-btn plain" id="btnAttach" type="button" data-i18n-label="attach">
           <svg viewBox="0 0 24 24"><path d="M21.4 11.1l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>
         </button>
+        <button class="icon-btn plain" id="btnEmoji" type="button" aria-label="emoji">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>
+        </button>
         <input type="file" id="file" accept="image/*" hidden>
+        <input type="file" id="grpFile" accept="image/*" hidden>
         <input type="file" id="fileDoc" hidden>
         <input type="file" id="profFile" accept="image/*" hidden>
         <input id="text" maxlength="2000" data-i18n-ph="msgPh" data-i18n-label="msgPh">
@@ -998,6 +1019,21 @@ const T = {
     chClear: "Clear chat (for me only)",
     installApp: "Install the app",
     sendDenied: "Message refused. This person may have blocked you.",
+    inviteBtn: "Invite a friend",
+    inviteText: "Join me on SenMessage, the free messaging app from Senegal:",
+    grpRename: "Rename the group",
+    grpPhotoSet: "Change the group photo",
+    grpRemoveM: "Remove a member",
+    savBtn: "Save",
+    emojiTab: "Emojis",
+    stickerTab: "Stickers",
+    privTitle: "Privacy",
+    privSeen: "Hide “Last seen”",
+    privRead: "Hide read receipts",
+    privOn: "on",
+    privOff: "off",
+    ttlLabel: "Disappearing messages (24 h)",
+    aiPhotoQ: "Describe this photo.",
     close: "Close",
     online: "Online",
     lastSeen: "Last seen {t}",
@@ -1161,6 +1197,21 @@ const T = {
     chClear: "Borrar el chat (solo para mí)",
     installApp: "Instalar la app",
     sendDenied: "Mensaje rechazado. Es posible que esta persona te haya bloqueado.",
+    inviteBtn: "Invitar a un amigo",
+    inviteText: "Únete a mí en SenMessage, la mensajería gratuita de Senegal:",
+    grpRename: "Cambiar el nombre del grupo",
+    grpPhotoSet: "Cambiar la foto del grupo",
+    grpRemoveM: "Quitar a un miembro",
+    savBtn: "Guardar",
+    emojiTab: "Emojis",
+    stickerTab: "Stickers",
+    privTitle: "Privacidad",
+    privSeen: "Ocultar «Visto»",
+    privRead: "Ocultar confirmaciones de lectura",
+    privOn: "activado",
+    privOff: "desactivado",
+    ttlLabel: "Mensajes temporales (24 h)",
+    aiPhotoQ: "Describe esta foto.",
     close: "Cerrar",
     online: "En línea",
     lastSeen: "Visto {t}",
@@ -1324,6 +1375,21 @@ const T = {
     chClear: "Apagar a conversa (só para mim)",
     installApp: "Instalar o app",
     sendDenied: "Mensagem recusada. Essa pessoa pode ter bloqueado você.",
+    inviteBtn: "Convidar um amigo",
+    inviteText: "Junte-se a mim no SenMessage, o app de mensagens gratuito do Senegal:",
+    grpRename: "Mudar o nome do grupo",
+    grpPhotoSet: "Mudar a foto do grupo",
+    grpRemoveM: "Remover um membro",
+    savBtn: "Salvar",
+    emojiTab: "Emojis",
+    stickerTab: "Stickers",
+    privTitle: "Privacidade",
+    privSeen: "Ocultar «Visto por último»",
+    privRead: "Ocultar confirmações de leitura",
+    privOn: "ativado",
+    privOff: "desativado",
+    ttlLabel: "Mensagens temporárias (24 h)",
+    aiPhotoQ: "Descreva esta foto.",
     close: "Fechar",
     online: "Online",
     lastSeen: "Visto {t}",
@@ -1487,6 +1553,21 @@ const T = {
     chClear: "مسح المحادثة (لي فقط)",
     installApp: "تثبيت التطبيق",
     sendDenied: "تم رفض الرسالة. ربما حظرك هذا الشخص.",
+    inviteBtn: "ادعُ صديقًا",
+    inviteText: "انضم إليّ على SenMessage، تطبيق المراسلة المجاني من السنغال:",
+    grpRename: "تغيير اسم المجموعة",
+    grpPhotoSet: "تغيير صورة المجموعة",
+    grpRemoveM: "إزالة عضو",
+    savBtn: "حفظ",
+    emojiTab: "إيموجي",
+    stickerTab: "ملصقات",
+    privTitle: "الخصوصية",
+    privSeen: "إخفاء «آخر ظهور»",
+    privRead: "إخفاء علامات القراءة",
+    privOn: "مفعّل",
+    privOff: "معطّل",
+    ttlLabel: "رسائل مؤقتة (24 ساعة)",
+    aiPhotoQ: "صف هذه الصورة.",
     close: "إغلاق",
     online: "متصل الآن",
     lastSeen: "آخر ظهور {t}",
@@ -1650,6 +1731,21 @@ const T = {
     chClear: "Effacer la discussion (pour moi)",
     installApp: "Installer l'appli",
     sendDenied: "Message refusé. Cette personne t'a peut-être bloqué.",
+    inviteBtn: "Inviter un ami",
+    inviteText: "Rejoins-moi sur SenMessage, la messagerie gratuite du Sénégal :",
+    grpRename: "Changer le nom du groupe",
+    grpPhotoSet: "Changer la photo du groupe",
+    grpRemoveM: "Retirer un membre",
+    savBtn: "Enregistrer",
+    emojiTab: "Émojis",
+    stickerTab: "Stickers",
+    privTitle: "Confidentialité",
+    privSeen: "Cacher « Vu à… »",
+    privRead: "Cacher les coches de lecture",
+    privOn: "activé",
+    privOff: "désactivé",
+    ttlLabel: "Messages éphémères (24 h)",
+    aiPhotoQ: "Décris cette photo.",
     close: "Fermer",
     online: "En ligne",
     lastSeen: "Vu {t}",
@@ -1933,7 +2029,7 @@ onAuthStateChanged(auth, async (u) => {
     const snap = await getDoc(doc(db, "users", u.uid));
     if (snap.exists()) {
       const d = snap.data();
-      profile = { uid: u.uid, name: d.name, photo: d.photo || u.photoURL || "", bio: d.bio || "" };
+      profile = { uid: u.uid, name: d.name, photo: d.photo || u.photoURL || "", bio: d.bio || "", hideSeen: !!d.hideSeen, hideRead: !!d.hideRead };
       startApp();
     } else {
       profile = null;
@@ -2088,7 +2184,7 @@ function renderList(err) {
   });
   for (const c of items) {
     const g = !!c.isGroup;
-    const o = g ? { id: c.id, name: c.name || "?", photo: "" } : otherOf(c);
+    const o = g ? { id: c.id, name: c.name || "?", photo: c.photo || "" } : otherOf(c);
     const pre = (prefs.pins[c.id] ? "📌 " : "") + (prefs.mutes[c.id] ? "🔕 " : "");
     const who = c.from === profile.uid ? t("you") : (g && c.names && c.from ? (c.names[c.from] || "") : "");
     ul.append(row({
@@ -2257,11 +2353,22 @@ function openCard() {
       setDoc(doc(db, "blocks", profile.uid), { [p]: myBlocks[p] ? deleteField() : true }, { merge: true }).catch(() => showErr(t("sendErr")));
     }, "danger");
   } else {
-    if (current.owner === profile.uid) sheetBtn(box, "➕ " + t("grpAdd"), () => openAddMembers());
+    if (current.owner === profile.uid) {
+      sheetBtn(box, "✏️ " + t("grpRename"), () => openRenameGroup(), "", true);
+      sheetBtn(box, "🖼 " + t("grpPhotoSet"), () => $("grpFile").click());
+      sheetBtn(box, "➕ " + t("grpAdd"), () => openAddMembers());
+      sheetBtn(box, "➖ " + t("grpRemoveM"), () => openRemoveMembers(), "", true);
+    }
     sheetBtn(box, t("grpLeave"), async () => {
       try { await updateDoc(doc(db, "chats", id), { members: arrayRemove(profile.uid) }); $("back").click(); }
       catch (e) { showErr(t("sendErr")); }
     }, "danger");
+  }
+  if (chats.get(id)) {
+    const ttlOn = !!(chats.get(id).ttl);
+    sheetBtn(box, "⏳ " + t("ttlLabel") + " : " + t(ttlOn ? "privOn" : "privOff"), () => {
+      updateDoc(doc(db, "chats", id), { ttl: ttlOn ? 0 : 86400 }).catch(() => showErr(t("sendErr")));
+    });
   }
   sheetBtn(box, "🗑 " + t("chClear"), () => { prefs.hidden = prefs.hidden || {}; prefs.hidden[id] = Date.now(); savePrefs(); $("back").click(); }, "danger");
   sheetBtn(box, t("cancel"), () => {});
@@ -2276,7 +2383,7 @@ function contactList() {
   return [...seen.values()];
 }
 function groupSpec(c) {
-  return { id: c.id, kind: "group", title: c.name || "?", photo: "", group: true, members: c.members || [], names: c.names || {}, owner: c.owner || "" };
+  return { id: c.id, kind: "group", title: c.name || "?", photo: c.photo || "", group: true, members: c.members || [], names: c.names || {}, owner: c.owner || "" };
 }
 function openNewGroup() {
   const box = $("sheetBox");
@@ -2310,6 +2417,50 @@ function openNewGroup() {
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
 }
+function openRenameGroup() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = t("grpRename");
+  const nm = document.createElement("input"); nm.className = "sheet-input"; nm.maxLength = 40; nm.value = current.title || "";
+  box.append(h, nm);
+  sheetBtn(box, t("savBtn"), async () => {
+    const name = nm.value.trim();
+    if (!name || !current || !current.group) return;
+    try { await updateDoc(doc(db, "chats", current.id), { name }); current.title = name; refreshChatHeader(); renderList(); }
+    catch (e) { showErr(t("sendErr")); }
+  });
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+  setTimeout(() => nm.focus(), 60);
+}
+function openRemoveMembers() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = t("grpRemoveM");
+  box.append(h);
+  for (const u of current.members.filter((x) => x !== profile.uid)) {
+    const nm = (current.names && current.names[u]) || "?";
+    sheetBtn(box, "➖ " + nm, async () => {
+      try {
+        await updateDoc(doc(db, "chats", current.id), { members: arrayRemove(u) });
+        current.members = current.members.filter((x) => x !== u);
+        refreshChatHeader();
+      } catch (e) { showErr(t("sendErr")); }
+    }, "danger");
+  }
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+$("grpFile").addEventListener("change", async () => {
+  const f = $("grpFile").files[0];
+  $("grpFile").value = "";
+  if (!f || !current || !current.group || current.owner !== profile.uid) return;
+  try {
+    const ph = await smallPhoto(f);
+    await updateDoc(doc(db, "chats", current.id), { photo: ph });
+    current.photo = ph; refreshChatHeader(); renderList();
+  } catch (e) { showErr(t("photoErr")); }
+});
 function openAddMembers() {
   const box = $("sheetBox");
   box.replaceChildren();
@@ -2336,9 +2487,9 @@ function directSpec(id, name, photo) {
 const AI_MODELS = ["gemini-3.8-flash", "gemini-flash-latest"];
 let aiCfg = null, aiBusy = false, aiHist = [], aiPartial = "";
 const aiStoreKey = () => "senmessage-ai-" + profile.uid;
-function aiSave() { try { localStorage.setItem(aiStoreKey(), JSON.stringify(aiHist.slice(-60))); } catch (e) {} }
+function aiSave() { try { const h = aiHist.slice(-60); localStorage.setItem(aiStoreKey(), JSON.stringify(h.map((m, i) => (m.img && i < h.length - 6 ? { ...m, img: undefined } : m)))); } catch (e) {} }
 function aiRender() {
-  lastDocs = aiHist.map((m, i) => ({ id: "a" + i, from: m.r === "user" ? profile.uid : "ai", name: m.r === "user" ? profile.name : "SenIA", text: m.t, ts: { toDate: () => new Date(m.ts) } }));
+  lastDocs = aiHist.map((m, i) => ({ id: "a" + i, from: m.r === "user" ? profile.uid : "ai", name: m.r === "user" ? profile.name : "SenIA", text: m.t, img: m.img, ts: { toDate: () => new Date(m.ts) } }));
   if (aiBusy) lastDocs.push({ id: "aiwait", from: "ai", name: "SenIA", text: aiPartial || "…", ts: { toDate: () => new Date() } });
   rerenderMsgs();
 }
@@ -2358,11 +2509,12 @@ async function aiCall(onChunk) {
     try { const sn = await getDoc(doc(db, "config", "ai")); aiCfg = sn.exists() ? sn.data() : {}; } catch (e) { aiCfg = {}; }
   }
   if (!aiCfg.key) { aiCfg = null; throw new Error("off"); }
-  const contents = aiHist.filter((m) => !m.e).slice(-16).map((m) => ({ role: m.r, parts: [{ text: m.t }] }));
+  const hist = aiHist.filter((m) => !m.e).slice(-16);
+  const contents = hist.map((m, i) => ({ role: m.r, parts: [{ text: (m.img && i !== hist.length - 1 ? "[photo] " : "") + (m.t || (m.img ? t("aiPhotoQ") : "")) }], img: m.img && i === hist.length - 1 ? m.img : undefined }));
   while (contents.length && contents[0].role !== "user") contents.shift();
-  const sys = "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas.";
+  const sys = "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas.";
   if (aiCfg.provider === "openai") return aiCallOpenAI(contents, sys, onChunk);
-  const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents });
+  const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents.map((c) => ({ role: c.role, parts: c.img ? [...c.parts, { inlineData: { mimeType: "image/jpeg", data: c.img.split(",")[1] } }] : c.parts })) });
   let lastErr = new Error("x");
   for (const mdl of (aiCfg.model ? [aiCfg.model] : AI_MODELS)) {
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + mdl + ":streamGenerateContent?alt=sse", {
@@ -2398,11 +2550,11 @@ async function aiCall(onChunk) {
           const j = JSON.parse(line.slice(5));
           const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
           const add = parts.map((p) => p.text || "").join("");
-          if (add) { acc += add; if (onChunk) onChunk(acc.replace(/\*\*/g, "")); }
+          if (add) { acc += add; if (onChunk) onChunk(acc.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").replace(/\*\*/g, "")); }
         } catch (e) {}
       }
     }
-    const txt = acc.replace(/\*\*/g, "").trim();
+    const txt = acc.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/\*\*/g, "").trim();
     if (!txt) throw new Error("empty");
     return txt;
   }
@@ -2410,8 +2562,9 @@ async function aiCall(onChunk) {
 }
 async function aiCallOpenAI(contents, sys, onChunk) {
   const base = (aiCfg.url || "https://api.groq.com/openai/v1").replace(/\/+$/, "");
-  const models = aiCfg.model ? [aiCfg.model] : ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
-  const messages = [{ role: "system", content: sys }, ...contents.map((c) => ({ role: c.role === "model" ? "assistant" : "user", content: c.parts[0].text }))];
+  const vision = contents.some((c) => c.img);
+  const models = vision ? [aiCfg.visionModel || "qwen/qwen3.8-27b"] : aiCfg.model ? [aiCfg.model] : ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+  const messages = [{ role: "system", content: sys }, ...contents.map((c) => ({ role: c.role === "model" ? "assistant" : "user", content: c.img ? [{ type: "text", text: c.parts[0].text }, { type: "image_url", image_url: { url: c.img } }] : c.parts[0].text }))];
   let lastErr = new Error("x");
   for (const mdl of models) {
     const r = await fetch(base + "/chat/completions", {
@@ -2427,7 +2580,7 @@ async function aiCallOpenAI(contents, sys, onChunk) {
       let m = ""; try { const j = await r.json(); m = (j.error && j.error.message) || ""; } catch (e) {}
       throw new Error("http" + r.status + " " + mdl + " " + m.slice(0, 160));
     }
-    aiCfg.model = mdl;
+    if (!vision) aiCfg.model = mdl;
     let acc = "", buf = "";
     const rd = r.body.getReader(), dec = new TextDecoder();
     for (;;) {
@@ -2442,19 +2595,19 @@ async function aiCallOpenAI(contents, sys, onChunk) {
         try {
           const j = JSON.parse(line.slice(5));
           const add = (j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content) || "";
-          if (add) { acc += add; if (onChunk) onChunk(acc.replace(/\*\*/g, "")); }
+          if (add) { acc += add; if (onChunk) onChunk(acc.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").replace(/\*\*/g, "")); }
         } catch (e) {}
       }
     }
-    const txt = acc.replace(/\*\*/g, "").trim();
+    const txt = acc.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/\*\*/g, "").trim();
     if (!txt) throw new Error("empty");
     return txt;
   }
   throw lastErr;
 }
-async function askAI(text) {
+async function askAI(text, img) {
   if (aiBusy) return;
-  aiHist.push({ r: "user", t: text, ts: Date.now() });
+  aiHist.push(img ? { r: "user", t: text, img, ts: Date.now() } : { r: "user", t: text, ts: Date.now() });
   aiBusy = true;
   aiRender(); refreshChatHeader();
   let out, bad = false;
@@ -2489,7 +2642,7 @@ function isTyping() {
   return Object.entries(typingMap).some(([u, v]) => { const d = dateOf(v); return u !== profile.uid && d && Date.now() - d.getTime() < 6000; });
 }
 $("text").addEventListener("input", () => {
-  if (!current || current.kind === "ai" || !$("text").value || Date.now() - lastTypeW < 2500) return;
+  if (!current || current.kind === "ai" || profile.hideRead || !$("text").value || Date.now() - lastTypeW < 2500) return;
   lastTypeW = Date.now();
   setDoc(doc(db, "typing", current.id), { [profile.uid]: serverTimestamp() }, { merge: true }).catch(() => {});
 });
@@ -2518,7 +2671,7 @@ function refreshChatHeader() {
     $("chatTitle").textContent = current.title;
     $("chatSub").textContent = isTyping() ? "✍ " + t("typing") : t("grpMembers", { n: current.members.length });
     $("btnCall").hidden = $("btnVideo").hidden = true;
-    setAvatar($("chatAvatar"), current.title, "", true);
+    setAvatar($("chatAvatar"), current.title, current.photo || "", true);
   } else {
     $("chatTitle").textContent = current.title;
     $("chatSub").textContent = isTyping() ? "✍ " + t("typing") : presenceText();
@@ -2537,12 +2690,14 @@ function subscribeMsgs(c) {
     lastDocs = snap.docs.map((d) => ({ id: d.id, pending: d.metadata.hasPendingWrites, ...d.data({ serverTimestamps: "estimate" }) }));
     rerenderMsgs();
     markSeen();
+    sweepExpired();
   }, () => { showErr(t("readErr")); });
 }
 function openChat(c) {
   if (typeof stopRec === "function") stopRec(true);
   current = c;
-  $("btnAttach").hidden = $("btnMic").hidden = c.kind === "ai";
+  $("btnMic").hidden = c.kind === "ai";
+  $("btnAttach").hidden = false;
   lastDocs = [];
   replyTo = null;
   justOpened = true;
@@ -2600,7 +2755,7 @@ function isSeen(m, d) {
 function markSeen() {
   if (!current || document.visibilityState !== "visible") return;
   const last = lastDocs[lastDocs.length - 1];
-  if (!last || last.from === profile.uid || Date.now() - lastReadW < 2000) return;
+  if (!last || last.from === profile.uid || profile.hideRead || Date.now() - lastReadW < 2000) return;
   lastReadW = Date.now();
   setDoc(doc(db, "reads", current.id), { [profile.uid]: serverTimestamp() }, { merge: true }).catch(() => {});
 }
@@ -2627,6 +2782,7 @@ function rerenderMsgs() {
   const hidAt = (current && prefs.hidden && prefs.hidden[current.id]) || 0;
   for (const m of lastDocs) {
     if (hidAt) { const d0 = dateOf(m.ts); if (d0 && d0.getTime() <= hidAt) continue; }
+    if (m.exp && Date.now() > m.exp) continue;
     if (fq && !((m.text || "").toLowerCase().includes(fq) || (m.file && m.file.name.toLowerCase().includes(fq)))) continue;
     shown++;
     const d = dateOf(m.ts);
@@ -2642,7 +2798,7 @@ function rerenderMsgs() {
     }
     const mine = m.from === profile.uid;
     const el = document.createElement("div");
-    el.className = "msg " + (mine ? "out" : "in");
+    el.className = "msg " + (mine ? "out" : "in") + (m.sticker ? " sticker" : "");
     el.tabIndex = 0;
     el.dataset.mid = m.id;
     if (!mine && current && (current.kind === "general" || current.group)) {
@@ -2762,6 +2918,12 @@ function rerenderMsgs() {
 /* ---------- Répondre, supprimer ---------- */
 function closeSheet() { $("sheet").hidden = true; }
 $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeSheet(); });
+function sweepExpired() {
+  if (!current || current.kind === "ai") return;
+  const now = Date.now();
+  for (const m of lastDocs) if (m.exp && now > m.exp && m.from === profile.uid && !m.pending) deleteDoc(doc(db, "chats", current.id, "messages", m.id)).catch(() => {});
+}
+setInterval(() => { if (current && current.kind !== "ai" && lastDocs.some((m) => m.exp)) { sweepExpired(); rerenderMsgs(); } }, 30000);
 const msgRef = (m) => doc(db, "chats", current.id, "messages", m.id);
 async function react(m, e) {
   try { await updateDoc(msgRef(m), { ["reactions." + profile.uid]: (m.reactions && m.reactions[profile.uid] === e) ? deleteField() : e }); }
@@ -2813,7 +2975,7 @@ function openForward(m) {
   box.append(h);
   for (const c of chats.values()) {
     const g = !!c.isGroup;
-    const o = g ? { id: c.id, name: c.name || "?", photo: "" } : otherOf(c);
+    const o = g ? { id: c.id, name: c.name || "?", photo: c.photo || "" } : otherOf(c);
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = (g ? "👥 " : "") + o.name;
@@ -2858,6 +3020,8 @@ function previewOf(d) {
 }
 async function postTo(c, extra) {
   const data = { from: profile.uid, name: profile.name, ts: serverTimestamp(), ...extra };
+  const ttlC = (chats.get(c.id) || {}).ttl;
+  if (ttlC) data.exp = Date.now() + ttlC * 1000;
   if (c.direct && myBlocks[peerIdOf(c)]) throw new Error("blocked");
   if (c.group) {
     await updateDoc(doc(db, "chats", c.id), { last: previewOf(data).slice(0, 120), from: profile.uid, updatedAt: serverTimestamp() });
@@ -2875,11 +3039,12 @@ async function postTo(c, extra) {
   }
   await addDoc(collection(db, "chats", c.id, "messages"), data);
 }
-async function sendMessage({ text, img, audio, dur, file }) {
+async function sendMessage({ text, img, audio, dur, file, sticker }) {
   const c = current;
   if (!c || c.kind === "ai") return;
   const data = { text: text || "" };
   if (img) data.img = img;
+  if (sticker) data.sticker = true;
   if (file) data.file = file;
   if (audio) { data.audio = audio; data.dur = dur || 0; }
   if (replyTo) data.replyTo = replyTo;
@@ -2943,6 +3108,7 @@ async function shrink(file) {
   throw new Error("too-big");
 }
 $("btnAttach").addEventListener("click", () => {
+  if (current && current.kind === "ai") { $("file").click(); return; }
   const box = $("sheetBox");
   box.replaceChildren();
   const mk = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", () => { closeSheet(); fn(); }); box.append(b); };
@@ -2970,6 +3136,7 @@ $("file").addEventListener("change", async () => {
     const img = await shrink(f);
     const text = $("text").value.trim();
     $("text").value = "";
+    if (current.kind === "ai") { askAI(text, img); return; }
     await sendMessage({ text, img });
   } catch (err) {
     showErr(t("photoErr") + (err && err.message ? " [" + err.message + "]" : ""));
@@ -3057,6 +3224,12 @@ function applyIce() {
 }
 
 /* ---------- Paramètres ---------- */
+function inviteFriend() {
+  const url = location.origin + location.pathname.replace(/[^/]*$/, "");
+  const text = t("inviteText");
+  if (navigator.share) { navigator.share({ title: "SenMessage", text, url }).catch(() => {}); return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank");
+}
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; });
 window.addEventListener("appinstalled", () => { installEvt = null; });
@@ -3126,6 +3299,15 @@ function openSettings() {
   }
   sheetBtn(box, "🌍 " + t("langLabel"), openLangSheet, "", true);
   sheetBtn(box, "🔒 " + t(lockData() ? "lockOff" : "lockSet"), () => lockShow(lockData() ? "disable" : "set"));
+  sheetBtn(box, "📨 " + t("inviteBtn"), inviteFriend);
+  const pv = document.createElement("div"); pv.className = "sheet-title"; pv.textContent = t("privTitle");
+  box.append(pv);
+  for (const [fld, key] of [["hideSeen", "privSeen"], ["hideRead", "privRead"]]) {
+    sheetBtn(box, (profile[fld] ? "✅ " : "⬜ ") + t(key) + " : " + t(profile[fld] ? "privOn" : "privOff"), () => {
+      const v = !profile[fld];
+      updateDoc(doc(db, "users", profile.uid), { [fld]: v }).then(() => { profile[fld] = v; openSettings(); }).catch(() => showErr(t("sendErr")));
+    }, "", true);
+  }
   if (installEvt) sheetBtn(box, "📲 " + t("installApp"), () => { const e = installEvt; installEvt = null; e.prompt(); });
   sheetBtn(box, "📄 " + t("privacyLink"), () => { window.open("privacy.html", "_blank"); });
   sheetBtn(box, "⎋ " + t("logoutShort"), () => { signOut(auth); }, "danger");
@@ -3192,6 +3374,33 @@ $("lockForm").addEventListener("submit", async (e) => {
   if (++lockFails >= 5) { lockFails = 0; lockUntil = Date.now() + 30000; fail("lockWait"); return; }
   fail("lockBad");
 });
+
+/* ---------- Émojis et stickers ---------- */
+const EMOJIS = ["😀","😃","😄","😁","😆","😅","🤣","😂","🙂","😉","😊","😇","🥰","😍","🤩","😘","😗","😋","😛","😜","🤪","😎","🤓","🥳","🤗","🤔","🤭","🤫","😐","😑","😶","🙄","😏","😒","😞","😔","😟","😕","🙁","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡","🤬","😱","😨","😰","😥","😓","🤯","😳","🥵","🥶","😴","🤤","🤢","🤮","🤧","😷","🤒","🤕","🥱","👍","👎","👌","✌️","🤞","🤟","🤘","🤙","👈","👉","👆","👇","👋","🤚","✋","🖖","👏","🙌","🤝","🙏","💪","🦾","❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","💕","💞","💓","💗","💖","💘","💯","🔥","✨","⭐","🌟","🎉","🎊","🎁","🏆","⚽","🏀","🎵","🎶","🎧","📸","📞","💬","👀","🙈","🙉","🙊","☕","🍕","🍔","🍟","🍰","🍉","🍌","🥭","🌴","☀️","🌙","🌧️","🇸🇳"];
+const STICKERS = ["😀","😂","🥹","😍","😎","🤔","😴","😭","😡","🥳","🙏","👍","👏","💪","🔥","❤️","💯","🎉","🤝","👀","🙌","😅","🤣","😘"];
+let emojiMode = "e";
+function renderEmojiPanel() {
+  $("etE").textContent = t("emojiTab"); $("etS").textContent = t("stickerTab");
+  $("etE").classList.toggle("on", emojiMode === "e"); $("etS").classList.toggle("on", emojiMode === "s");
+  const g = $("emojiGrid");
+  g.replaceChildren();
+  g.classList.toggle("stk", emojiMode === "s");
+  for (const e of (emojiMode === "s" ? STICKERS : EMOJIS)) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = e;
+    b.addEventListener("click", () => {
+      if (emojiMode === "s") { if (current && current.kind !== "ai") { sendMessage({ text: e, sticker: true }); $("emojiPanel").hidden = true; } return; }
+      const i = $("text");
+      const a = i.selectionStart == null ? i.value.length : i.selectionStart, z = i.selectionEnd == null ? a : i.selectionEnd;
+      i.value = (i.value.slice(0, a) + e + i.value.slice(z)).slice(0, 2000);
+      i.selectionStart = i.selectionEnd = a + e.length;
+    });
+    g.append(b);
+  }
+}
+$("btnEmoji").addEventListener("click", () => { const p = $("emojiPanel"); p.hidden = !p.hidden; if (!p.hidden) renderEmojiPanel(); });
+$("etE").addEventListener("click", () => { emojiMode = "e"; renderEmojiPanel(); });
+$("etS").addEventListener("click", () => { emojiMode = "s"; renderEmojiPanel(); });
 
 /* ---------- Onglets ---------- */
 let waterTimer = 0;
@@ -3643,7 +3852,7 @@ $("cCam").addEventListener("click", () => {
 
 /* ---------- Présence en ligne ---------- */
 function beat() {
-  if (!profile || document.hidden) return;
+  if (!profile || document.hidden || profile.hideSeen) return;
   updateDoc(doc(db, "users", profile.uid), { lastSeen: serverTimestamp() }).catch(() => {});
 }
 function presenceText() {
@@ -3662,7 +3871,7 @@ function setupPresence(c) {
     if (!current || current.id !== c.id) return;
     const d = snap.exists() ? snap.data({ serverTimestamps: "estimate" }) : null;
     const ts = d && dateOf(d.lastSeen);
-    peerSeen = ts ? ts.getTime() : 0;
+    peerSeen = ts && !d.hideSeen ? ts.getTime() : 0;
     peerBio = (d && d.bio) || "";
     if (d && d.photo && current.photo !== d.photo) current.photo = d.photo;
     refreshChatHeader();
