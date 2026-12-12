@@ -997,6 +997,7 @@ const T = {
     quoteOld: "This message is older. Load older messages first.",
     chClear: "Clear chat (for me only)",
     installApp: "Install the app",
+    sendDenied: "Message refused. This person may have blocked you.",
     close: "Close",
     online: "Online",
     lastSeen: "Last seen {t}",
@@ -1159,6 +1160,7 @@ const T = {
     quoteOld: "Este mensaje es más antiguo. Carga antes los mensajes anteriores.",
     chClear: "Borrar el chat (solo para mí)",
     installApp: "Instalar la app",
+    sendDenied: "Mensaje rechazado. Es posible que esta persona te haya bloqueado.",
     close: "Cerrar",
     online: "En línea",
     lastSeen: "Visto {t}",
@@ -1321,6 +1323,7 @@ const T = {
     quoteOld: "Esta mensagem é mais antiga. Carregue antes as mensagens anteriores.",
     chClear: "Apagar a conversa (só para mim)",
     installApp: "Instalar o app",
+    sendDenied: "Mensagem recusada. Essa pessoa pode ter bloqueado você.",
     close: "Fechar",
     online: "Online",
     lastSeen: "Visto {t}",
@@ -1483,6 +1486,7 @@ const T = {
     quoteOld: "هذه الرسالة أقدم. حمّل الرسائل الأقدم أولًا.",
     chClear: "مسح المحادثة (لي فقط)",
     installApp: "تثبيت التطبيق",
+    sendDenied: "تم رفض الرسالة. ربما حظرك هذا الشخص.",
     close: "إغلاق",
     online: "متصل الآن",
     lastSeen: "آخر ظهور {t}",
@@ -1645,6 +1649,7 @@ const T = {
     quoteOld: "Ce message est plus ancien. Charge d'abord les anciens messages.",
     chClear: "Effacer la discussion (pour moi)",
     installApp: "Installer l'appli",
+    sendDenied: "Message refusé. Cette personne t'a peut-être bloqué.",
     close: "Fermer",
     online: "En ligne",
     lastSeen: "Vu {t}",
@@ -2857,9 +2862,16 @@ async function postTo(c, extra) {
   if (c.group) {
     await updateDoc(doc(db, "chats", c.id), { last: previewOf(data).slice(0, 120), from: profile.uid, updatedAt: serverTimestamp() });
   } else if (c.direct) {
-    await setDoc(doc(db, "chats", c.id), {
-      ...c.direct, last: previewOf(data).slice(0, 120), from: profile.uid, updatedAt: serverTimestamp()
-    }, { merge: true });
+    // Ne jamais renvoyer "members" pour une discussion qui existe déjà : l'ordre de la liste
+    // dépend de celui qui l'a créée, et les règles refusent un changement d'ordre.
+    const ref = doc(db, "chats", c.id);
+    const meta = { last: previewOf(data).slice(0, 120), from: profile.uid, updatedAt: serverTimestamp() };
+    if (chats.get(c.id)) {
+      await setDoc(ref, { names: c.direct.names, photos: c.direct.photos, ...meta }, { merge: true });
+    } else {
+      try { await setDoc(ref, { ...c.direct, ...meta }, { merge: true }); }
+      catch (e) { if (e && e.code === "permission-denied") await updateDoc(ref, meta); else throw e; }
+    }
   }
   await addDoc(collection(db, "chats", c.id, "messages"), data);
 }
@@ -2871,10 +2883,18 @@ async function sendMessage({ text, img, audio, dur, file }) {
   if (file) data.file = file;
   if (audio) { data.audio = audio; data.dur = dur || 0; }
   if (replyTo) data.replyTo = replyTo;
+  const keepReply = replyTo;
   replyTo = null;
   renderReplyBar();
-  try { await postTo(c, data); }
-  catch (err) { showErr(err && err.message === "blocked" ? t("blockedMsg") : t("sendErr")); }
+  try { await postTo(c, data); return true; }
+  catch (err) {
+    const code = err && (err.code || err.message) ? String(err.code || err.message).replace("firestore/", "") : "";
+    if (err && err.message === "blocked") showErr(t("blockedMsg"));
+    else if (code === "permission-denied" && c.direct) showErr(t("sendDenied") + " [" + code + "]");
+    else showErr(t("sendErr") + (code ? " [" + code + "]" : ""));
+    if (keepReply && current && current.id === c.id && !replyTo) { replyTo = keepReply; renderReplyBar(); }
+    return false;
+  }
 }
 
 $("composer").addEventListener("submit", (e) => {
@@ -2890,7 +2910,7 @@ $("composer").addEventListener("submit", (e) => {
     if (text !== m.text) updateDoc(msgRef(m), { text, edited: true }).catch(() => showErr(t("sendErr")));
     return;
   }
-  sendMessage({ text });
+  sendMessage({ text }).then((ok) => { if (ok === false && !input.value) input.value = text; });
 });
 
 async function loadImage(file) {
