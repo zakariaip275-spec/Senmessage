@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>try{var th=localStorage.getItem('senmessage-theme');if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
 <style>
   :root {
@@ -444,7 +445,7 @@
   .react-row button { font-size: 26px; background: none; border: 0; padding: 4px 6px; border-radius: 50%; cursor: pointer; }
   .react-row button.on { background: rgba(0,0,0,.12); }
   .sheet-title { text-align: center; font-weight: 600; padding: 6px 0 10px; }
-  #meAvatar, #chatAvatar, #meName, #chatTitle { cursor: pointer; }
+  #chatAvatar, #chatTitle { cursor: pointer; }
   .sheet-input { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; }
   .big-av { display: flex; justify-content: center; padding: 8px 0; }
   .big-av .avatar { width: 84px; height: 84px; font-size: 34px; }
@@ -524,6 +525,22 @@
   :root[data-theme="telegram"] .flow > li:nth-child(6) { animation-delay: .58s; }
   :root[data-theme="telegram"] .flow > li:nth-child(n+7) { animation-delay: .64s; }
   @media (prefers-reduced-motion: reduce) { #wave { display: none !important; } .flow > li { animation: none !important; } }
+
+  /* v4.0 : barre du bas, couleur, verrouillage */
+  #searchWrap { padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; }
+  #searchWrap input { padding-block: 12px; }
+  .tab .avatar { width: 26px; height: 26px; font-size: 12px; }
+  .avatar, .badge { color: var(--on-accent, #04241b); }
+  .sheet-title { padding: 10px 14px 4px; font-weight: 800; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  #sheetBox .swatches { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 14px 14px; }
+  #sheetBox .swatches button { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid transparent; display: grid; place-items: center; color: #fff; font-size: 16px; font-weight: 800; }
+  #sheetBox .swatches button.sel { border-color: var(--ink); box-shadow: 0 0 0 2px var(--panel) inset; }
+  #sheetBox .swatches button.def { background: var(--bg); color: var(--ink); border: 2px dashed var(--muted); font-size: 11px; }
+  #lock { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: var(--bg); }
+  #lock form { width: min(100%, 320px); display: grid; gap: 14px; text-align: center; }
+  #lock h2 { margin: 0; font-size: 19px; }
+  #lock input { text-align: center; font-size: 30px; letter-spacing: .5em; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); }
+  :root[data-theme="telegram"] #lock, :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="violet"],[data-theme="gold"]) #lock { background: var(--bg); }
 </style>
 </head>
 <body>
@@ -549,12 +566,18 @@
   </form>
 </section>
 
+<div id="lock" hidden>
+  <form id="lockForm" autocomplete="off">
+    <h2 id="lockTitle"></h2>
+    <input id="lockIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN">
+    <p class="hint" id="lockErr" hidden></p>
+    <button class="primary" type="submit" data-i18n="lockOk"></button>
+    <button class="ghost" id="lockCancel" type="button" data-i18n="cancel" hidden></button>
+  </form>
+</div>
+
 <div id="app" hidden>
   <aside id="side">
-    <header class="bar">
-      <span class="avatar" id="meAvatar"></span>
-      <div class="who"><strong id="meName"></strong><small data-i18n="connected"></small></div>
-    </header>
     <div id="searchWrap">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="searchInput" type="search" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-i18n-ph="searchPh" data-i18n-label="searchPh">
@@ -573,17 +596,13 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3a9 9 0 0 1 7.8 4.5M21 12a9 9 0 0 1-4.5 7.8M12 21a9 9 0 0 1-7.8-4.5M3 12a9 9 0 0 1 4.5-7.8"/></svg>
         <span data-i18n="tabStatus"></span>
       </button>
-      <button class="tab langtab" type="button" aria-label="Wolof / Français">
-        <span class="langglyph"></span>
-        <span data-i18n="langLabel"></span>
+      <button class="tab" id="tabSettings" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span data-i18n="tabSettings"></span>
       </button>
-      <button class="tab" id="btnTheme" type="button">
-        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <span data-i18n="theme"></span>
-      </button>
-      <button class="tab" id="btnOut" type="button">
-        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-        <span data-i18n="logoutShort"></span>
+      <button class="tab" id="tabMe" type="button">
+        <span class="avatar" id="meAvatar"></span>
+        <span data-i18n="tabProfile"></span>
       </button>
     </nav>
   </aside>
@@ -795,6 +814,8 @@ const T = {
     hangup: "Tëj",
     langLabel: "Làkk",
     logoutShort: "Génn",
+    tabProfile: "Profil",
+    accentLabel: "Melo",
     searchPh: "Wut ab xarit",
     searchUser: "Wut « {n} »",
     searchHint: "Bësal ngir ubbi waxtaan bi",
@@ -936,6 +957,19 @@ const T = {
     hangup: "Hang up",
     langLabel: "Language",
     logoutShort: "Sign out",
+    tabSettings: "Settings",
+    tabProfile: "Profile",
+    accentLabel: "Color",
+    accentDefault: "Default",
+    lockSet: "Passcode lock",
+    lockOff: "Turn off passcode lock",
+    lockEnter: "Enter your code",
+    lockNew: "Choose a 4-digit code",
+    lockAgain: "Repeat the code",
+    lockBad: "Wrong code",
+    lockMismatch: "The two codes differ",
+    lockWait: "Too many tries. Wait 30 seconds.",
+    lockOk: "Unlock",
     searchPh: "Search for a friend",
     searchUser: "Search “{n}”",
     searchHint: "Tap to open the chat",
@@ -1077,6 +1111,19 @@ const T = {
     hangup: "Colgar",
     langLabel: "Idioma",
     logoutShort: "Salir",
+    tabSettings: "Ajustes",
+    tabProfile: "Perfil",
+    accentLabel: "Color",
+    accentDefault: "Por defecto",
+    lockSet: "Bloqueo con código",
+    lockOff: "Desactivar el bloqueo",
+    lockEnter: "Introduce tu código",
+    lockNew: "Elige un código de 4 dígitos",
+    lockAgain: "Repite el código",
+    lockBad: "Código incorrecto",
+    lockMismatch: "Los dos códigos son distintos",
+    lockWait: "Demasiados intentos. Espera 30 segundos.",
+    lockOk: "Desbloquear",
     searchPh: "Buscar a un amigo",
     searchUser: "Buscar «{n}»",
     searchHint: "Toca para abrir el chat",
@@ -1218,6 +1265,19 @@ const T = {
     hangup: "Desligar",
     langLabel: "Idioma",
     logoutShort: "Sair",
+    tabSettings: "Ajustes",
+    tabProfile: "Perfil",
+    accentLabel: "Cor",
+    accentDefault: "Padrão",
+    lockSet: "Bloqueio por código",
+    lockOff: "Desativar o bloqueio",
+    lockEnter: "Digite seu código",
+    lockNew: "Escolha um código de 4 dígitos",
+    lockAgain: "Repita o código",
+    lockBad: "Código incorreto",
+    lockMismatch: "Os dois códigos são diferentes",
+    lockWait: "Tentativas demais. Espere 30 segundos.",
+    lockOk: "Desbloquear",
     searchPh: "Procurar um amigo",
     searchUser: "Procurar “{n}”",
     searchHint: "Toque para abrir a conversa",
@@ -1359,6 +1419,19 @@ const T = {
     hangup: "إنهاء",
     langLabel: "اللغة",
     logoutShort: "خروج",
+    tabSettings: "الإعدادات",
+    tabProfile: "الملف",
+    accentLabel: "اللون",
+    accentDefault: "افتراضي",
+    lockSet: "قفل برمز",
+    lockOff: "إيقاف القفل",
+    lockEnter: "أدخل رمزك",
+    lockNew: "اختر رمزًا من 4 أرقام",
+    lockAgain: "أعد إدخال الرمز",
+    lockBad: "رمز خاطئ",
+    lockMismatch: "الرمزان مختلفان",
+    lockWait: "محاولات كثيرة. انتظر 30 ثانية.",
+    lockOk: "فتح",
     searchPh: "ابحث عن صديق",
     searchUser: "بحث عن «{n}»",
     searchHint: "اضغط لفتح المحادثة",
@@ -1500,6 +1573,19 @@ const T = {
     hangup: "Raccrocher",
     langLabel: "Langue",
     logoutShort: "Quitter",
+    tabSettings: "Paramètres",
+    tabProfile: "Profil",
+    accentLabel: "Couleur",
+    accentDefault: "Par défaut",
+    lockSet: "Verrouillage par code",
+    lockOff: "Désactiver le verrouillage",
+    lockEnter: "Entre ton code",
+    lockNew: "Choisis un code de 4 chiffres",
+    lockAgain: "Répète le code",
+    lockBad: "Code incorrect",
+    lockMismatch: "Les deux codes sont différents",
+    lockWait: "Trop d'essais. Attends 30 secondes.",
+    lockOk: "Déverrouiller",
     searchPh: "Rechercher un ami",
     searchUser: "Chercher « {n} »",
     searchHint: "Appuyez pour ouvrir la discussion",
@@ -1781,7 +1867,6 @@ $("setupForm").addEventListener("submit", async (e) => {
   }
 });
 
-$("btnOut").addEventListener("click", () => { signOut(auth); });
 
 function cleanup() {
   if (unsubChats) { unsubChats(); unsubChats = null; }
@@ -1804,7 +1889,7 @@ function cleanup() {
 /* ---------- Liste des discussions ---------- */
 function startApp() {
   show("app");
-  $("meName").textContent = profile.name;
+  if (lockData()) lockShow("unlock");
   setAvatar($("meAvatar"), profile.name, profile.photo, false);
   $("app").classList.remove("chat-open");
   $("chat").hidden = true;
@@ -2041,8 +2126,7 @@ function openDeleteAccount() {
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
 }
-$("meAvatar").addEventListener("click", openProfile);
-$("meName").addEventListener("click", openProfile);
+$("tabMe").addEventListener("click", openProfile);
 
 function peerIdOf(c) { return c && c.direct ? c.direct.members.find((x) => x !== profile.uid) : ""; }
 function openCard() {
@@ -2469,7 +2553,7 @@ function rerenderMsgs() {
       el.append(im);
     }
     if (typeof m.audio === "string" && m.audio.startsWith("data:audio/")) el.append(audioPlayer(m));
-    if (m.file && typeof m.file.data === "string" && m.file.data.startsWith("data:")) {
+    if (m.file && typeof m.file.data === "string" && SAFE_FILE.test(m.file.data)) {
       const a = document.createElement("a");
       a.className = "doc";
       a.href = m.file.data;
@@ -2740,8 +2824,9 @@ function applyTheme(th) {
   document.documentElement.setAttribute("data-theme", th);
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute("content", ({ dark: "#0f8a70", glass: "#0a1f3d", crystal: "#1b2a4a", violet: "#1b1133", gold: "#0b0a05", telegram: "#0a1220" })[th] || "#0b6b57");
+  applyAccent();
 }
-$("btnTheme").addEventListener("click", () => {
+function openThemeSheet() {
   const box = $("sheetBox");
   box.replaceChildren();
   const cur = document.documentElement.getAttribute("data-theme");
@@ -2762,6 +2847,110 @@ $("btnTheme").addEventListener("click", () => {
     box.append(b);
   }
   $("sheet").hidden = false;
+}
+
+/* ---------- Couleur ---------- */
+const ACCENTS = ["#1769d1", "#0c8599", "#0b6b57", "#7c3aed", "#d6336c", "#d9480f", "#c92a2a", "#8a5a2b", "#495057"];
+function getAccent() { try { const c = localStorage.getItem("senmessage-accent"); return /^#[0-9a-f]{6}$/i.test(c || "") ? c : ""; } catch (e) { return ""; } }
+function applyAccent() {
+  const r = document.documentElement.style;
+  const c = getAccent();
+  ["--accent", "--brand", "--bubble-out", "--on-accent"].forEach((k) => r.removeProperty(k));
+  if (!c) return;
+  const th = document.documentElement.getAttribute("data-theme");
+  const light = th === "light";
+  r.setProperty("--accent", light ? c : "color-mix(in srgb, " + c + " 60%, white)");
+  if (light) r.setProperty("--on-accent", "#ffffff");
+  if (th === "light" || th === "dark") {
+    r.setProperty("--brand", c);
+    r.setProperty("--bubble-out", light ? "color-mix(in srgb, " + c + " 22%, white)" : "color-mix(in srgb, " + c + " 55%, black)");
+  }
+}
+
+/* ---------- Paramètres ---------- */
+function openSettings() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const ti = document.createElement("div");
+  ti.className = "sheet-title";
+  ti.textContent = t("tabSettings");
+  box.append(ti);
+  sheetBtn(box, "🎨 " + t("theme"), openThemeSheet, "", true);
+  const lab = document.createElement("div");
+  lab.className = "sheet-title";
+  lab.textContent = t("accentLabel");
+  const sw = document.createElement("div");
+  sw.className = "swatches";
+  const cur = getAccent();
+  const mk = (c) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    if (c) { b.style.background = c; b.setAttribute("aria-label", c); } else { b.className = "def"; b.textContent = "A"; b.setAttribute("aria-label", t("accentDefault")); }
+    if ((c || "") === cur) b.classList.add("sel");
+    b.addEventListener("click", () => {
+      try { if (c) localStorage.setItem("senmessage-accent", c); else localStorage.removeItem("senmessage-accent"); } catch (e) {}
+      applyAccent();
+      openSettings();
+    });
+    sw.append(b);
+  };
+  mk("");
+  ACCENTS.forEach(mk);
+  box.append(lab, sw);
+  sheetBtn(box, "🌍 " + t("langLabel"), openLangSheet, "", true);
+  sheetBtn(box, "🔒 " + t(lockData() ? "lockOff" : "lockSet"), () => lockShow(lockData() ? "disable" : "set"));
+  sheetBtn(box, "📄 " + t("privacyLink"), () => { window.open("privacy.html", "_blank"); });
+  sheetBtn(box, "⎋ " + t("logoutShort"), () => { signOut(auth); }, "danger");
+  $("sheet").hidden = false;
+}
+$("tabSettings").addEventListener("click", openSettings);
+
+/* ---------- Verrouillage par code ---------- */
+const lockKey = () => "senmessage-lock-" + (profile ? profile.uid : "");
+function lockData() { try { return JSON.parse(localStorage.getItem(lockKey()) || "null"); } catch (e) { return null; } }
+async function pinHash(pin, salt) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pin));
+  return Array.from(new Uint8Array(h), (x) => x.toString(16).padStart(2, "0")).join("");
+}
+let lockMode = "", lockFirst = "", lockFails = 0, lockUntil = 0, hiddenAt = 0;
+function lockShow(mode) {
+  lockMode = mode; lockFirst = "";
+  $("lockTitle").textContent = t(mode === "set" ? "lockNew" : "lockEnter");
+  $("lockIn").value = "";
+  $("lockErr").hidden = true;
+  $("lockCancel").hidden = mode === "unlock";
+  $("lock").hidden = false;
+  setTimeout(() => $("lockIn").focus(), 60);
+}
+$("lockCancel").addEventListener("click", () => { $("lock").hidden = true; });
+$("lockForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const pin = $("lockIn").value.trim();
+  const fail = (k) => { $("lockErr").textContent = t(k); $("lockErr").hidden = false; $("lockIn").value = ""; };
+  if (!/^\d{4}$/.test(pin)) { fail(lockMode === "set" || lockMode === "set2" ? "lockNew" : "lockBad"); return; }
+  if (lockMode === "set") {
+    lockFirst = pin; lockMode = "set2";
+    $("lockTitle").textContent = t("lockAgain");
+    $("lockIn").value = ""; $("lockErr").hidden = true;
+    return;
+  }
+  if (lockMode === "set2") {
+    if (pin !== lockFirst) { lockMode = "set"; lockFirst = ""; $("lockTitle").textContent = t("lockNew"); fail("lockMismatch"); return; }
+    const salt = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join("");
+    try { localStorage.setItem(lockKey(), JSON.stringify({ salt, hash: await pinHash(pin, salt) })); } catch (e2) {}
+    $("lock").hidden = true;
+    return;
+  }
+  if (Date.now() < lockUntil) { fail("lockWait"); return; }
+  const d = lockData();
+  if (d && (await pinHash(pin, d.salt)) === d.hash) {
+    lockFails = 0;
+    if (lockMode === "disable") { try { localStorage.removeItem(lockKey()); } catch (e3) {} }
+    $("lock").hidden = true;
+    return;
+  }
+  if (++lockFails >= 5) { lockFails = 0; lockUntil = Date.now() + 30000; fail("lockWait"); return; }
+  fail("lockBad");
 });
 
 /* ---------- Onglets ---------- */
@@ -2922,6 +3111,7 @@ $("stDel").addEventListener("click", async () => {
 });
 
 /* ---------- Messages vocaux ---------- */
+const SAFE_FILE = /^data:(?!text\/html|text\/xml|text\/javascript|image\/svg|application\/(xhtml|xml|javascript|x-javascript))[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,/i;
 const audios = new Map();
 const fmtT = (n) => { n = Math.max(0, Math.round(n || 0)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); };
 function audioPlayer(m) {
@@ -3328,13 +3518,16 @@ function handleChatChanges(snap) {
   updateBadge();
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden || !profile) return;
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (profile && lockData() && $("lock").hidden && hiddenAt && Date.now() - hiddenAt > 30000) lockShow("unlock");
+  if (!profile) return;
   beat();
   if (current) markRead(current.id);
   renderList();
 });
 
 applyI18n();
+applyAccent();
 </script>
 </body>
 </html>
