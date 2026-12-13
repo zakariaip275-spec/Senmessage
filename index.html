@@ -869,6 +869,7 @@
         <button class="icon-btn plain" id="recCancel" type="button" data-i18n-label="cancel" hidden>
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
+        <button class="icon-btn plain" id="btnFix" type="button" data-i18n-label="fixBtn" style="font-size:18px">✨</button>
         <button id="send" type="submit" data-i18n-label="send">
           <svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z"/></svg>
         </button>
@@ -1372,6 +1373,11 @@ const T = {
     stReplyPh: "Reply to status…",
     noBio: "No bio",
     aiSub: "AI assistant",
+    fixBtn: "Fix typos with SenIA",
+    fixDone: "Fixed: check then send",
+    fixNone: "No mistakes found",
+    fixOff: "SenIA isn't available right now",
+    fixAuto: "Auto-fix before sending (text is sent to SenIA)",
     favTitle: "Starred messages",
     favAdd: "Star message",
     favRemove: "Unstar message",
@@ -2358,6 +2364,11 @@ const T = {
     stReplyPh: "Répondre au statut…",
     noBio: "Pas de bio",
     aiSub: "Assistant IA",
+    fixBtn: "Corriger les fautes avec SenIA",
+    fixDone: "Corrigé : vérifie puis envoie",
+    fixNone: "Je n'ai vu aucune faute",
+    fixOff: "SenIA n'est pas disponible pour le moment",
+    fixAuto: "Correction automatique avant envoi (le texte est envoyé à SenIA)",
     favTitle: "Messages favoris",
     favAdd: "Mettre en favori",
     favRemove: "Retirer des favoris",
@@ -3304,6 +3315,32 @@ function draftStore(chatId, v) {
   lsSet(draftKey(), JSON.stringify(o));
 }
 
+
+/* ---------- Correction des fautes par SenIA (v5.9) ---------- */
+const FIX_SYS = "Tu corriges des messages de messagerie. Corrige UNIQUEMENT les fautes d'orthographe, de grammaire, d'accents et de ponctuation. Garde la même langue (français, wolof, anglais, mélange…), le même sens, le même ton familier, les mêmes émojis et les mêmes noms propres. Ne traduis pas, n'ajoute rien, ne rends pas le message plus poli. En cas de doute (surtout en wolof ou en argot), ne change pas le mot. Réponds UNIQUEMENT par le message corrigé, sans guillemets, sans explication.";
+const autoFixOn = () => { try { return localStorage.getItem("senmessage-autofix") === "1"; } catch (e) { return false; } };
+async function fixText(text) {
+  const tm = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 7000));
+  const run = aiCall(null, { sys: FIX_SYS, hist: [{ r: "user", t: text }] });
+  let out = await Promise.race([run, tm]);
+  out = String(out || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim().replace(/^["«“]\s*|\s*["»”]$/g, "").trim();
+  if (!out || out.length > text.length * 1.5 + 20 || out.includes("@@")) return text;
+  return out;
+}
+$("btnFix").addEventListener("click", async () => {
+  const input = $("text"), v = input.value.trim();
+  if (!v) return;
+  const b = $("btnFix"); b.disabled = true;
+  try {
+    const fx = await fixText(v);
+    if (input.value.trim() === v) {
+      if (fx === v) toast("✨ " + t("fixNone"));
+      else { input.value = fx; toast("✨ " + t("fixDone")); }
+    }
+  } catch (e) { toast(t("fixOff")); }
+  b.disabled = false; input.focus();
+});
+
 /* ---------- SenIA pilote l'appli (chaque action demande un clic) ---------- */
 const AI_THEMES = ["light", "dark", "glass", "crystal", "violet", "gold", "telegram", "ice", "soft", "senthem"];
 const AI_SCREENS = ["stats", "settings", "scheduled", "accounts", "themes", "favorites", "notes", "broadcast"];
@@ -3423,15 +3460,15 @@ function aiSysExtra() {
     '{"do":"theme","v":"light|dark|glass|crystal|violet|gold|telegram|ice|soft|senthem"} ; {"do":"accent","v":"#rrggbb"} ; {"do":"stcolor","v":"#rrggbb"} (couleur du thème senthem) ; {"do":"glass","v":0-100} (effet verre du senthem) ; {"do":"lang","v":"wo|fr|en|es|pt|ar"} ; {"do":"screen","v":"stats|settings|scheduled|accounts|themes|favorites|notes|broadcast"} ; {"do":"open","to":"nom"} ; {"do":"send","to":"nom","text":"..."} ; {"do":"schedule","to":"nom","text":"...","at":"AAAA-MM-JJ HH:MM"} ; {"do":"pin","to":"nom"} ; {"do":"mute","to":"nom"} ; {"do":"folder","name":"...","to":"nom"} ; {"do":"poll","to":"nom du groupe","q":"...","opts":["...","..."]}. ' +
     "Pour « to », utilise exactement un nom de cette liste : " + (names || "(aucune discussion)") + ". Date et heure actuelles : " + now + ". Tu ne peux PAS lire les discussions de l'utilisateur, ni rien supprimer, ni toucher à l'argent, au code de verrouillage ou à la sécurité : si on te le demande, dis-le franchement. N'écris une action que si l'utilisateur la demande clairement.";
 }
-async function aiCall(onChunk) {
+async function aiCall(onChunk, over) {
   if (!aiCfg) {
     try { const sn = await getDoc(doc(db, "config", "ai")); aiCfg = sn.exists() ? sn.data() : {}; } catch (e) { aiCfg = {}; }
   }
   if (!aiCfg.key) { aiCfg = null; throw new Error("off"); }
-  const hist = aiHist.filter((m) => !m.e).slice(-16);
+  const hist = over ? over.hist : aiHist.filter((m) => !m.e).slice(-16);
   const contents = hist.map((m, i) => ({ role: m.r, parts: [{ text: (m.img && i !== hist.length - 1 ? "[photo] " : "") + (m.t || (m.img ? t("aiPhotoQ") : "")) }], img: m.img && i === hist.length - 1 ? m.img : undefined }));
   while (contents.length && contents[0].role !== "user") contents.shift();
-  const sys = "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra();
+  const sys = over ? over.sys : "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra();
   if (aiCfg.provider === "openai") return aiCallOpenAI(contents, sys, onChunk);
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents.map((c) => ({ role: c.role, parts: c.img ? [...c.parts, { inlineData: { mimeType: "image/jpeg", data: c.img.split(",")[1] } }] : c.parts })) });
   let lastErr = new Error("x");
@@ -3621,6 +3658,7 @@ function openChat(c) {
   current = c;
   $("btnMic").hidden = c.kind === "ai";
   $("btnAttach").hidden = false;
+  $("btnFix").hidden = c.kind === "ai";
   lastDocs = [];
   replyTo = null;
   justOpened = true;
@@ -4112,7 +4150,13 @@ $("composer").addEventListener("submit", (e) => {
     if (text !== m.text) updateDoc(msgRef(m), { text, edited: true }).catch(() => showErr(t("sendErr")));
     return;
   }
-  sendMessage({ text }).then((ok) => { if (ok === false && !input.value) input.value = text; });
+  const go = (tx) => sendMessage({ text: tx }).then((ok) => { if (ok === false && !input.value) input.value = text; });
+  if (autoFixOn() && text.length >= 4 && navigator.onLine) {
+    const chat = current;
+    fixText(text).catch(() => text).then((fx) => { if (current === chat) go(fx); else go(text); });
+    return;
+  }
+  go(text);
 });
 
 async function loadImage(file) {
@@ -4753,6 +4797,7 @@ function openSettings() {
       updateDoc(doc(db, "users", profile.uid), { [fld]: v }).then(() => { profile[fld] = v; openSettings(); }).catch(() => showErr(t("sendErr")));
     }, "", true);
   }
+  sheetBtn(box, "✨ " + t("fixAuto") + " : " + (autoFixOn() ? t("privOn") : t("privOff")), () => { lsSet("senmessage-autofix", autoFixOn() ? "0" : "1"); toast("✨ " + t("fixAuto") + " : " + (autoFixOn() ? t("privOn") : t("privOff"))); });
   sheetBtn(box, "⭐ " + t("favTitle") + " (" + favLoad().length + ")", openFavs, "", true);
   sheetBtn(box, "📝 " + t("noteTitle"), openNotes, "", true);
   sheetBtn(box, "📣 " + t("bcTitle"), openBroadcast, "", true);
