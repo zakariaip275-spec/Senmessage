@@ -927,7 +927,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, deleteUser, reauthenticateWithPopup } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
+  getFirestore, getDocFromServer, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
   query, orderBy, where, limitToLast, serverTimestamp, deleteField, arrayUnion, arrayRemove
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -2324,6 +2324,7 @@ let chatsInit = false;
 let peerSeen = 0;
 let unsubPeer = null;
 let myBlocks = {}, unsubBlocks = null, prefs = { pins: {}, mutes: {}, hidden: {} }, peerBio = "", unsubViews = null;
+let typingSeen = {}, typingUntil = {}, typingInit = false;
 let editing = null, readsMap = {}, typingMap = {}, unsubReads = null, unsubTyping = null, lastReadW = 0, lastTypeW = 0, typingTimer = 0, chatFilter = "";
 let timers = [];
 let statuses = new Map();
@@ -2335,6 +2336,19 @@ let stVid = null;
 /* ---------- Outils ---------- */
 const initial = (s) => ((s || "").trim()[0] || "?");
 const dateOf = (ts) => (ts && ts.toDate ? ts.toDate() : null);
+// Heure du serveur : si l'horloge du téléphone ou du PC est fausse, on corrige.
+let clockSkew = 0;
+const srvNow = () => Date.now() + clockSkew;
+async function syncClock() {
+  if (!profile || !navigator.onLine) return;
+  try {
+    const r = doc(db, "users", profile.uid);
+    await updateDoc(r, { clk: serverTimestamp() });
+    const sn = await getDocFromServer(r);
+    const c = sn.exists() && sn.data().clk;
+    if (c && c.toMillis) clockSkew = c.toMillis() - Date.now();
+  } catch (e) {}
+}
 const hhmm = (d) => d ? d.toLocaleTimeString(LOCALES[lang], { hour: "2-digit", minute: "2-digit" }) : "";
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
@@ -2551,6 +2565,7 @@ function startApp() {
   if (unsubBlocks) unsubBlocks();
   unsubBlocks = onSnapshot(doc(db, "blocks", profile.uid), (sn) => { myBlocks = sn.exists() ? sn.data() : {}; renderList(); }, () => {});
   chatsInit = false;
+  syncClock();
   setTimeout(schedTick, 4000);
   timers.forEach(clearInterval);
   timers = [setInterval(beat, 60000), setInterval(() => { if (current) refreshChatHeader(); }, 20000)];
@@ -2892,7 +2907,7 @@ function openCard() {
       updateDoc(doc(db, "chats", id), { ttl: ttlOn ? 0 : 86400 }).catch(() => showErr(t("sendErr")));
     });
   }
-  sheetBtn(box, "🗑 " + t("chClear"), () => { prefs.hidden = prefs.hidden || {}; prefs.hidden[id] = Date.now(); savePrefs(); $("back").click(); }, "danger");
+  sheetBtn(box, "🗑 " + t("chClear"), () => { prefs.hidden = prefs.hidden || {}; prefs.hidden[id] = srvNow(); savePrefs(); $("back").click(); }, "danger");
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
 }
@@ -3018,7 +3033,7 @@ function aiRender() {
 function aiOpen() {
   if (unsubReads) { unsubReads(); unsubReads = null; }
   if (unsubTyping) { unsubTyping(); unsubTyping = null; }
-  readsMap = {}; typingMap = {}; chatFilter = ""; editing = null; renderReplyBar();
+  readsMap = {}; typingMap = {}; typingSeen = {}; typingUntil = {}; typingInit = false; chatFilter = ""; editing = null; renderReplyBar();
   $("chatSearch").hidden = true; $("chatSearchInput").value = "";
   $("err").hidden = true;
   try { aiHist = JSON.parse(localStorage.getItem(aiStoreKey()) || "[]"); } catch (e) { aiHist = []; }
@@ -3161,7 +3176,8 @@ function openAiCard() {
 }
 
 function isTyping() {
-  return Object.entries(typingMap).some(([u, v]) => { const d = dateOf(v); return u !== profile.uid && d && Date.now() - d.getTime() < 6000; });
+  const n = Date.now();
+  return Object.entries(typingUntil).some(([u, until]) => u !== profile.uid && until > n);
 }
 $("text").addEventListener("input", () => {
   if (!current || current.kind === "ai" || profile.hideRead || !$("text").value || Date.now() - lastTypeW < 2500) return;
@@ -3237,7 +3253,7 @@ function openChat(c) {
   if (c.kind === "ai") { aiOpen(); return; }
   msgLimit = 60; olderFlag = null;
   subscribeMsgs(c);
-  readsMap = {}; typingMap = {}; chatFilter = ""; editing = null; renderReplyBar();
+  readsMap = {}; typingMap = {}; typingSeen = {}; typingUntil = {}; typingInit = false; chatFilter = ""; editing = null; renderReplyBar();
   $("chatSearch").hidden = true; $("chatSearchInput").value = "";
   if (unsubReads) unsubReads();
   if (unsubTyping) unsubTyping();
@@ -3249,6 +3265,15 @@ function openChat(c) {
   unsubTyping = onSnapshot(doc(db, "typing", c.id), (sn) => {
     if (!current || current.id !== c.id) return;
     typingMap = sn.exists() ? sn.data({ serverTimestamps: "estimate" }) : {};
+    // On regarde si la valeur a CHANGÉ (et non l'heure), donc une horloge fausse ne bloque plus "écrit…".
+    for (const [u, v] of Object.entries(typingMap)) {
+      const d = dateOf(v);
+      if (!d || u === profile.uid) continue;
+      const ms = d.getTime();
+      if (typingInit && typingSeen[u] !== ms) typingUntil[u] = Date.now() + 6000;
+      typingSeen[u] = ms;
+    }
+    typingInit = true;
     refreshChatHeader();
     clearTimeout(typingTimer);
     typingTimer = setTimeout(refreshChatHeader, 6500);
@@ -3304,7 +3329,7 @@ function rerenderMsgs() {
   const hidAt = (current && prefs.hidden && prefs.hidden[current.id]) || 0;
   for (const m of lastDocs) {
     if (hidAt) { const d0 = dateOf(m.ts); if (d0 && d0.getTime() <= hidAt) continue; }
-    if (m.exp && Date.now() > m.exp) continue;
+    if (m.exp && srvNow() > m.exp) continue;
     if (fq && !((m.text || "").toLowerCase().includes(fq) || (m.file && m.file.name.toLowerCase().includes(fq)))) continue;
     shown++;
     const d = dateOf(m.ts);
@@ -3495,7 +3520,7 @@ function closeSheet() { $("sheet").hidden = true; }
 $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeSheet(); });
 function sweepExpired() {
   if (!current || current.kind === "ai") return;
-  const now = Date.now();
+  const now = srvNow();
   for (const m of lastDocs) if (m.exp && now > m.exp && m.from === profile.uid && !m.pending) deleteDoc(doc(db, "chats", current.id, "messages", m.id)).catch(() => {});
 }
 setInterval(() => { if (current && current.kind !== "ai" && lastDocs.some((m) => m.exp)) { sweepExpired(); rerenderMsgs(); } }, 30000);
@@ -3618,7 +3643,7 @@ updOnline();
 async function postTo(c, extra) {
   const data = { from: profile.uid, name: profile.name, ts: serverTimestamp(), ...extra };
   const ttlC = (chats.get(c.id) || {}).ttl;
-  if (ttlC) data.exp = Date.now() + ttlC * 1000;
+  if (ttlC) data.exp = srvNow() + ttlC * 1000;
   if (c.direct && myBlocks[peerIdOf(c)]) throw new Error("blocked");
   const meta = { last: previewOf(data).slice(0, 120), from: profile.uid, updatedAt: serverTimestamp() };
   const mref = collection(db, "chats", c.id, "messages");
@@ -4452,7 +4477,7 @@ $("tabChats").addEventListener("click", () => setTab("chats"));
 $("tabStatus").addEventListener("click", () => setTab("status"));
 
 /* ---------- Statuts (24 heures) ---------- */
-const stActive = (s) => { const d = dateOf(s.ts); return !!d && Date.now() - d.getTime() < 864e5; };
+const stActive = (s) => { const d = dateOf(s.ts); return !!d && srvNow() - d.getTime() < 864e5; };
 function renderStatus() {
   if (!profile) return;
   const ul = $("statusList");
@@ -4896,7 +4921,7 @@ function listenIncoming() {
       const d = ds.data({ serverTimestamps: "estimate" });
       if (myBlocks[d.from]) return;
       const ts = dateOf(d.ts);
-      const fresh = !!ts && Date.now() - ts.getTime() < 60000;
+      const fresh = !!ts && srvNow() - ts.getTime() < 60000;
       if (d.status === "ringing" && fresh && !call) {
         if (!incoming || incoming.data.cid !== d.cid) showIncoming(ds.id, d);
       } else if (incoming && incoming.id === ds.id && incoming.data.cid === d.cid && d.status !== "ringing") {
@@ -4959,7 +4984,7 @@ function beat() {
 }
 function presenceText() {
   if (!peerSeen) return t("privateSub");
-  if (Date.now() - peerSeen < 100000) return "● " + t("online");
+  if (srvNow() - peerSeen < 100000) return "● " + t("online");
   const d = new Date(peerSeen);
   const w = sameDay(d, new Date()) ? hhmm(d) : dayLabel(d) + " " + hhmm(d);
   return t("lastSeen", { t: w });
