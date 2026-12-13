@@ -499,6 +499,9 @@
   #folderBar button { flex: none; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 13.5px; font-weight: 600; }
   #folderBar button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   :root[data-theme="ice"] #folderBar button.on, :root[data-theme="gold"] #folderBar button.on { color: #111; }
+  .aiacts { display: grid; gap: 6px; margin-top: 8px; }
+  .aiacts button { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--accent, #0b6b57); background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+  .aiacts button:disabled { opacity: .55; cursor: default; }
   .poll { display: grid; gap: 6px; margin-top: 6px; min-width: 210px; }
   .poll button { position: relative; overflow: hidden; display: flex; justify-content: space-between; gap: 10px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; font: inherit; font-size: 14px; }
   .poll button i { position: absolute; left: 0; top: 0; bottom: 0; background: currentColor; opacity: .17; }
@@ -749,6 +752,7 @@
     <p data-i18n="loginText"></p>
     <button class="google" id="btnGoogle" type="button"><span class="gmark" aria-hidden="true">G</span><span data-i18n="google"></span></button>
     <p class="hint" id="loginErr" hidden></p>
+    <button class="google" id="btnAccBack" type="button" hidden style="margin-top:10px;background:transparent;color:inherit;border:1px solid currentColor"></button>
     <button class="langbtn" type="button" aria-label="Wolof / Français"></button>
   </div>
 </section>
@@ -941,7 +945,8 @@ const firebaseConfig = {
   measurementId: "G-ZL14MX08CG"
 };
 
-const app = initializeApp(firebaseConfig);
+const ACC_SLOT = (() => { try { return localStorage.getItem("senmessage-acc") === "2" ? 2 : 1; } catch (e) { return 1; } })();
+const app = ACC_SLOT === 2 ? initializeApp(firebaseConfig, "acc2") : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 let db;
 try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
@@ -967,7 +972,7 @@ const T = {
     generalSub: "Ñépp mën nañ fi bind",
     generalLast: "Waxtaan bu ubbi ñépp",
     noChats: "Amul waxtaan ba tey. Bësal + te bind turu sa xarit.",
-    emptyText: "Tànn ab waxtaan walla bësal + ngir bind sa xarit.",
+    emptyText: "Tànn ab waxtaan walla bësal + ngir bindal sa xarit.",
     privateSub: "Waxtaan bu nëbbu",
     msgPh: "Bindal ab bataaxal",
     send: "Yónnee",
@@ -982,7 +987,7 @@ const T = {
     selfChat: "Sa tur la.",
     sendErr: "Bataaxal bi demul. Seetal sa internet.",
     readErr: "Mënuma jàng bataaxal yi. Seetal sa internet.",
-    loadErr: "Mënuma ubbi sa waxtaan yi.",
+    loadErr: "Mënuma ubbi say waxtaan.",
     loginErr: "Duggu bi demul. Jéemaatal.",
     photoErr: "Mënuma yónnee nataal bi.",
     logout: "Génn",
@@ -991,33 +996,33 @@ const T = {
     back: "Dellu",
     tabChats: "Waxtaan",
     tabStatus: "Statut",
-    myStatus: "Sama statut",
+    myStatus: "Sama statu",
     tapAdd: "Bësal ngir yokk",
     tapView: "Bësal ngir gis",
     newStatus: "Statut bu bees",
     statusPh: "Bindal lenn ci sa statut",
     publish: "Yónnee",
-    noStatus: "Amul statut bu bees ci sa xarit yi.",
-    statusErr: "Mënuma yónnee statut bi.",
+    noStatus: "Amul statu bu bees ci say xarit.",
+    statusErr: "Mënuma yónnee statu bi.",
     theme: "Melo",
     themeLight: "Leer",
     themeDark: "Lëndëm",
     themeGlass: "Liquid Glass",
     themeCrystal: "Cristal flou",
-    themeViolet: "Noir Violet",
-    themeGold: "Noir ak Wurus",
+    themeViolet: "Ñuul ak Violet",
+    themeGold: "Ñuul ak Wurus",
     themeTelegram: "Telegram",
     close: "Tëj",
     online: "Nekk na",
     lastSeen: "Mujj gis: {t}",
-    notifOn: "Tàmbali yëgle yi",
+    notifOn: "Taalal yëgle yi",
     newMsgFrom: "Bataaxal bu bees",
     callAudio: "Woote",
     callVideo: "Woote ak nataal",
     calling: "Di woo…",
     connecting: "Di jokkoo…",
     declined: "Bañ nañ woote bi",
-    ended: "Woote bi jeex",
+    ended: "Woote bi jeex na",
     noAnswer: "Kenn tontuwul",
     callFail: "Woote bi dem na. Seetal sa internet.",
     callErr: "Mënuma tambali woote bi.",
@@ -1028,7 +1033,7 @@ const T = {
     decline: "Bañ",
     mute: "Mikro",
     camera: "Kamera",
-    hangup: "Tëj",
+    hangup: "Tëj woote bi",
     langLabel: "Làkk",
     logoutShort: "Génn",
     tabProfile: "Profil",
@@ -1039,12 +1044,12 @@ const T = {
     voice: "Baat",
     voiceLabel: "Baat",
     recording: "Di duxal baat…",
-    micErr: "Mënuma jëfandikoo mikro bi. Nanga ko may (autoriser).",
+    micErr: "Mënuma jëfandikoo mikro bi. Nanga ko may.",
     voiceLong: "Baat bi yàgg na lool (2 simili ba pare).",
     forward: "Yónnee ci keneen",
     edit: "Soppi",
     copy: "Kopi",
-    edited: "soppi nañu",
+    edited: "soppi nañu ko",
     editing: "Di soppi bataaxal bi",
     fwdTitle: "Yónnee ci…",
     fwdLabel: "↪ Yónnee nañu ko",
@@ -1053,7 +1058,7 @@ const T = {
     docLabel: "Dokimaa",
     photoPick: "Nataal",
     docPick: "Dokimaa (PDF, Word…)",
-    fileTooBig: "Dencukaay bi rëy na lool (650 Ko ngir ñu ko yónnee).",
+    fileTooBig: "Dencukaay bi rëy na lool (650 Ko rekk lañuy yónnee).",
     fileErr: "Mënuma yónnee dokimaa bi.",
     copied: "Kopi na",
     noMatch: "Amul dara",
@@ -1063,33 +1068,63 @@ const T = {
     pfSave: "Denc",
     chPin: "Takk ko ci kaw",
     chUnpin: "Jële ko ci kaw",
-    chMute: "Noppi (sourdine)",
-    chUnmute: "Dellu def kàdd yi",
+    chMute: "Noppi",
+    chUnmute: "Delloo baat yi",
     chBlock: "Tëj ko",
     chUnblock: "Ubbi ko",
-    blockedMsg: "Tëjoon nga ko. Ubbil ko ngir bind ko.",
+    blockedMsg: "Tëjoon nga ko. Ubbil ko ngir bindal ko.",
     newGroup: "Mbooloo bu bees",
-    grpName: "Tur wi mbooloo",
-    grpNeed: "Tànnal ñuy ci mbooloo mi (benn ba tuut).",
+    grpName: "Turu mbooloo mi",
+    grpNeed: "Tànnal ñu nekk ci mbooloo mi (benn sax).",
     grpCreate: "Sos mbooloo mi",
     grpLeave: "Génn ci mbooloo mi",
-    grpAdd: "Yokk ñu",
+    grpAdd: "Yokk ay nit",
     grpMembers: "{n} way-mbooloo",
     seenBy: "Gis nañu ko : {n}",
     stReplyPh: "Tontu statu bi…",
     noBio: "Amul bio",
     aiSub: "Ndimbalkat IA",
+    themeIce: "Ndox mu sedd lool",
+    iceWall: "Nataalu ginnaaw waxtaan yi",
+    icePhoto: "Sama nataal",
+    older: "Gis bataaxal yi gëna yàgg",
+    quoteOld: "Bataaxal bii moo gëna yàgg. Yebal bataaxal yi gëna yàgg ci njàlbéen.",
+    chClear: "Far waxtaan wi (ci man rekk)",
+    installApp: "Samp appli bi",
+    sendDenied: "Bañ nañu bataaxal bi. Xëyna nit kii tëj na la.",
+    inviteBtn: "Woo ab xarit",
+    inviteText: "Bollul ci man ci SenMessage, messagerie bu dul fay dara ci Senegaal :",
+    grpRename: "Soppi turu mbooloo mi",
+    grpPhotoSet: "Soppi nataalu mbooloo mi",
+    grpRemoveM: "Jële ab nit ci mbooloo mi",
+    savBtn: "Denc",
+    privTitle: "Sutura",
+    privSeen: "Nëbb « Mujj gis… »",
+    privRead: "Nëbb màndarga jàng gi",
+    privOn: "ubbi nañu ko",
+    privOff: "tëj nañu ko",
+    ttlLabel: "Bataaxal yu gàtt (24 waxtu)",
+    aiPhotoQ: "Waxal li nekk ci nataal bii.",
+    accentDefault: "Ci njàlbéen",
+    lockSet: "Tëj ak kod",
+    lockEnter: "Duggal sa kod",
+    lockNew: "Tànnal kod bu am 4 lim",
+    lockAgain: "Waxaat kod bi",
+    lockBad: "Kod bi baaxul",
+    lockMismatch: "Kod ñaar ñi bokkuñu",
+    lockWait: "Bari nañu jéemaat. Xaaral 30 saa.",
+    lockOk: "Ubbi",
     aiHello: "Salaam ! Maa ngi SenIA 🤖. Laajal ma lépp : tontu naa ci wolof, farañse, àngale…",
     aiOff: "SenIA jëkkul. Boroom app bi war na yokk bopp IA bi.",
     aiErr: "SenIA mënul tontu. Jéemaatal ci kaw tuuti.",
-    aiLimit: "Laaj yi bari nañu. Jéemaatal ci benn simili.",
+    aiLimit: "Laaj yi bari nañu. Jéemaatal ci benn simili rekk.",
     aiClear: "Far waxtaan wi",
     reportBtn: "Yëgle ki",
     reported: "Jërëjëf, yëgle bi dem na.",
     privacyLink: "Sutura",
     delAcc: "Far sama kompt",
     delTitle: "Far sa kompt ?",
-    delNote: "Sa profil, sa tur ak sa statu yépp dinañu far. Du dellu.",
+    delNote: "Sa profil, sa tur ak say statu yépp dañu leen di far. Du dellu.",
     delConfirm: "Waaw, far ko ba abada",
     delErr: "Mënul far. Génnal te dugaat, ba noppi jéemaat."
   },
@@ -1336,6 +1371,31 @@ const T = {
     stReplyPh: "Reply to status…",
     noBio: "No bio",
     aiSub: "AI assistant",
+    accTitle: "Accounts",
+    accNow: "Signed in as: {n} (account {k}/2).",
+    accSwitch: "Switch to account: {n}",
+    accAdd: "Add a 2nd account",
+    accWarn: "Only one account is active at a time: the other one gets no messages or calls until you switch to it. Each account keeps its own chats.",
+    accBack: "Back to the first account",
+    accBackTo: "Back to account: {n}",
+    actTheme: "Set theme: {v}",
+    actAccent: "Colour: {v}",
+    actStColor: "Senthem colour: {v}",
+    actGlass: "Glass effect: {v}",
+    actLang: "Language: {v}",
+    actScreen: "Open: {v}",
+    actOpen: "Open chat: {n}",
+    actPin: "Pin: {n}",
+    actMute: "Mute: {n}",
+    actSend: "Send to {n}:",
+    actSched: "Schedule for {n} ({w}):",
+    actFolder: "Folder “{f}”",
+    actPoll: "Poll in {n}:",
+    actDone: "Done",
+    actNoChat: "I can't find “{n}” (or several chats share that name).",
+    actPollGroup: "A poll can only be sent in a group.",
+    actBadTime: "Invalid time (must be in the future, 60 days max).",
+    actNoFolder: "Too many folders (12 max).",
     aiHello: "Hi! I'm SenIA 🤖. Ask me anything: I answer in Wolof, French, English…",
     aiOff: "SenIA is not active yet. The app admin must add the AI key.",
     aiErr: "SenIA could not answer. Try again in a moment.",
@@ -2277,6 +2337,31 @@ const T = {
     stReplyPh: "Répondre au statut…",
     noBio: "Pas de bio",
     aiSub: "Assistant IA",
+    accTitle: "Comptes",
+    accNow: "Tu es connecté avec : {n} (compte {k}/2).",
+    accSwitch: "Passer au compte : {n}",
+    accAdd: "Ajouter un 2e compte",
+    accWarn: "Un seul compte est actif à la fois : l'autre ne reçoit ni messages ni appels tant que tu n'y es pas. Chaque compte garde ses propres discussions.",
+    accBack: "Revenir au premier compte",
+    accBackTo: "Revenir au compte : {n}",
+    actTheme: "Mettre le thème : {v}",
+    actAccent: "Couleur : {v}",
+    actStColor: "Couleur Senthem : {v}",
+    actGlass: "Effet verre : {v}",
+    actLang: "Langue : {v}",
+    actScreen: "Ouvrir : {v}",
+    actOpen: "Ouvrir la discussion : {n}",
+    actPin: "Épingler : {n}",
+    actMute: "Sourdine : {n}",
+    actSend: "Envoyer à {n} :",
+    actSched: "Programmer pour {n} ({w}) :",
+    actFolder: "Dossier « {f} »",
+    actPoll: "Sondage dans {n} :",
+    actDone: "Fait",
+    actNoChat: "Je ne trouve pas « {n} » (ou plusieurs discussions portent ce nom).",
+    actPollGroup: "Un sondage ne peut être envoyé que dans un groupe.",
+    actBadTime: "Heure invalide (elle doit être dans le futur, 60 jours maximum).",
+    actNoFolder: "Trop de dossiers (12 maximum).",
     aiHello: "Salut ! Je suis SenIA 🤖. Pose-moi n'importe quelle question : je réponds en wolof, français, anglais…",
     aiOff: "SenIA n'est pas encore activée. L'administrateur de l'appli doit ajouter la clé IA.",
     aiErr: "SenIA n'a pas pu répondre. Réessaie dans un instant.",
@@ -2464,6 +2549,34 @@ function openLangSheet() {
 }
 document.querySelectorAll(".langbtn, .langtab").forEach((b) => b.addEventListener("click", openLangSheet));
 
+/* ---------- Deux comptes sur un téléphone ---------- */
+function accInfoGet(n) { try { const v = JSON.parse(localStorage.getItem("senmessage-acc-info-" + n) || "null"); return v && typeof v.name === "string" ? v : null; } catch (e) { return null; } }
+function accInfoSet(n, v) { try { if (v) localStorage.setItem("senmessage-acc-info-" + n, JSON.stringify({ name: String(v.name || "").slice(0, 30) })); else localStorage.removeItem("senmessage-acc-info-" + n); } catch (e) {} }
+function accSwitch(n) { try { localStorage.setItem("senmessage-acc", String(n)); } catch (e) {} location.reload(); }
+function accLoginBtn() {
+  const b = $("btnAccBack"); if (!b) return;
+  const other = ACC_SLOT === 1 ? 2 : 1, inf = accInfoGet(other);
+  if (!inf && ACC_SLOT === 1) { b.hidden = true; return; }
+  b.hidden = false;
+  b.textContent = "↩ " + (inf ? t("accBackTo", { n: inf.name }) : t("accBack"));
+  b.onclick = () => accSwitch(other);
+}
+function openAccounts() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "👥 " + t("accTitle");
+  const n = document.createElement("div"); n.className = "sheet-note";
+  n.textContent = t("accNow", { n: profile.name, k: ACC_SLOT });
+  box.append(h, n);
+  const other = ACC_SLOT === 1 ? 2 : 1, inf = accInfoGet(other);
+  if (inf) sheetBtn(box, "🔁 " + t("accSwitch", { n: inf.name }), () => accSwitch(other));
+  else sheetBtn(box, "➕ " + t("accAdd"), () => accSwitch(other));
+  const w = document.createElement("div"); w.className = "sheet-note"; w.textContent = t("accWarn");
+  box.append(w);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+
 /* ---------- Connexion Google ---------- */
 function loginError(e) {
   const p = $("loginErr");
@@ -2473,6 +2586,7 @@ function loginError(e) {
 $("btnGoogle").addEventListener("click", async () => {
   $("loginErr").hidden = true;
   const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
   try {
     await signInWithPopup(auth, provider);
   } catch (e) {
@@ -2487,7 +2601,7 @@ $("btnGoogle").addEventListener("click", async () => {
 
 onAuthStateChanged(auth, async (u) => {
   user = u;
-  if (!u) { cleanup(); show("login"); return; }
+  if (!u) { accInfoSet(ACC_SLOT, null); cleanup(); show("login"); accLoginBtn(); return; }
   try {
     const snap = await getDoc(doc(db, "users", u.uid));
     if (snap.exists()) {
@@ -2552,6 +2666,7 @@ function cleanup() {
 
 /* ---------- Liste des discussions ---------- */
 function startApp() {
+  accInfoSet(ACC_SLOT, { name: profile.name, photo: "" });
   show("app");
   if (lockData()) lockShow("unlock");
   setAvatar($("meAvatar"), profile.name, profile.photo, false);
@@ -3026,7 +3141,7 @@ let aiCfg = null, aiBusy = false, aiHist = [], aiPartial = "";
 const aiStoreKey = () => "senmessage-ai-" + profile.uid;
 function aiSave() { try { const h = aiHist.slice(-60); localStorage.setItem(aiStoreKey(), JSON.stringify(h.map((m, i) => (m.img && i < h.length - 6 ? { ...m, img: undefined } : m)))); } catch (e) {} }
 function aiRender() {
-  lastDocs = aiHist.map((m, i) => ({ id: "a" + i, from: m.r === "user" ? profile.uid : "ai", name: m.r === "user" ? profile.name : "SenIA", text: m.t, img: m.img, ts: { toDate: () => new Date(m.ts) } }));
+  lastDocs = aiHist.map((m, i) => ({ id: "a" + i, from: m.r === "user" ? profile.uid : "ai", name: m.r === "user" ? profile.name : "SenIA", text: m.t, img: m.img, acts: m.acts, ts: { toDate: () => new Date(m.ts) } }));
   if (aiBusy) lastDocs.push({ id: "aiwait", from: "ai", name: "SenIA", text: aiPartial || "…", ts: { toDate: () => new Date() } });
   rerenderMsgs();
 }
@@ -3041,6 +3156,126 @@ function aiOpen() {
   aiRender();
   if (matchMedia("(min-width: 761px)").matches) $("text").focus();
 }
+
+/* ---------- SenIA pilote l'appli (chaque action demande un clic) ---------- */
+const AI_THEMES = ["light", "dark", "glass", "crystal", "violet", "gold", "telegram", "ice", "soft", "senthem"];
+const AI_SCREENS = ["stats", "settings", "scheduled", "accounts", "themes"];
+const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, n);
+function cleanAct(a) {
+  if (!a || typeof a !== "object") return null;
+  const d = a.do, o = { do: d };
+  if (d === "theme") { if (!AI_THEMES.includes(a.v)) return null; o.v = a.v; }
+  else if (d === "accent" || d === "stcolor") { const v = String(a.v || ""); if (!(v === "" && d === "accent") && !/^#[0-9a-f]{6}$/i.test(v)) return null; o.v = v; }
+  else if (d === "glass") { const n = Math.round(Number(a.v)); if (!(n >= 0 && n <= 100)) return null; o.v = n; }
+  else if (d === "lang") { if (!["wo", "fr", "en", "es", "pt", "ar"].includes(a.v)) return null; o.v = a.v; }
+  else if (d === "screen") { if (!AI_SCREENS.includes(a.v)) return null; o.v = a.v; }
+  else if (d === "open" || d === "pin" || d === "mute") { o.to = clip(a.to, 40); if (!o.to) return null; }
+  else if (d === "send") { o.to = clip(a.to, 40); o.text = clip(a.text, 2000).trim(); if (!o.to || !o.text) return null; }
+  else if (d === "schedule") { o.to = clip(a.to, 40); o.text = clip(a.text, 2000).trim(); o.at = clip(a.at, 20); if (!o.to || !o.text || !/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d$/.test(o.at)) return null; }
+  else if (d === "folder") { o.name = clip(a.name, 20).trim(); o.to = clip(a.to, 40); if (!o.name) return null; }
+  else if (d === "poll") { o.to = clip(a.to, 40); o.q = clip(a.q, 120).trim(); o.opts = (Array.isArray(a.opts) ? a.opts : []).map((x) => clip(x, 40).trim()).filter(Boolean).slice(0, 6); if (!o.to || !o.q || o.opts.length < 2) return null; }
+  else return null;
+  return o;
+}
+function parseActs(out) {
+  const acts = [], keep = [];
+  const raw = String(out || "");
+  for (const ln of raw.split("\n")) {
+    const i = ln.indexOf("@@");
+    if (i < 0) { keep.push(ln); continue; }
+    if (ln.slice(0, i).trim()) keep.push(ln.slice(0, i));
+    for (const part of ln.slice(i + 2).split("@@")) {
+      try { const a = cleanAct(JSON.parse(part.trim().replace(/`+$/, ""))); if (a && acts.length < 4) acts.push(a); } catch (e) {}
+    }
+  }
+  let text = keep.join("\n");
+  if (acts.length || raw.includes("@@")) text = text.split("\n").filter((l) => !/^\s*```\w*\s*$/.test(l)).join("\n");
+  return { text: text.trim(), acts };
+}
+const stripActs = (p) => String(p || "").replace(/@@[\s\S]*$/, "").trim();
+function findChatByName(n) {
+  n = String(n || "").trim().toLowerCase();
+  if (!n) return null;
+  const arr = [...chats.values()].map((c) => ({ c, nm: String(c.isGroup ? c.name || "" : otherOf(c).name).toLowerCase() }));
+  let m = arr.filter((x) => x.nm === n);
+  if (!m.length) m = arr.filter((x) => x.nm.startsWith(n));
+  return m.length === 1 ? m[0].c : null;
+}
+function specOfChat(c) { if (c.isGroup) return groupSpec(c); const o = otherOf(c); return directSpec(o.id, o.name, o.photo); }
+function actLabel(a) {
+  const q = (x) => "« " + x + " »";
+  switch (a.do) {
+    case "theme": return "🎨 " + t("actTheme", { v: a.v });
+    case "accent": return "🎨 " + t("actAccent", { v: a.v || "—" });
+    case "stcolor": return "🎨 " + t("actStColor", { v: a.v });
+    case "glass": return "🎨 " + t("actGlass", { v: a.v });
+    case "lang": return "🌍 " + t("actLang", { v: a.v });
+    case "screen": return "▶ " + t("actScreen", { v: a.v });
+    case "open": return "💬 " + t("actOpen", { n: a.to });
+    case "pin": return "📌 " + t("actPin", { n: a.to });
+    case "mute": return "🔕 " + t("actMute", { n: a.to });
+    case "send": return "✉️ " + t("actSend", { n: a.to }) + " " + q(a.text);
+    case "schedule": return "⏰ " + t("actSched", { n: a.to, w: a.at }) + " " + q(a.text);
+    case "folder": return "📁 " + t("actFolder", { f: a.name }) + (a.to ? " → " + a.to : "");
+    case "poll": return "📊 " + t("actPoll", { n: a.to }) + " " + q(a.q) + " (" + a.opts.join(" / ") + ")";
+  }
+  return a.do;
+}
+async function runAct(a) {
+  const need = (name) => { const c = findChatByName(name); if (!c) { toast(t("actNoChat", { n: name })); return null; } return c; };
+  switch (a.do) {
+    case "theme": applyTheme(a.v); lsSet("senmessage-theme", a.v); return true;
+    case "accent": if (a.v) lsSet("senmessage-accent", a.v); else try { localStorage.removeItem("senmessage-accent"); } catch (e) {} applyAccent(); return true;
+    case "stcolor": lsSet("senmessage-st-color", a.v); applyTheme("senthem"); lsSet("senmessage-theme", "senthem"); return true;
+    case "glass": lsSet("senmessage-st-glass", String(a.v)); applySenthem(); return true;
+    case "lang": setLang(a.v); return true;
+    case "screen": ({ stats: openStats, settings: openSettings, scheduled: openSchedList, accounts: openAccounts, themes: openThemeSheet })[a.v](); return true;
+    case "open": { const c = need(a.to); if (!c) return false; if (c.isGroup) openChat(groupSpec(c)); else { const o = otherOf(c); openDirect(o.id, o.name, o.photo); } return true; }
+    case "pin": { const c = need(a.to); if (!c) return false; prefs.pins[c.id] = 1; savePrefs(); renderList(); return true; }
+    case "mute": { const c = need(a.to); if (!c) return false; prefs.mutes[c.id] = 1; savePrefs(); renderList(); return true; }
+    case "send": case "poll": {
+      const c = need(a.to); if (!c) return false;
+      if (a.do === "poll" && !c.isGroup) { toast(t("actPollGroup")); return false; }
+      try { await postTo(specOfChat(c), a.do === "send" ? { text: a.text } : { text: "📊 " + a.q, poll: { opts: a.opts } }); statAdd("m", 1); toast("✓ " + t("actDone")); return true; }
+      catch (e) { toast(e && e.message === "blocked" ? t("blockedMsg") : t("sendErr")); return false; }
+    }
+    case "schedule": {
+      const c = need(a.to); if (!c) return false;
+      const m = a.at.match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)$/);
+      const at = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+      if (!(at > Date.now() && at < Date.now() + 60 * 86400000)) { toast(t("actBadTime")); return false; }
+      const arr = schedLoad();
+      arr.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), chatId: c.id, text: a.text.slice(0, 2000), at });
+      schedSave(arr); toast("⏰ " + t("schedDone", { w: fmtWhen(at) })); return true;
+    }
+    case "folder": {
+      let f = (prefs.folders || []).find((x) => x.name.toLowerCase() === a.name.toLowerCase());
+      if (!f) { if ((prefs.folders || []).length >= 12) { toast(t("actNoFolder")); return false; } f = { id: "f" + Date.now().toString(36), name: a.name }; prefs.folders.push(f); }
+      if (a.to) { const c = need(a.to); if (!c) return false; prefs.fmap[c.id] = f.id; }
+      savePrefs(); renderList(); return true;
+    }
+  }
+  return false;
+}
+async function aiRunAct(msgIdx, actIdx) {
+  const m = aiHist[msgIdx], a = m && m.acts && m.acts[actIdx];
+  if (!a || a.done) return;
+  a.done = 1;
+  let ok = false;
+  try { ok = await runAct(a); } catch (e) { ok = false; }
+  if (!ok) a.done = 0;
+  aiSave();
+  if (current && current.kind === "ai") aiRender();
+}
+function aiSysExtra() {
+  const names = [...chats.values()].map((c) => (c.isGroup ? (c.name || "") + " (groupe)" : otherOf(c).name)).filter(Boolean).slice(0, 40).join(", ");
+  const n = new Date(srvNow()), p = (x) => String(x).padStart(2, "0");
+  const now = n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate()) + " " + p(n.getHours()) + ":" + p(n.getMinutes());
+  return " CE QUE SENMESSAGE FAIT VRAIMENT : messages, photos, notes vocales, vidéos courtes, documents, appels voix et vidéo, groupes, sondages dans les groupes, statuts, messages éphémères, messages programmés (envoyés seulement quand l'appli est ouverte), dossiers de discussion, thèmes et couleurs, code de verrouillage, deux comptes sur un téléphone, position, cartes de demande d'argent (copier un numéro Wave / Orange Money / Free Money). Connexion avec Google. SenMessage ne transfère JAMAIS d'argent. CE QU'ELLE NE FAIT PAS : chiffrement de bout en bout, code de vérification par téléphone ou e-mail, paiement dans l'appli. Ne prétends jamais autre chose." +
+    " PILOTAGE : tu peux proposer des actions dans l'appli. Pour cela, termine ta réponse par une ligne par action, au format exact @@{json}. L'utilisateur devra appuyer sur un bouton pour la lancer, donc ne dis jamais que c'est déjà fait (dis « appuie sur le bouton »). Actions possibles : " +
+    '{"do":"theme","v":"light|dark|glass|crystal|violet|gold|telegram|ice|soft|senthem"} ; {"do":"accent","v":"#rrggbb"} ; {"do":"stcolor","v":"#rrggbb"} (couleur du thème senthem) ; {"do":"glass","v":0-100} (effet verre du senthem) ; {"do":"lang","v":"wo|fr|en|es|pt|ar"} ; {"do":"screen","v":"stats|settings|scheduled|accounts|themes"} ; {"do":"open","to":"nom"} ; {"do":"send","to":"nom","text":"..."} ; {"do":"schedule","to":"nom","text":"...","at":"AAAA-MM-JJ HH:MM"} ; {"do":"pin","to":"nom"} ; {"do":"mute","to":"nom"} ; {"do":"folder","name":"...","to":"nom"} ; {"do":"poll","to":"nom du groupe","q":"...","opts":["...","..."]}. ' +
+    "Pour « to », utilise exactement un nom de cette liste : " + (names || "(aucune discussion)") + ". Date et heure actuelles : " + now + ". Tu ne peux PAS lire les discussions de l'utilisateur, ni rien supprimer, ni toucher à l'argent, au code de verrouillage ou à la sécurité : si on te le demande, dis-le franchement. N'écris une action que si l'utilisateur la demande clairement.";
+}
 async function aiCall(onChunk) {
   if (!aiCfg) {
     try { const sn = await getDoc(doc(db, "config", "ai")); aiCfg = sn.exists() ? sn.data() : {}; } catch (e) { aiCfg = {}; }
@@ -3049,7 +3284,7 @@ async function aiCall(onChunk) {
   const hist = aiHist.filter((m) => !m.e).slice(-16);
   const contents = hist.map((m, i) => ({ role: m.r, parts: [{ text: (m.img && i !== hist.length - 1 ? "[photo] " : "") + (m.t || (m.img ? t("aiPhotoQ") : "")) }], img: m.img && i === hist.length - 1 ? m.img : undefined }));
   while (contents.length && contents[0].role !== "user") contents.shift();
-  const sys = "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas.";
+  const sys = "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra();
   if (aiCfg.provider === "openai") return aiCallOpenAI(contents, sys, onChunk);
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents.map((c) => ({ role: c.role, parts: c.img ? [...c.parts, { inlineData: { mimeType: "image/jpeg", data: c.img.split(",")[1] } }] : c.parts })) });
   let lastErr = new Error("x");
@@ -3149,10 +3384,11 @@ async function askAI(text, img) {
   aiRender(); refreshChatHeader();
   let out, bad = false;
   aiPartial = "";
-  try { out = await aiCall((p) => { aiPartial = p; if (current && current.kind === "ai") aiRender(); }); }
+  try { out = await aiCall((p) => { aiPartial = stripActs(p); if (current && current.kind === "ai") aiRender(); }); }
   catch (e) { bad = true; out = e && e.message === "limit" ? t("aiLimit") : e && e.message === "off" ? t("aiOff") : t("aiErr") + " [" + String((e && e.message) || e).slice(0, 220) + "]"; }
   aiBusy = false; aiPartial = "";
-  aiHist.push(bad ? { r: "model", t: out, ts: Date.now(), e: 1 } : { r: "model", t: out, ts: Date.now() });
+  if (bad) aiHist.push({ r: "model", t: out, ts: Date.now(), e: 1 });
+  else { const pa = parseActs(out); aiHist.push({ r: "model", t: pa.text || (pa.acts.length ? "👇" : out), acts: pa.acts.length ? pa.acts : undefined, ts: Date.now() }); }
   aiSave();
   if (current && current.kind === "ai") { aiRender(); refreshChatHeader(); }
 }
@@ -3434,6 +3670,20 @@ function rerenderMsgs() {
         } else tx.textContent = m.text;
       } else tx.textContent = m.text;
       el.append(tx);
+    }
+    if (m.acts && m.acts.length && m.id && m.id[0] === "a") {
+      const bx = document.createElement("div");
+      bx.className = "aiacts";
+      const mi = parseInt(m.id.slice(1), 10);
+      m.acts.forEach((a, ai) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = a.done ? "✓ " + actLabel(a) : "▶ " + actLabel(a);
+        b.disabled = !!a.done;
+        b.addEventListener("click", (ev) => { ev.stopPropagation(); aiRunAct(mi, ai); });
+        bx.append(b);
+      });
+      el.append(bx);
     }
     if (m.pay && PAYOPS[m.pay.op] && /^[0-9 +]{6,20}$/.test(String(m.pay.num))) {
       const bx = document.createElement("div");
@@ -4353,6 +4603,7 @@ function openSettings() {
       updateDoc(doc(db, "users", profile.uid), { [fld]: v }).then(() => { profile[fld] = v; openSettings(); }).catch(() => showErr(t("sendErr")));
     }, "", true);
   }
+  sheetBtn(box, "👥 " + t("accTitle"), openAccounts, "", true);
   if (installEvt) sheetBtn(box, "📲 " + t("installApp"), () => { const e = installEvt; installEvt = null; e.prompt(); });
   sheetBtn(box, "📄 " + t("privacyLink"), () => { window.open("privacy.html", "_blank"); });
   sheetBtn(box, "⎋ " + t("logoutShort"), () => { signOut(auth); }, "danger");
