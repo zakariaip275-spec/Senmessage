@@ -4707,6 +4707,31 @@ $("composer").addEventListener("submit", (e) => { if (rec) { e.preventDefault();
 
 /* ---------- Appels audio / vidéo (WebRTC) ---------- */
 const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
+// Démarre la vidéo directement à bon débit (sinon elle reste floue les premières secondes).
+function tuneSdp(sdp) {
+  try {
+    const lines = sdp.split("\r\n");
+    const pts = new Set();
+    let inVideo = false;
+    for (const l of lines) {
+      if (l.startsWith("m=")) inVideo = l.startsWith("m=video");
+      const m = inVideo && /^a=rtpmap:(\d+) (VP8|VP9|H264|AV1)\//i.exec(l);
+      if (m) pts.add(m[1]);
+    }
+    if (!pts.size) return sdp;
+    const extra = "x-google-start-bitrate=1200;x-google-min-bitrate=350;x-google-max-bitrate=2500";
+    const out = [];
+    const seen = new Set();
+    for (const l of lines) {
+      const f = /^a=fmtp:(\d+) (.*)$/.exec(l);
+      if (f && pts.has(f[1])) { out.push(l + ";" + extra); seen.add(f[1]); continue; }
+      out.push(l);
+      const r = /^a=rtpmap:(\d+) /.exec(l);
+      if (r && pts.has(r[1])) out.push("@@" + r[1]);
+    }
+    return out.filter((l) => !l.startsWith("@@") || !seen.has(l.slice(2))).map((l) => (l.startsWith("@@") ? "a=fmtp:" + l.slice(2) + " " + extra : l)).join("\r\n");
+  } catch (e) { return sdp; }
+}
 let call = null;
 let incoming = null;
 let incomingTimer = 0;
@@ -4739,7 +4764,8 @@ async function tuneCall(pc) {
       if (!sd.track) continue;
       const pr = sd.getParameters();
       if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}];
-      pr.encodings[0].maxBitrate = sd.track.kind === "video" ? 1800000 : 64000;
+      pr.encodings[0].maxBitrate = sd.track.kind === "video" ? 2500000 : 64000;
+      if (sd.track.kind === "video") { try { sd.track.contentHint = "motion"; } catch (e2) {} }
       await sd.setParameters(pr);
     }
   } catch (e) {}
@@ -4804,7 +4830,8 @@ async function startCall(kind) {
   const pc = makePc(cid, chatId, stream);
   call = { pc, stream, cid, chatId, peerId, kind, unsubs: [], pending: [], timer: 0, tick: 0, connected: false };
   try {
-    const offer = await pc.createOffer();
+    const offer0 = await pc.createOffer();
+    const offer = { type: offer0.type, sdp: tuneSdp(offer0.sdp) };
     await pc.setLocalDescription(offer);
     await setDoc(doc(db, "calls", chatId), {
       cid, from: profile.uid, fromName: profile.name, fromPhoto: profile.photo || "", to: peerId, kind,
@@ -4889,7 +4916,8 @@ async function acceptCall() {
   call = { pc, stream, cid: d.cid, chatId, peerId: d.from, kind: d.kind, unsubs: [], pending: [], timer: 0, tick: 0, connected: false };
   try {
     await pc.setRemoteDescription(d.offer);
-    const ans = await pc.createAnswer();
+    const ans0 = await pc.createAnswer();
+    const ans = { type: ans0.type, sdp: tuneSdp(ans0.sdp) };
     await pc.setLocalDescription(ans);
     await updateDoc(doc(db, "calls", chatId), { answer: { type: ans.type, sdp: ans.sdp }, status: "active" });
   } catch (e) { endCall(false, t("callErr")); return; }
