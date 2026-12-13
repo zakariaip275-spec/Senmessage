@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com">
 <script>try{var th=localStorage.getItem('senmessage-theme');if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
 <style>
   :root {
@@ -3326,7 +3326,7 @@ function rerenderMsgs() {
     if (!mine && current && (current.kind === "general" || current.group)) {
       const f = document.createElement("span");
       f.className = "from";
-      f.textContent = m.name || "?";
+      f.textContent = (current.names && current.names[m.from]) || m.name || "?";
       el.append(f);
     }
     if (m.fwd) {
@@ -3577,7 +3577,7 @@ function openForward(m) {
 }
 function setReply(m) {
   const txt = m.text || (m.audio ? "🎤 " + t("voiceLabel") : m.video ? "🎥 " + t("videoLabel") : m.loc ? "📍 " + t("locLabel") : m.img ? "📷 " + t("photoLabel") : "");
-  replyTo = { id: m.id, name: m.from === profile.uid ? t("you") : (m.name || "?"), text: txt.slice(0, 80) };
+  replyTo = { id: m.id, name: m.from === profile.uid ? t("you") : ((current && current.names && current.names[m.from]) || m.name || "?"), text: txt.slice(0, 80) };
   renderReplyBar();
   $("text").focus();
 }
