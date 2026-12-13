@@ -1400,7 +1400,7 @@ const T = {
     shErr: "Couldn't load shorts (check your connection).",
     shAddTitle: "Post a short",
     shCapPh: "Caption (optional)",
-    shLinkPh: "Paste the full link of a TikTok video",
+    shLinkPh: "Paste one or more full TikTok links (one per line, 20 max)",
     shVid: "My video (max {n} s)",
     shLink: "Post TikTok link",
     shBadLink: "Link not recognised. Open the video in your browser and copy the full link (…/video/123…). Short vm.tiktok.com links don't work.",
@@ -2402,7 +2402,7 @@ const T = {
     shErr: "Impossible de charger les shorts (vérifie ta connexion).",
     shAddTitle: "Publier un short",
     shCapPh: "Légende (facultatif)",
-    shLinkPh: "Colle ici le lien complet d'une vidéo TikTok",
+    shLinkPh: "Colle ici un ou plusieurs liens TikTok complets (un par ligne, 20 max)",
     shVid: "Ma vidéo ({n} s max)",
     shLink: "Publier le lien TikTok",
     shBadLink: "Lien non reconnu. Ouvre la vidéo dans le navigateur et copie le lien complet (…/video/123…). Les liens courts vm.tiktok.com ne marchent pas.",
@@ -3348,15 +3348,19 @@ function openShAdd() {
   const box = $("sheetBox"); box.replaceChildren();
   const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🎬 " + t("shAddTitle");
   const cap = document.createElement("input"); cap.className = "sheet-input"; cap.maxLength = 120; cap.placeholder = t("shCapPh");
-  const url = document.createElement("input"); url.className = "sheet-input"; url.maxLength = 300; url.placeholder = t("shLinkPh"); url.inputMode = "url";
+  const url = document.createElement("textarea"); url.className = "sheet-input"; url.rows = 3; url.maxLength = 3000; url.placeholder = t("shLinkPh"); url.inputMode = "url";
   const note = document.createElement("div"); note.className = "sheet-note"; note.textContent = t("shWarn");
   box.append(h, cap, note);
   sheetBtn(box, "🎥 " + t("shVid", { n: VID_CHAT_SEC }), () => { shCap = cap.value.trim(); $("shFile").click(); });
   box.append(url);
   sheetBtn(box, "🔗 " + t("shLink"), async () => {
-    const m = String(url.value).match(TT_RE);
-    if (!m) { toast(t("shBadLink")); return; }
-    try { await shPost({ kind: "tt", tt: m[1], cap: cap.value.trim().slice(0, 120) }); closeSheet(); } catch (e) { toast(t("sendErr")); }
+    const ids = [...new Set([...String(url.value).matchAll(/tiktok\.com\/[^?#\s]*\/video\/(\d{8,25})/gi)].map((x) => x[1]))].slice(0, 20);
+    if (!ids.length) { toast(t("shBadLink")); return; }
+    let ok = 0;
+    for (const id of ids) { try { await addDoc(collection(db, "shorts"), { by: profile.uid, name: profile.name, kind: "tt", tt: id, cap: cap.value.trim().slice(0, 120), ts: serverTimestamp() }); ok++; } catch (e) {} }
+    if (!ok) { toast(t("sendErr")); return; }
+    closeSheet(); toast("✓ " + t("shPosted") + " (" + ok + ")");
+    shLast = null; shDone = false; shBusy = false; shLoad(false);
   }, "", true);
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
