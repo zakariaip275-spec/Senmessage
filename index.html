@@ -494,12 +494,25 @@
   :root[data-theme="soft"] #text, :root[data-theme="soft"] .field, :root[data-theme="soft"] #searchInput { background: #2a231a; color: var(--ink); }
   :root[data-theme="soft"] .tab.active { background: rgba(217,165,102,.18); color: #e9bd85; }
   :root[data-theme="soft"] img, :root[data-theme="soft"] video { filter: brightness(.92) sepia(.12); }
-  #toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 380; max-width: 86vw; background: rgba(20,20,20,.9); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13.5px; text-align: center; }
+  #toastMsg { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 380; max-width: 86vw; background: rgba(20,20,20,.9); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13.5px; text-align: center; }
   #folderBar { display: flex; gap: 8px; overflow-x: auto; padding: 4px 12px 8px; flex: none; scrollbar-width: none; }
   #folderBar::-webkit-scrollbar { display: none; }
   #folderBar button { flex: none; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 13.5px; font-weight: 600; }
   #folderBar button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   :root[data-theme="ice"] #folderBar button.on, :root[data-theme="gold"] #folderBar button.on { color: #111; }
+  #shorts { position: fixed; inset: 0; z-index: 15; background: #000; color: #fff; display: flex; flex-direction: column; }
+  #shorts[hidden] { display: none; }
+  .sh-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 18px; background: linear-gradient(rgba(0,0,0,.65), transparent); pointer-events: none; }
+  .sh-top button { pointer-events: auto; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.2); color: #fff; font-size: 20px; }
+  #shList { flex: 1; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; }
+  .shi { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-rows: 1fr auto; background: #000; position: relative; }
+  .shi .media { min-height: 0; display: grid; place-items: center; padding-top: 56px; }
+  .shi video, .shi iframe { width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
+  .shi .bar { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 12px); }
+  .shi .bar div { min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+  .shi .bar small { display: block; opacity: .75; }
+  .shi .bar a, .shi .bar button { flex: none; border: 0; border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,.18); color: #fff; font-size: 13px; text-decoration: none; }
+  .sh-empty { height: 100%; display: grid; place-items: center; text-align: center; padding: 24px; opacity: .85; scroll-snap-align: start; }
   .aiacts { display: grid; gap: 6px; margin-top: 8px; }
   .aiacts button { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--accent, #0b6b57); background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
   .aiacts button:disabled { opacity: .55; cursor: default; }
@@ -781,7 +794,7 @@
 
 <div id="welcome" hidden><div class="wcard" id="wcard"></div></div>
 <div id="offBar" hidden></div>
-<div id="toast" hidden></div>
+<div id="toastMsg" hidden></div>
 <div id="app" hidden>
   <aside id="side">
     <div id="searchWrap">
@@ -802,6 +815,10 @@
       <button class="tab" id="tabStatus" type="button">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3a9 9 0 0 1 7.8 4.5M21 12a9 9 0 0 1-4.5 7.8M12 21a9 9 0 0 1-7.8-4.5M3 12a9 9 0 0 1 4.5-7.8"/></svg>
         <span data-i18n="tabStatus"></span>
+      </button>
+      <button class="tab" id="tabShorts" type="button">
+        <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.5z"/></svg>
+        <span data-i18n="shTitle"></span>
       </button>
       <button class="tab" id="tabSettings" type="button">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -896,6 +913,10 @@
     <button class="cbtn end" id="cEnd" type="button" data-i18n-label="hangup"><svg viewBox="0 0 24 24"><path d="M3 14c5-5 13-5 18 0l-3 3-3-2v-3a10 10 0 0 0-6 0v3l-3 2z"/></svg></button>
   </div>
 </div>
+<div id="shorts" hidden>
+  <div class="sh-top"><button id="shClose" type="button" aria-label="close">✕</button><b id="shTitle"></b><button id="shAdd" type="button" aria-label="add">＋</button></div>
+  <div id="shList"></div>
+</div>
 <div id="vidBusy" hidden><div><b id="vidBusyT"></b><progress id="vidBusyP" max="100" value="0"></progress><small id="vidBusyN"></small><button class="ghost" id="vidBusyC" type="button"></button></div></div>
 <div id="stModal" hidden>
   <form id="stBox">
@@ -904,6 +925,7 @@
     <img id="stPrev" alt="" hidden>
     <input type="file" id="stFile" accept="image/*" hidden>
     <input type="file" id="stVidFile" accept="video/*" hidden>
+    <input type="file" id="shFile" accept="video/*" hidden>
     <video id="stVidPrev" muted playsinline controls hidden></video>
     <button class="ghost" id="stVidPick" type="button"></button>
     <button class="ghost" id="stPick" type="button" data-i18n="attach"></button>
@@ -934,7 +956,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, deleteUser, reauthenticateWithPopup } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore, getDocFromServer, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
-  query, orderBy, where, limitToLast, serverTimestamp, deleteField, arrayUnion, arrayRemove
+  query, orderBy, where, limit, startAfter, getDocs, limitToLast, serverTimestamp, deleteField, arrayUnion, arrayRemove
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1373,6 +1395,17 @@ const T = {
     stReplyPh: "Reply to status…",
     noBio: "No bio",
     aiSub: "AI assistant",
+    shTitle: "Shorts",
+    shEmpty: "No shorts yet. Tap ＋ to post the first one.",
+    shErr: "Couldn't load shorts (check your connection).",
+    shAddTitle: "Post a short",
+    shCapPh: "Caption (optional)",
+    shLinkPh: "Paste the full link of a TikTok video",
+    shVid: "My video (max {n} s)",
+    shLink: "Post TikTok link",
+    shBadLink: "Link not recognised. Open the video in your browser and copy the full link (…/video/123…). Short vm.tiktok.com links don't work.",
+    shWarn: "TikTok videos are played by TikTok, SenMessage doesn't copy them. Don't post banned content.",
+    shPosted: "Short posted",
     fixBtn: "Fix typos with SenIA",
     fixDone: "Fixed: check then send",
     fixNone: "No mistakes found",
@@ -2364,6 +2397,17 @@ const T = {
     stReplyPh: "Répondre au statut…",
     noBio: "Pas de bio",
     aiSub: "Assistant IA",
+    shTitle: "Shorts",
+    shEmpty: "Aucun short pour le moment. Touche ＋ pour publier le premier.",
+    shErr: "Impossible de charger les shorts (vérifie ta connexion).",
+    shAddTitle: "Publier un short",
+    shCapPh: "Légende (facultatif)",
+    shLinkPh: "Colle ici le lien complet d'une vidéo TikTok",
+    shVid: "Ma vidéo ({n} s max)",
+    shLink: "Publier le lien TikTok",
+    shBadLink: "Lien non reconnu. Ouvre la vidéo dans le navigateur et copie le lien complet (…/video/123…). Les liens courts vm.tiktok.com ne marchent pas.",
+    shWarn: "Les vidéos TikTok sont lues par TikTok, SenMessage ne les copie pas. Ne publie pas de contenu interdit.",
+    shPosted: "Short publié",
     fixBtn: "Corriger les fautes avec SenIA",
     fixDone: "Corrigé : vérifie puis envoie",
     fixNone: "Je n'ai vu aucune faute",
@@ -3213,6 +3257,123 @@ function aiOpen() {
 
 addEventListener("pagehide", () => { try { if (current && !editing) draftStore(current.id, $("text").value); } catch (e) {} });
 document.addEventListener("visibilitychange", () => { try { if (document.hidden && current && !editing) draftStore(current.id, $("text").value); } catch (e) {} });
+/* ---------- Shorts (v6.0) ---------- */
+const TT_RE = /tiktok\.com\/[^?#\s]*\/video\/(\d{8,25})/i;
+let shLast = null, shDone = false, shBusy = false, shObs = null;
+function shObserve() {
+  if (shObs) shObs.disconnect();
+  shObs = new IntersectionObserver((es) => {
+    for (const e of es) {
+      const el = e.target, on = e.isIntersecting && e.intersectionRatio >= 0.6;
+      const v = el.querySelector("video"), f = el.querySelector("iframe[data-src]");
+      if (v) { if (on) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); } else v.pause(); }
+      if (f) { if (on || e.isIntersecting) { if (!f.src) f.src = f.dataset.src; } else f.removeAttribute("src"); }
+    }
+  }, { root: $("shList"), threshold: [0, 0.6] });
+}
+function shItem(id, d) {
+  const el = document.createElement("div"); el.className = "shi"; el.dataset.id = id;
+  const md = document.createElement("div"); md.className = "media";
+  if (d.kind === "tt" && /^\d{8,25}$/.test(String(d.tt || ""))) {
+    const f = document.createElement("iframe");
+    f.dataset.src = "https://www.tiktok.com/embed/v2/" + d.tt;
+    f.allow = "autoplay; fullscreen; encrypted-media"; f.setAttribute("allowfullscreen", ""); f.referrerPolicy = "origin-when-cross-origin"; f.title = "TikTok";
+    md.append(f);
+  } else if (typeof d.video === "string" && d.video.startsWith("data:video/")) {
+    const v = document.createElement("video");
+    v.src = d.video; v.loop = true; v.playsInline = true; v.preload = "metadata";
+    if (typeof d.vposter === "string" && d.vposter.startsWith("data:image/")) v.poster = d.vposter;
+    v.addEventListener("click", () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+    md.append(v);
+  }
+  const bar = document.createElement("div"); bar.className = "bar";
+  const tx = document.createElement("div");
+  const nm = document.createElement("b"); nm.textContent = d.name || "?";
+  const cp = document.createElement("small"); cp.textContent = d.cap || "";
+  tx.append(nm, cp);
+  bar.append(tx);
+  if (d.kind === "tt") {
+    const a = document.createElement("a"); a.href = "https://www.tiktok.com/@/video/" + encodeURIComponent(d.tt); a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "TikTok ↗";
+    bar.append(a);
+  }
+  const x = document.createElement("button"); x.type = "button";
+  if (d.by === profile.uid) {
+    x.textContent = "🗑"; x.setAttribute("aria-label", t("del"));
+    x.addEventListener("click", async () => { try { await deleteDoc(doc(db, "shorts", id)); el.remove(); toast("✓"); } catch (e) { toast(t("sendErr")); } });
+  } else {
+    x.textContent = "🚩"; x.setAttribute("aria-label", t("reportBtn"));
+    x.addEventListener("click", () => { addDoc(collection(db, "reports"), { by: profile.uid, target: d.by || "", chatId: "short:" + id, ts: serverTimestamp() }).then(() => toast(t("reported"))).catch(() => toast(t("sendErr"))); });
+  }
+  bar.append(x);
+  el.append(md, bar);
+  return el;
+}
+async function shLoad(more) {
+  if (shBusy || (more && shDone)) return;
+  shBusy = true;
+  const list = $("shList");
+  try {
+    const q = more && shLast ? query(collection(db, "shorts"), orderBy("ts", "desc"), startAfter(shLast), limit(6)) : query(collection(db, "shorts"), orderBy("ts", "desc"), limit(6));
+    const sn = await getDocs(q);
+    if (!more) list.replaceChildren();
+    list.querySelectorAll(".sh-empty").forEach((e) => e.remove());
+    if (sn.empty) shDone = true;
+    sn.forEach((d) => { shLast = d; const el = shItem(d.id, d.data()); list.append(el); shObs.observe(el); });
+    if (sn.size < 6) shDone = true;
+    if (!list.children.length) { const e = document.createElement("div"); e.className = "sh-empty"; e.textContent = t("shEmpty"); list.append(e); }
+    else if (!shDone) { const last = list.lastElementChild; const o = new IntersectionObserver((es) => { if (es[0].isIntersecting) { o.disconnect(); shLoad(true); } }, { root: list }); o.observe(last); }
+  } catch (e) {
+    if (!more) { list.replaceChildren(); const e2 = document.createElement("div"); e2.className = "sh-empty"; e2.textContent = t("shErr"); list.append(e2); }
+  }
+  shBusy = false;
+}
+function openShorts() {
+  $("shTitle").textContent = "Shorts";
+  $("shorts").hidden = false;
+  shLast = null; shDone = false; shBusy = false;
+  shObserve();
+  shLoad(false);
+}
+function closeShorts() {
+  $("shorts").hidden = true;
+  if (shObs) shObs.disconnect();
+  $("shList").replaceChildren();
+}
+async function shPost(data) {
+  await addDoc(collection(db, "shorts"), { by: profile.uid, name: profile.name, ...data, ts: serverTimestamp() });
+  toast("✓ " + t("shPosted"));
+  shLast = null; shDone = false; shBusy = false; shLoad(false);
+}
+function openShAdd() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🎬 " + t("shAddTitle");
+  const cap = document.createElement("input"); cap.className = "sheet-input"; cap.maxLength = 120; cap.placeholder = t("shCapPh");
+  const url = document.createElement("input"); url.className = "sheet-input"; url.maxLength = 300; url.placeholder = t("shLinkPh"); url.inputMode = "url";
+  const note = document.createElement("div"); note.className = "sheet-note"; note.textContent = t("shWarn");
+  box.append(h, cap, note);
+  sheetBtn(box, "🎥 " + t("shVid", { n: VID_CHAT_SEC }), () => { shCap = cap.value.trim(); $("shFile").click(); });
+  box.append(url);
+  sheetBtn(box, "🔗 " + t("shLink"), async () => {
+    const m = String(url.value).match(TT_RE);
+    if (!m) { toast(t("shBadLink")); return; }
+    try { await shPost({ kind: "tt", tt: m[1], cap: cap.value.trim().slice(0, 120) }); closeSheet(); } catch (e) { toast(t("sendErr")); }
+  }, "", true);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+let shCap = "";
+$("shFile").addEventListener("change", async () => {
+  const f = $("shFile").files[0]; $("shFile").value = "";
+  if (!f) return;
+  try {
+    const r = await prepVideo(f, VID_CHAT_SEC);
+    await shPost({ kind: "vid", video: r.data, vposter: r.poster, vdur: r.dur, cap: shCap.slice(0, 120) });
+  } catch (e) { const m = vidErrMsg(e); if (m) toast(m); else if (!e || e.message !== "cancel") toast(t("sendErr")); }
+});
+$("tabShorts").addEventListener("click", openShorts);
+$("shClose").addEventListener("click", closeShorts);
+$("shAdd").addEventListener("click", openShAdd);
+
 /* ---------- Favoris, notes, diffusion, export, brouillons (v5.8) ---------- */
 const favKey = () => "senmessage-fav-" + profile.uid;
 function favLoad() { try { const a = JSON.parse(localStorage.getItem(favKey()) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -4064,7 +4225,7 @@ function previewOf(d) {
 
 let toastTm = 0;
 function toast(msg) {
-  const e = $("toast");
+  const e = $("toastMsg");
   e.textContent = msg; e.hidden = false;
   clearTimeout(toastTm);
   toastTm = setTimeout(() => { e.hidden = true; }, 3500);
