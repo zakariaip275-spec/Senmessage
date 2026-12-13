@@ -126,6 +126,7 @@
   .msg .tick { color: var(--accent); font-weight: 700; }
 
   .voice { display: flex; align-items: center; gap: 8px; min-width: 210px; padding: 2px 0 4px; }
+  .vspd { border: 0; border-radius: 10px; padding: 2px 6px; font-size: 11px; background: rgba(128,128,128,.25); color: inherit; cursor: pointer; flex: none; }
   .vplay { width: 36px; height: 36px; border: 0; border-radius: 50%; flex: none; background: var(--brand); color: #fff; font-size: 13px; display: grid; place-items: center; }
   .vbar { flex: 1; min-width: 0; accent-color: var(--accent); }
   .vtime { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
@@ -1371,6 +1372,26 @@ const T = {
     stReplyPh: "Reply to status…",
     noBio: "No bio",
     aiSub: "AI assistant",
+    favTitle: "Starred messages",
+    favAdd: "Star message",
+    favRemove: "Unstar message",
+    favOn: "Starred",
+    favOff: "Unstarred",
+    favEmpty: "No starred messages. Long-press a message, then “Star message”. Stars stay on this device.",
+    favClear: "Clear all stars",
+    noteTitle: "My notes",
+    noteInfo: "Private notes just for you. They stay on this device.",
+    notePh: "Write a note…",
+    noteAdd: "Add note",
+    bcTitle: "Broadcast",
+    bcInfo: "Send the same message to several contacts. Each one gets it privately, like a normal message.",
+    bcPh: "Your message…",
+    bcSend: "Send to all",
+    bcNeed: "Write a message and pick at least one contact.",
+    bcDone: "Sent to {n}/{m} contacts",
+    expBtn: "Export chat (.txt)",
+    expDone: "File saved",
+    expEmpty: "Nothing to export yet.",
     accTitle: "Accounts",
     accNow: "Signed in as: {n} (account {k}/2).",
     accSwitch: "Switch to account: {n}",
@@ -2337,6 +2358,26 @@ const T = {
     stReplyPh: "Répondre au statut…",
     noBio: "Pas de bio",
     aiSub: "Assistant IA",
+    favTitle: "Messages favoris",
+    favAdd: "Mettre en favori",
+    favRemove: "Retirer des favoris",
+    favOn: "Ajouté aux favoris",
+    favOff: "Retiré des favoris",
+    favEmpty: "Aucun favori. Appuie longuement sur un message, puis « Mettre en favori ». Les favoris restent sur cet appareil.",
+    favClear: "Vider les favoris",
+    noteTitle: "Mes notes",
+    noteInfo: "Notes privées pour toi seul. Elles restent sur cet appareil.",
+    notePh: "Écris ta note…",
+    noteAdd: "Ajouter la note",
+    bcTitle: "Diffusion",
+    bcInfo: "Envoie le même message à plusieurs contacts. Chacun le reçoit en privé, comme un message normal.",
+    bcPh: "Ton message…",
+    bcSend: "Envoyer à tous",
+    bcNeed: "Écris un message et choisis au moins un contact.",
+    bcDone: "Envoyé à {n}/{m} contacts",
+    expBtn: "Exporter la discussion (.txt)",
+    expDone: "Fichier enregistré",
+    expEmpty: "Rien à exporter pour le moment.",
     accTitle: "Comptes",
     accNow: "Tu es connecté avec : {n} (compte {k}/2).",
     accSwitch: "Passer au compte : {n}",
@@ -2994,6 +3035,7 @@ function openCard() {
   if (current.direct) note.textContent = peerBio || t("noBio");
   else note.textContent = t("grpMembers", { n: current.members.length }) + " : " + current.members.map((u) => (current.names && current.names[u]) || "?").join(", ");
   sheetBtn(box, "📁 " + t("folderMove") + (prefs.fmap[id] ? " : " + ((prefs.folders.find((f) => f.id === prefs.fmap[id]) || {}).name || "") : ""), () => openFolderPicker(id), "", true);
+  sheetBtn(box, "📄 " + t("expBtn"), exportChat);
   sheetBtn(box, prefs.pins[id] ? "📌 " + t("chUnpin") : "📌 " + t("chPin"), () => { if (prefs.pins[id]) delete prefs.pins[id]; else prefs.pins[id] = 1; savePrefs(); renderList(); });
   sheetBtn(box, prefs.mutes[id] ? "🔔 " + t("chUnmute") : "🔕 " + t("chMute"), () => { if (prefs.mutes[id]) delete prefs.mutes[id]; else prefs.mutes[id] = 1; savePrefs(); renderList(); });
   if (current.direct) {
@@ -3157,9 +3199,114 @@ function aiOpen() {
   if (matchMedia("(min-width: 761px)").matches) $("text").focus();
 }
 
+
+addEventListener("pagehide", () => { try { if (current && !editing) draftStore(current.id, $("text").value); } catch (e) {} });
+document.addEventListener("visibilitychange", () => { try { if (document.hidden && current && !editing) draftStore(current.id, $("text").value); } catch (e) {} });
+/* ---------- Favoris, notes, diffusion, export, brouillons (v5.8) ---------- */
+const favKey = () => "senmessage-fav-" + profile.uid;
+function favLoad() { try { const a = JSON.parse(localStorage.getItem(favKey()) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function favSave(a) { lsSet(favKey(), JSON.stringify(a.slice(-200))); }
+const favId = (m) => current.id + "|" + m.id;
+const isFav = (m) => !!current && favLoad().some((f) => f.k === favId(m));
+function favToggle(m) {
+  let a = favLoad();
+  if (a.some((f) => f.k === favId(m))) { a = a.filter((f) => f.k !== favId(m)); toast(t("favOff")); }
+  else { a.push({ k: favId(m), chatId: current.id, title: current.title || "", who: m.name || "", text: String(previewOf(m) || "").slice(0, 160), at: Date.now() }); toast("⭐ " + t("favOn")); }
+  favSave(a);
+}
+function openFavs() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const a = favLoad().reverse();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "⭐ " + t("favTitle"); box.append(h);
+  if (!a.length) { const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("favEmpty"); box.append(n); }
+  for (const f of a.slice(0, 40)) {
+    sheetBtn(box, (f.who ? f.who + " · " : "") + f.text + "  — " + f.title, () => {
+      const c = chats.get(f.chatId);
+      if (!c) { toast(t("actNoChat", { n: f.title })); return; }
+      if (c.isGroup) openChat(groupSpec(c)); else { const o = otherOf(c); openDirect(o.id, o.name, o.photo); }
+    });
+  }
+  if (a.length) sheetBtn(box, t("favClear"), () => favSave([]), "danger");
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+
+const noteKey = () => "senmessage-notes-" + profile.uid;
+function notesLoad() { try { const a = JSON.parse(localStorage.getItem(noteKey()) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function openNotes() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "📝 " + t("noteTitle");
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("noteInfo");
+  const ta = document.createElement("textarea"); ta.className = "sheet-input"; ta.rows = 3; ta.maxLength = 1000; ta.placeholder = t("notePh");
+  box.append(h, n, ta);
+  sheetBtn(box, "＋ " + t("noteAdd"), () => {
+    const v = ta.value.trim(); if (!v) return;
+    const a = notesLoad(); a.unshift({ id: Date.now().toString(36), t: v, at: Date.now() });
+    lsSet(noteKey(), JSON.stringify(a.slice(0, 100))); openNotes();
+  }, "", true);
+  for (const it of notesLoad().slice(0, 30)) {
+    const row = document.createElement("div"); row.className = "sheet-note"; row.style.cssText = "white-space:pre-wrap;border-top:1px solid rgba(128,128,128,.25);padding-top:6px";
+    row.textContent = fmtWhen(it.at) + "\n" + it.t;
+    box.append(row);
+    sheetBtn(box, t("copy"), () => { try { navigator.clipboard.writeText(it.t); } catch (e) {} toast("✓"); }, "", true);
+    sheetBtn(box, t("del"), () => { lsSet(noteKey(), JSON.stringify(notesLoad().filter((x) => x.id !== it.id))); openNotes(); }, "danger", true);
+  }
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+
+function openBroadcast() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "📣 " + t("bcTitle");
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("bcInfo");
+  const ta = document.createElement("textarea"); ta.className = "sheet-input"; ta.rows = 3; ta.maxLength = 2000; ta.placeholder = t("bcPh");
+  box.append(h, n, ta);
+  const checks = [];
+  for (const o of contactList()) {
+    const l = document.createElement("label"); l.className = "pick";
+    const cb = document.createElement("input"); cb.type = "checkbox";
+    l.append(cb, document.createTextNode(o.name)); box.append(l); checks.push([cb, o]);
+  }
+  sheetBtn(box, "📣 " + t("bcSend"), async () => {
+    const text = ta.value.trim(), to = checks.filter(([cb]) => cb.checked).map(([, o]) => o).slice(0, 30);
+    if (!text || !to.length) { toast(t("bcNeed")); return; }
+    closeSheet();
+    let ok = 0;
+    for (const o of to) { try { await postTo(directSpec(o.id, o.name, o.photo), { text }); ok++; statAdd("m", 1); } catch (e) {} }
+    toast("📣 " + t("bcDone", { n: ok, m: to.length }));
+  }, "", true);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+
+function exportChat() {
+  if (!current || !lastDocs.length) { toast(t("expEmpty")); return; }
+  const lines = lastDocs.map((m) => {
+    let d = ""; try { d = m.ts && m.ts.toDate ? m.ts.toDate().toLocaleString() : ""; } catch (e) {}
+    const body = m.text || (m.audio ? "[" + t("voiceLabel") + "]" : m.video ? "[" + t("videoLabel") + "]" : m.img ? "[" + t("photoLabel") + "]" : m.file ? "[" + (m.file.name || "fichier") + "]" : m.loc ? "[" + t("locLabel") + "]" : "");
+    return d + " - " + (m.name || "?") + " : " + body;
+  });
+  const blob = new Blob(["﻿SenMessage - " + (current.title || "") + "\n\n" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "SenMessage-" + String(current.title || "chat").replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(0, 30) + ".txt";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("📄 " + t("expDone"));
+}
+
+const draftKey = () => "senmessage-drafts-" + (profile ? profile.uid : "");
+function draftsLoad() { try { const o = JSON.parse(localStorage.getItem(draftKey()) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
+function draftStore(chatId, v) {
+  if (!profile || !chatId) return;
+  const o = draftsLoad(); const x = String(v || "");
+  if (x.trim() && !editing) o[chatId] = x.slice(0, 2000); else delete o[chatId];
+  lsSet(draftKey(), JSON.stringify(o));
+}
+
 /* ---------- SenIA pilote l'appli (chaque action demande un clic) ---------- */
 const AI_THEMES = ["light", "dark", "glass", "crystal", "violet", "gold", "telegram", "ice", "soft", "senthem"];
-const AI_SCREENS = ["stats", "settings", "scheduled", "accounts", "themes"];
+const AI_SCREENS = ["stats", "settings", "scheduled", "accounts", "themes", "favorites", "notes", "broadcast"];
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, n);
 function cleanAct(a) {
   if (!a || typeof a !== "object") return null;
@@ -3229,7 +3376,7 @@ async function runAct(a) {
     case "stcolor": lsSet("senmessage-st-color", a.v); applyTheme("senthem"); lsSet("senmessage-theme", "senthem"); return true;
     case "glass": lsSet("senmessage-st-glass", String(a.v)); applySenthem(); return true;
     case "lang": setLang(a.v); return true;
-    case "screen": ({ stats: openStats, settings: openSettings, scheduled: openSchedList, accounts: openAccounts, themes: openThemeSheet })[a.v](); return true;
+    case "screen": ({ stats: openStats, settings: openSettings, scheduled: openSchedList, accounts: openAccounts, themes: openThemeSheet, favorites: openFavs, notes: openNotes, broadcast: openBroadcast })[a.v](); return true;
     case "open": { const c = need(a.to); if (!c) return false; if (c.isGroup) openChat(groupSpec(c)); else { const o = otherOf(c); openDirect(o.id, o.name, o.photo); } return true; }
     case "pin": { const c = need(a.to); if (!c) return false; prefs.pins[c.id] = 1; savePrefs(); renderList(); return true; }
     case "mute": { const c = need(a.to); if (!c) return false; prefs.mutes[c.id] = 1; savePrefs(); renderList(); return true; }
@@ -3271,9 +3418,9 @@ function aiSysExtra() {
   const names = [...chats.values()].map((c) => (c.isGroup ? (c.name || "") + " (groupe)" : otherOf(c).name)).filter(Boolean).slice(0, 40).join(", ");
   const n = new Date(srvNow()), p = (x) => String(x).padStart(2, "0");
   const now = n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate()) + " " + p(n.getHours()) + ":" + p(n.getMinutes());
-  return " CE QUE SENMESSAGE FAIT VRAIMENT : messages, photos, notes vocales, vidéos courtes, documents, appels voix et vidéo, groupes, sondages dans les groupes, statuts, messages éphémères, messages programmés (envoyés seulement quand l'appli est ouverte), dossiers de discussion, thèmes et couleurs, code de verrouillage, deux comptes sur un téléphone, position, cartes de demande d'argent (copier un numéro Wave / Orange Money / Free Money). Connexion avec Google. SenMessage ne transfère JAMAIS d'argent. CE QU'ELLE NE FAIT PAS : chiffrement de bout en bout, code de vérification par téléphone ou e-mail, paiement dans l'appli. Ne prétends jamais autre chose." +
+  return " CE QUE SENMESSAGE FAIT VRAIMENT : messages, photos, notes vocales, vidéos courtes, documents, appels voix et vidéo, groupes, sondages dans les groupes, statuts, messages éphémères, messages programmés (envoyés seulement quand l'appli est ouverte), dossiers de discussion, thèmes et couleurs, code de verrouillage, deux comptes sur un téléphone, messages favoris, notes personnelles, diffusion à plusieurs contacts, export d'une discussion, brouillons, vitesse des vocaux, position, cartes de demande d'argent (copier un numéro Wave / Orange Money / Free Money). Connexion avec Google. SenMessage ne transfère JAMAIS d'argent. CE QU'ELLE NE FAIT PAS : chiffrement de bout en bout, code de vérification par téléphone ou e-mail, paiement dans l'appli. Ne prétends jamais autre chose." +
     " PILOTAGE : tu peux proposer des actions dans l'appli. Pour cela, termine ta réponse par une ligne par action, au format exact @@{json}. L'utilisateur devra appuyer sur un bouton pour la lancer, donc ne dis jamais que c'est déjà fait (dis « appuie sur le bouton »). Actions possibles : " +
-    '{"do":"theme","v":"light|dark|glass|crystal|violet|gold|telegram|ice|soft|senthem"} ; {"do":"accent","v":"#rrggbb"} ; {"do":"stcolor","v":"#rrggbb"} (couleur du thème senthem) ; {"do":"glass","v":0-100} (effet verre du senthem) ; {"do":"lang","v":"wo|fr|en|es|pt|ar"} ; {"do":"screen","v":"stats|settings|scheduled|accounts|themes"} ; {"do":"open","to":"nom"} ; {"do":"send","to":"nom","text":"..."} ; {"do":"schedule","to":"nom","text":"...","at":"AAAA-MM-JJ HH:MM"} ; {"do":"pin","to":"nom"} ; {"do":"mute","to":"nom"} ; {"do":"folder","name":"...","to":"nom"} ; {"do":"poll","to":"nom du groupe","q":"...","opts":["...","..."]}. ' +
+    '{"do":"theme","v":"light|dark|glass|crystal|violet|gold|telegram|ice|soft|senthem"} ; {"do":"accent","v":"#rrggbb"} ; {"do":"stcolor","v":"#rrggbb"} (couleur du thème senthem) ; {"do":"glass","v":0-100} (effet verre du senthem) ; {"do":"lang","v":"wo|fr|en|es|pt|ar"} ; {"do":"screen","v":"stats|settings|scheduled|accounts|themes|favorites|notes|broadcast"} ; {"do":"open","to":"nom"} ; {"do":"send","to":"nom","text":"..."} ; {"do":"schedule","to":"nom","text":"...","at":"AAAA-MM-JJ HH:MM"} ; {"do":"pin","to":"nom"} ; {"do":"mute","to":"nom"} ; {"do":"folder","name":"...","to":"nom"} ; {"do":"poll","to":"nom du groupe","q":"...","opts":["...","..."]}. ' +
     "Pour « to », utilise exactement un nom de cette liste : " + (names || "(aucune discussion)") + ". Date et heure actuelles : " + now + ". Tu ne peux PAS lire les discussions de l'utilisateur, ni rien supprimer, ni toucher à l'argent, au code de verrouillage ou à la sécurité : si on te le demande, dis-le franchement. N'écris une action que si l'utilisateur la demande clairement.";
 }
 async function aiCall(onChunk) {
@@ -3469,6 +3616,8 @@ function subscribeMsgs(c) {
 }
 function openChat(c) {
   if (typeof stopRec === "function") stopRec(true);
+  if (current && !editing) draftStore(current.id, $("text").value);
+  if (!current || current.id !== c.id) { $("text").value = profile ? draftsLoad()[c.id] || "" : ""; }
   current = c;
   $("btnMic").hidden = c.kind === "ai";
   $("btnAttach").hidden = false;
@@ -3810,6 +3959,7 @@ function openSheet(m) {
   add(t("reply"), "", () => setReply(m));
   if (m.text) add(t("copy"), "", () => { try { navigator.clipboard.writeText(m.text); } catch (e) {} });
   add(t("forward"), "", () => openForward(m));
+  add(isFav(m) ? "⭐ " + t("favRemove") : "⭐ " + t("favAdd"), "", () => favToggle(m));
   if (m.from === profile.uid && m.text && !m.audio && !m.file && !m.poll) add(t("edit"), "", () => startEdit(m));
   if (m.from === profile.uid) add(t("del"), "danger", () => removeMsg(m));
   add(t("cancel"), "", () => {});
@@ -4603,6 +4753,9 @@ function openSettings() {
       updateDoc(doc(db, "users", profile.uid), { [fld]: v }).then(() => { profile[fld] = v; openSettings(); }).catch(() => showErr(t("sendErr")));
     }, "", true);
   }
+  sheetBtn(box, "⭐ " + t("favTitle") + " (" + favLoad().length + ")", openFavs, "", true);
+  sheetBtn(box, "📝 " + t("noteTitle"), openNotes, "", true);
+  sheetBtn(box, "📣 " + t("bcTitle"), openBroadcast, "", true);
   sheetBtn(box, "👥 " + t("accTitle"), openAccounts, "", true);
   if (installEvt) sheetBtn(box, "📲 " + t("installApp"), () => { const e = installEvt; installEvt = null; e.prompt(); });
   sheetBtn(box, "📄 " + t("privacyLink"), () => { window.open("privacy.html", "_blank"); });
@@ -4920,7 +5073,12 @@ function audioPlayer(m) {
     else a.pause();
   });
   bar.addEventListener("input", () => { const d = total(); if (d) { try { a.currentTime = (bar.value / 100) * d; } catch (e) {} } });
-  w.append(b, bar, tm);
+  const sp = document.createElement("button");
+  sp.type = "button"; sp.className = "vspd";
+  const spd = () => { sp.textContent = (a.playbackRate || 1) + "x"; };
+  sp.addEventListener("click", () => { const c = a.playbackRate || 1; a.playbackRate = c === 1 ? 1.5 : c === 1.5 ? 2 : 1; spd(); });
+  spd();
+  w.append(b, bar, tm, sp);
   return w;
 }
 
