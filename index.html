@@ -215,6 +215,24 @@
     .msg { max-width: 86%; }
   }
   @media (prefers-reduced-motion: no-preference) {
+    @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes slideBack { from { transform: translateX(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes zoomIn { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+    @media (max-width: 760px) {
+      #app.chat-open #main { animation: slideIn .26s cubic-bezier(.2,.8,.25,1); }
+      #app:not(.chat-open) #side { animation: slideBack .24s cubic-bezier(.2,.8,.25,1); }
+    }
+    #chat:not([hidden]) #msgs { animation: fadeIn .25s ease-out; }
+    #sheet:not([hidden]) { animation: fadeIn .18s ease-out; }
+    #sheet:not([hidden]) #sheetBox { animation: sheetUp .24s cubic-bezier(.2,.8,.25,1); }
+    #stModal:not([hidden]) #stBox, #callView:not([hidden]), #stView:not([hidden]), #viewer:not([hidden]) { animation: zoomIn .22s cubic-bezier(.2,.8,.25,1); }
+    #lock:not([hidden]) { animation: fadeIn .2s ease-out; }
+    .tab, .row, .bar, #tabbar, #composer { transition: background-color .25s, color .25s, border-color .25s, transform .12s; }
+    .tab:active, #send:active, #btnAttach:active, .row:active, .primary:active, .ghost:active, .theme-opt:active { transform: scale(.96); }
+    #sheetBox button { transition: background-color .2s, transform .12s; }
+    #sheetBox button:active { transform: scale(.97); }
     .recdot { animation: blink 1s infinite; }
     @keyframes blink { 50% { opacity: .25; } }
     .msg { animation: pop .14s ease-out; }
@@ -238,7 +256,7 @@
     --danger: #ffb4ab;
     --glass-grad: linear-gradient(135deg, #2fd6c3, #4f8cff);
   }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) body {
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) body {
     background-color: #0a1f3d;
     background-image:
       radial-gradient(circle at 12% 18%, #2dd4bf 0, transparent 42%),
@@ -247,50 +265,50 @@
       radial-gradient(circle at 8% 92%, #8b5cf6 0, transparent 42%);
     background-attachment: fixed;
   }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .screen { background: transparent; }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #app { background: transparent; }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #side,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .bar,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #tabbar,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #composer,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #replybar,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #searchWrap,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .login-card,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #sheetBox,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #stBox,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .day,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .msg {
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .screen { background: transparent; }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #app { background: transparent; }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #side,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .bar,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #tabbar,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #composer,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #replybar,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #searchWrap,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .login-card,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #sheetBox,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #stBox,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .day,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .msg {
     -webkit-backdrop-filter: blur(22px) saturate(170%);
     backdrop-filter: blur(22px) saturate(170%);
   }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #side { border-right: 1px solid rgba(255,255,255,.3); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .bar { background: rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.28); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #tabbar { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 12px 34px rgba(0,0,0,.28); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .tab.active { background: rgba(255,255,255,.26); color: #fff; }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #searchWrap { background: transparent; }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #searchInput { background: rgba(255,255,255,.18); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .login-card,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #sheetBox,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #stBox { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 18px 50px rgba(0,0,0,.28); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .msg { border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.14); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .day { border: 1px solid rgba(255,255,255,.3); box-shadow: none; }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #composer,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #replybar { background: rgba(255,255,255,.14); border-top: 1px solid rgba(255,255,255,.28); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #text,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .field { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.34); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) ::placeholder { color: rgba(255,255,255,.65); opacity: 1; }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .primary,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #send,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .vplay { background: var(--glass-grad); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 16px rgba(20,60,140,.35); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .google,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .ghost { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .row { border-bottom-color: rgba(255,255,255,.2); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .row:hover,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .row.active { background: rgba(255,255,255,.16); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .avatar { color: #06382c; }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) .login-card .langbtn { border-color: rgba(255,255,255,.5); }
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #sheet,
-  :root:is([data-theme="glass"],[data-theme="crystal"]) #stModal { background: rgba(5,15,40,.45); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #side { border-right: 1px solid rgba(255,255,255,.3); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .bar { background: rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.28); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #tabbar { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 12px 34px rgba(0,0,0,.28); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .tab.active { background: rgba(255,255,255,.26); color: #fff; }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #searchWrap { background: transparent; }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #searchInput { background: rgba(255,255,255,.18); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .login-card,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #sheetBox,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #stBox { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 18px 50px rgba(0,0,0,.28); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .msg { border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.14); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .day { border: 1px solid rgba(255,255,255,.3); box-shadow: none; }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #composer,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #replybar { background: rgba(255,255,255,.14); border-top: 1px solid rgba(255,255,255,.28); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #text,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .field { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.34); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) ::placeholder { color: rgba(255,255,255,.65); opacity: 1; }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .primary,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #send,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .vplay { background: var(--glass-grad); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 16px rgba(20,60,140,.35); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .google,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .ghost { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .row { border-bottom-color: rgba(255,255,255,.2); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .row:hover,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .row.active { background: rgba(255,255,255,.16); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .avatar { color: #06382c; }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) .login-card .langbtn { border-color: rgba(255,255,255,.5); }
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #sheet,
+  :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"]) #stModal { background: rgba(5,15,40,.45); }
 
   /* ---------- Thème Cristal (verre transparent, fond flou) ---------- */
   :root[data-theme="crystal"] {
@@ -475,6 +493,21 @@
   :root[data-theme="soft"] #text, :root[data-theme="soft"] .field, :root[data-theme="soft"] #searchInput { background: #2a231a; color: var(--ink); }
   :root[data-theme="soft"] .tab.active { background: rgba(217,165,102,.18); color: #e9bd85; }
   :root[data-theme="soft"] img, :root[data-theme="soft"] video { filter: brightness(.92) sepia(.12); }
+  #toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 380; max-width: 86vw; background: rgba(20,20,20,.9); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13.5px; text-align: center; }
+  #folderBar { display: flex; gap: 8px; overflow-x: auto; padding: 4px 12px 8px; flex: none; scrollbar-width: none; }
+  #folderBar::-webkit-scrollbar { display: none; }
+  #folderBar button { flex: none; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 13.5px; font-weight: 600; }
+  #folderBar button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  :root[data-theme="ice"] #folderBar button.on, :root[data-theme="gold"] #folderBar button.on { color: #111; }
+  .poll { display: grid; gap: 6px; margin-top: 6px; min-width: 210px; }
+  .poll button { position: relative; overflow: hidden; display: flex; justify-content: space-between; gap: 10px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; font: inherit; font-size: 14px; }
+  .poll button i { position: absolute; left: 0; top: 0; bottom: 0; background: currentColor; opacity: .17; }
+  .poll button span { position: relative; }
+  .poll button.me { border-color: var(--accent); font-weight: 700; }
+  .poll small { opacity: .7; }
+  .sched-item { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 14px; font-size: 14px; }
+  .sched-item small { display: block; color: var(--muted); }
+  .sched-item button { border: 0; background: transparent; font-size: 18px; }
   .sheet-title { text-align: center; font-weight: 600; padding: 6px 0 10px; }
   #chatAvatar, #chatTitle { cursor: pointer; }
   .sheet-input { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; }
@@ -571,9 +604,62 @@
   #lock form { width: min(100%, 320px); display: grid; gap: 14px; text-align: center; }
   #lock h2 { margin: 0; font-size: 19px; }
   #lock input { text-align: center; font-size: 30px; letter-spacing: .5em; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); }
-  :root[data-theme="telegram"] #lock, :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="violet"],[data-theme="gold"]) #lock { background: var(--bg); }
+  :root[data-theme="telegram"] #lock, :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"],[data-theme="violet"],[data-theme="gold"]) #lock { background: var(--bg); }
 
   /* ---------- Thème Eau glacée (fond et intensité réglables) ---------- */
+  /* ---------- Verre et Cristal plus doux ---------- */
+  :root[data-theme="glass"] body {
+    background-color: #16293f;
+    background-image:
+      radial-gradient(circle at 12% 18%, #4fb3a6 0, transparent 44%),
+      radial-gradient(circle at 88% 12%, #7a7fd0 0, transparent 48%),
+      radial-gradient(circle at 75% 88%, #5ab4c8 0, transparent 48%),
+      radial-gradient(circle at 8% 92%, #9a82d6 0, transparent 44%);
+  }
+  :root[data-theme="glass"] { --bubble-out: rgba(90,200,185,.28); --glass-grad: linear-gradient(135deg, #4fb8a8, #6f95e0); }
+  :root[data-theme="crystal"] { --glass-grad: linear-gradient(135deg, rgba(255,255,255,.4), rgba(255,255,255,.16)); }
+  :root[data-theme="crystal"] body { text-shadow: 0 1px 2px rgba(0,0,0,.16); }
+  :root[data-theme="crystal"] body::before { opacity: .72; filter: blur(48px) saturate(105%); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .msg { -webkit-backdrop-filter: blur(18px) saturate(120%); backdrop-filter: blur(18px) saturate(120%); border-color: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 3px 10px rgba(0,0,0,.08); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) :is(#tabbar,.login-card,#sheetBox,#stBox,#side,.bar,#composer) { -webkit-backdrop-filter: blur(24px) saturate(120%); backdrop-filter: blur(24px) saturate(120%); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #tabbar { border-color: rgba(255,255,255,.26); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 8px 22px rgba(0,0,0,.14); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) :is(.login-card,#sheetBox,#stBox) { border-color: rgba(255,255,255,.24); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 12px 32px rgba(0,0,0,.16); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .bar { border-bottom-color: rgba(255,255,255,.15); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) #side { border-right-color: rgba(255,255,255,.17); }
+  :root:is([data-theme="glass"],[data-theme="crystal"]) .row { border-bottom-color: rgba(255,255,255,.12); }
+  :root[data-theme="crystal"] .msg.out { background: rgba(255,255,255,.22); }
+
+  /* ---------- Thème Senthem : ta couleur + verre réglable ---------- */
+  :root[data-theme="senthem"] {
+    color-scheme: dark;
+    --brand: rgba(255,255,255,.16); --brand-ink: #ffffff;
+    --bg: rgba(255,255,255,.12); --panel: rgba(255,255,255,.14); --line: rgba(255,255,255,.22);
+    --ink: #ffffff; --muted: rgba(255,255,255,.76);
+    --bubble-in: rgba(255,255,255,.18); --chat-bg: transparent; --danger: #ffb4ab;
+    --bubble-out: var(--st-out, rgba(60,190,170,.42));
+    --accent: var(--st-light, #9ff3e6);
+    --glass-grad: linear-gradient(135deg, var(--st-light, #6fe0cf), var(--st-c, #2a9d8f));
+    --st-a: .17; --st-blur: 24px;
+  }
+  :root[data-theme="senthem"] body {
+    background-color: var(--st-dark, #0f2f33);
+    background-image:
+      radial-gradient(circle at 14% 14%, var(--st-c, #2a9d8f) 0, transparent 46%),
+      radial-gradient(circle at 90% 22%, var(--st-light, #6fe0cf) 0, transparent 38%),
+      radial-gradient(circle at 70% 92%, var(--st-c, #2a9d8f) 0, transparent 50%),
+      radial-gradient(circle at 6% 88%, var(--st-light, #6fe0cf) 0, transparent 34%);
+    background-attachment: fixed;
+  }
+  :root[data-theme="senthem"] :is(#side,.bar,#tabbar,#composer,#replybar,.login-card,#sheetBox,#stBox,.day,.msg) { -webkit-backdrop-filter: blur(var(--st-blur)) saturate(125%); backdrop-filter: blur(var(--st-blur)) saturate(125%); }
+  :root[data-theme="senthem"] #side { background: rgba(255,255,255,calc(var(--st-a) * .6)); }
+  :root[data-theme="senthem"] :is(.bar,#composer,#replybar) { background: rgba(255,255,255,var(--st-a)); }
+  :root[data-theme="senthem"] #tabbar { background: rgba(255,255,255,calc(var(--st-a) + .03)); }
+  :root[data-theme="senthem"] :is(.login-card,#sheetBox,#stBox) { background: rgba(255,255,255,calc(var(--st-a) + .08)); }
+  :root[data-theme="senthem"] .msg.in { background: rgba(255,255,255,calc(var(--st-a) + .04)); }
+  :root[data-theme="senthem"] .msg.out { background: var(--st-out, rgba(60,190,170,.42)); }
+  :root[data-theme="senthem"] :is(#text,.field,#searchInput) { background: rgba(255,255,255,.14); }
+  #sheetBox .stpick { display: flex; align-items: center; gap: 10px; padding: 6px 14px 8px; }
+  #sheetBox .stpick input[type=color] { width: 46px; height: 38px; padding: 0; border: 2px solid rgba(255,255,255,.6); border-radius: 10px; background: transparent; }
   :root[data-theme="ice"] {
     color-scheme: light;
     --brand: #2a86c9; --brand-ink: #ffffff;
@@ -677,6 +763,7 @@
 </div>
 
 <div id="offBar" hidden></div>
+<div id="toast" hidden></div>
 <div id="app" hidden>
   <aside id="side">
     <div id="searchWrap">
@@ -684,6 +771,7 @@
       <input id="searchInput" type="search" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-i18n-ph="searchPh" data-i18n-label="searchPh">
       <div id="formNote" hidden></div>
     </div>
+    <div id="folderBar"></div>
     <ul id="chatList"></ul>
     <ul id="statusList" hidden></ul>
     <div id="wave" aria-hidden="true"><i><b><svg viewBox="0 0 70 800" preserveAspectRatio="none"><path d="M70 0H34C4 60 62 110 28 170S6 290 38 350 64 470 24 530 4 650 38 710 46 780 34 800H70Z" fill="rgba(46,166,255,.55)"/></svg></b><u></u></i><i><b><svg viewBox="0 0 70 800" preserveAspectRatio="none"><path d="M70 0H40C10 80 58 130 22 200S10 300 44 380 60 480 20 560 8 680 42 740 40 790 40 800H70Z" fill="rgba(106,179,243,.4)"/></svg></b><u></u></i></div>
@@ -1047,6 +1135,39 @@ const T = {
     statsTotal: "Total: {m} messages sent · {t} in the app",
     statsNote: "Only on this device, and only since this version.",
     themeSoft: "Soft night",
+    themeSenthem: "Senthem",
+    stColor: "Theme colour",
+    stColorCustom: "Pick any colour",
+    pollPick: "Poll",
+    pollQ: "Your question",
+    pollOpt: "Choice",
+    pollAdd: "Add a choice",
+    pollSend: "Send the poll",
+    pollVotes: "{n} vote(s)",
+    pollNeed: "Write a question and at least 2 choices.",
+    schedPick: "Schedule",
+    schedNeedText: "Write your message first, then choose Schedule.",
+    schedTitle: "Schedule this message",
+    sched1h: "In 1 hour",
+    schedTonight: "Tonight at 8 pm",
+    schedTomorrow: "Tomorrow at 8 am",
+    schedGo: "Schedule",
+    schedPast: "Pick a time in the future.",
+    schedDone: "Message scheduled for {w}.",
+    schedNote: "It is sent on time if the app is open. Otherwise it is sent the next time you open the app.",
+    schedList: "Scheduled messages",
+    schedEmpty: "No scheduled message.",
+    schedSent: "Scheduled message sent.",
+    schedLate: "Scheduled message sent (late).",
+    folderAll: "All",
+    folderNew: "New folder",
+    folderName: "Folder name",
+    folderCreate: "Create",
+    folderMove: "Folder",
+    folderNone: "No folder",
+    folderRename: "Rename",
+    folderDelete: "Delete folder",
+    folderEmpty: "No chat in this folder. Open a chat, tap its name, then Folder.",
     back: "Back",
     tabChats: "Chats",
     tabStatus: "Status",
@@ -1242,6 +1363,39 @@ const T = {
     statsTotal: "Total: {m} mensajes enviados · {t} en la app",
     statsNote: "Solo en este dispositivo y solo desde esta versión.",
     themeSoft: "Noche suave",
+    themeSenthem: "Senthem",
+    stColor: "Color del tema",
+    stColorCustom: "Elige cualquier color",
+    pollPick: "Encuesta",
+    pollQ: "Tu pregunta",
+    pollOpt: "Opción",
+    pollAdd: "Añadir una opción",
+    pollSend: "Enviar la encuesta",
+    pollVotes: "{n} voto(s)",
+    pollNeed: "Escribe una pregunta y al menos 2 opciones.",
+    schedPick: "Programar",
+    schedNeedText: "Escribe primero tu mensaje y luego elige Programar.",
+    schedTitle: "Programar este mensaje",
+    sched1h: "En 1 hora",
+    schedTonight: "Esta noche a las 20 h",
+    schedTomorrow: "Mañana a las 8 h",
+    schedGo: "Programar",
+    schedPast: "Elige una hora futura.",
+    schedDone: "Mensaje programado para {w}.",
+    schedNote: "Se envía a la hora si la app está abierta. Si no, se envía la próxima vez que la abras.",
+    schedList: "Mensajes programados",
+    schedEmpty: "Ningún mensaje programado.",
+    schedSent: "Mensaje programado enviado.",
+    schedLate: "Mensaje programado enviado (con retraso).",
+    folderAll: "Todo",
+    folderNew: "Nueva carpeta",
+    folderName: "Nombre de la carpeta",
+    folderCreate: "Crear",
+    folderMove: "Carpeta",
+    folderNone: "Sin carpeta",
+    folderRename: "Renombrar",
+    folderDelete: "Eliminar carpeta",
+    folderEmpty: "Ningún chat en esta carpeta. Abre un chat, toca su nombre y luego Carpeta.",
     back: "Atrás",
     tabChats: "Chats",
     tabStatus: "Estados",
@@ -1437,6 +1591,39 @@ const T = {
     statsTotal: "Total: {m} mensagens enviadas · {t} no app",
     statsNote: "Somente neste aparelho e somente desde esta versão.",
     themeSoft: "Noite suave",
+    themeSenthem: "Senthem",
+    stColor: "Cor do tema",
+    stColorCustom: "Escolha qualquer cor",
+    pollPick: "Enquete",
+    pollQ: "Sua pergunta",
+    pollOpt: "Opção",
+    pollAdd: "Adicionar uma opção",
+    pollSend: "Enviar a enquete",
+    pollVotes: "{n} voto(s)",
+    pollNeed: "Escreva uma pergunta e pelo menos 2 opções.",
+    schedPick: "Agendar",
+    schedNeedText: "Escreva primeiro sua mensagem e depois escolha Agendar.",
+    schedTitle: "Agendar esta mensagem",
+    sched1h: "Em 1 hora",
+    schedTonight: "Hoje às 20 h",
+    schedTomorrow: "Amanhã às 8 h",
+    schedGo: "Agendar",
+    schedPast: "Escolha um horário futuro.",
+    schedDone: "Mensagem agendada para {w}.",
+    schedNote: "É enviada na hora se o app estiver aberto. Senão, é enviada na próxima vez que você abrir o app.",
+    schedList: "Mensagens agendadas",
+    schedEmpty: "Nenhuma mensagem agendada.",
+    schedSent: "Mensagem agendada enviada.",
+    schedLate: "Mensagem agendada enviada (com atraso).",
+    folderAll: "Tudo",
+    folderNew: "Nova pasta",
+    folderName: "Nome da pasta",
+    folderCreate: "Criar",
+    folderMove: "Pasta",
+    folderNone: "Sem pasta",
+    folderRename: "Renomear",
+    folderDelete: "Excluir pasta",
+    folderEmpty: "Nenhuma conversa nesta pasta. Abra uma conversa, toque no nome e depois em Pasta.",
     back: "Voltar",
     tabChats: "Conversas",
     tabStatus: "Status",
@@ -1632,6 +1819,39 @@ const T = {
     statsTotal: "المجموع: {m} رسالة مرسلة · {t} في التطبيق",
     statsNote: "على هذا الجهاز فقط ومنذ هذا الإصدار فقط.",
     themeSoft: "ليل هادئ",
+    themeSenthem: "Senthem",
+    stColor: "لون الثيم",
+    stColorCustom: "اختر أي لون",
+    pollPick: "استطلاع",
+    pollQ: "سؤالك",
+    pollOpt: "خيار",
+    pollAdd: "إضافة خيار",
+    pollSend: "إرسال الاستطلاع",
+    pollVotes: "{n} صوت",
+    pollNeed: "اكتب سؤالاً وخيارين على الأقل.",
+    schedPick: "جدولة",
+    schedNeedText: "اكتب رسالتك أولاً ثم اختر جدولة.",
+    schedTitle: "جدولة هذه الرسالة",
+    sched1h: "بعد ساعة",
+    schedTonight: "الليلة الساعة 8",
+    schedTomorrow: "غداً الساعة 8 صباحاً",
+    schedGo: "جدولة",
+    schedPast: "اختر وقتاً في المستقبل.",
+    schedDone: "تمت جدولة الرسالة: {w}.",
+    schedNote: "تُرسل في وقتها إذا كان التطبيق مفتوحاً، وإلا فعند فتحه المرة القادمة.",
+    schedList: "الرسائل المجدولة",
+    schedEmpty: "لا توجد رسائل مجدولة.",
+    schedSent: "أُرسلت الرسالة المجدولة.",
+    schedLate: "أُرسلت الرسالة المجدولة (متأخرة).",
+    folderAll: "الكل",
+    folderNew: "مجلد جديد",
+    folderName: "اسم المجلد",
+    folderCreate: "إنشاء",
+    folderMove: "مجلد",
+    folderNone: "بدون مجلد",
+    folderRename: "إعادة تسمية",
+    folderDelete: "حذف المجلد",
+    folderEmpty: "لا توجد محادثات في هذا المجلد.",
     back: "رجوع",
     tabChats: "المحادثات",
     tabStatus: "الحالة",
@@ -1827,6 +2047,39 @@ const T = {
     statsTotal: "Total : {m} messages envoyés · {t} dans l'appli",
     statsNote: "Seulement sur cet appareil, et seulement depuis cette version.",
     themeSoft: "Nuit douce",
+    themeSenthem: "Senthem",
+    stColor: "Couleur du thème",
+    stColorCustom: "Choisir une autre couleur",
+    pollPick: "Sondage",
+    pollQ: "Ta question",
+    pollOpt: "Choix",
+    pollAdd: "Ajouter un choix",
+    pollSend: "Envoyer le sondage",
+    pollVotes: "{n} vote(s)",
+    pollNeed: "Écris une question et au moins 2 choix.",
+    schedPick: "Programmer",
+    schedNeedText: "Écris d'abord ton message, puis choisis Programmer.",
+    schedTitle: "Programmer ce message",
+    sched1h: "Dans 1 heure",
+    schedTonight: "Ce soir à 20 h",
+    schedTomorrow: "Demain à 8 h",
+    schedGo: "Programmer",
+    schedPast: "Choisis une heure dans le futur.",
+    schedDone: "Message programmé pour {w}.",
+    schedNote: "Il part à l'heure si l'appli est ouverte. Sinon il part à ta prochaine ouverture de l'appli.",
+    schedList: "Messages programmés",
+    schedEmpty: "Aucun message programmé.",
+    schedSent: "Message programmé envoyé.",
+    schedLate: "Message programmé envoyé (en retard).",
+    folderAll: "Tout",
+    folderNew: "Nouveau dossier",
+    folderName: "Nom du dossier",
+    folderCreate: "Créer",
+    folderMove: "Dossier",
+    folderNone: "Aucun dossier",
+    folderRename: "Renommer",
+    folderDelete: "Supprimer le dossier",
+    folderEmpty: "Aucune discussion dans ce dossier. Ouvre une discussion, touche son nom, puis Dossier.",
     back: "Retour",
     tabChats: "Discussions",
     tabStatus: "Statut",
@@ -2221,10 +2474,13 @@ function startApp() {
   $("chat").hidden = true;
   $("empty").hidden = false;
   loadUnread();
-  try { prefs = Object.assign({ pins: {}, mutes: {}, hidden: {} }, JSON.parse(localStorage.getItem("senmessage-prefs-" + profile.uid) || "{}")); } catch (e) { prefs = { pins: {}, mutes: {}, hidden: {} }; }
+  try { prefs = Object.assign({ pins: {}, mutes: {}, hidden: {}, folders: [], fmap: {} }, JSON.parse(localStorage.getItem("senmessage-prefs-" + profile.uid) || "{}")); } catch (e) { prefs = { pins: {}, mutes: {}, hidden: {}, folders: [], fmap: {} }; }
+  if (!Array.isArray(prefs.folders)) prefs.folders = [];
+  if (!prefs.fmap || typeof prefs.fmap !== "object") prefs.fmap = {};
   if (unsubBlocks) unsubBlocks();
   unsubBlocks = onSnapshot(doc(db, "blocks", profile.uid), (sn) => { myBlocks = sn.exists() ? sn.data() : {}; renderList(); }, () => {});
   chatsInit = false;
+  setTimeout(schedTick, 4000);
   timers.forEach(clearInterval);
   timers = [setInterval(beat, 60000), setInterval(() => { if (current) refreshChatHeader(); }, 20000)];
   beat();
@@ -2288,8 +2544,73 @@ function row({ title, last, time, active, group, photo, badge, onClick }) {
   return li;
 }
 
+
+let curFolder = "";
+function renderFolders() {
+  const bar = $("folderBar");
+  if (!bar || !prefs) return;
+  bar.replaceChildren();
+  bar.hidden = tab !== "chats" || !!searchQ;
+  const folders = prefs.folders || [];
+  if (curFolder && !folders.some((f) => f.id === curFolder)) curFolder = "";
+  const chip = (label, on, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (on) b.classList.add("on"); b.addEventListener("click", fn); bar.append(b); };
+  chip(t("folderAll"), !curFolder, () => { curFolder = ""; renderList(); });
+  for (const f of folders) {
+    let n = 0;
+    for (const c of chats.values()) if (prefs.fmap[c.id] === f.id) n += unread[c.id] || 0;
+    chip("📁 " + f.name + (n ? " (" + n + ")" : ""), curFolder === f.id, () => { if (curFolder === f.id) openFolderOptions(f); else { curFolder = f.id; renderList(); } });
+  }
+  chip("＋", false, () => openFolderNew(""));
+}
+function openFolderNew(chatId) {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "📁 " + t("folderNew");
+  const nm = document.createElement("input"); nm.className = "sheet-input"; nm.maxLength = 20; nm.placeholder = t("folderName");
+  box.append(h, nm);
+  sheetBtn(box, t("folderCreate"), () => {
+    const name = nm.value.trim();
+    if (!name || (prefs.folders || []).length >= 12) return;
+    const f = { id: "f" + Date.now().toString(36), name };
+    prefs.folders.push(f);
+    if (chatId) prefs.fmap[chatId] = f.id; else curFolder = f.id;
+    savePrefs(); renderList();
+  });
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+  nm.focus();
+}
+function openFolderOptions(f) {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "📁 " + f.name;
+  box.append(h);
+  const nm = document.createElement("input"); nm.className = "sheet-input"; nm.maxLength = 20; nm.value = f.name;
+  box.append(nm);
+  sheetBtn(box, "✏️ " + t("folderRename"), () => { const v = nm.value.trim(); if (v) { f.name = v; savePrefs(); renderList(); } });
+  sheetBtn(box, "🗑 " + t("folderDelete"), () => {
+    prefs.folders = prefs.folders.filter((x) => x.id !== f.id);
+    for (const k of Object.keys(prefs.fmap)) if (prefs.fmap[k] === f.id) delete prefs.fmap[k];
+    curFolder = ""; savePrefs(); renderList();
+  }, "danger");
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+function openFolderPicker(chatId) {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "📁 " + t("folderMove");
+  box.append(h);
+  const cur = prefs.fmap[chatId] || "";
+  sheetBtn(box, (cur ? "" : "✓ ") + t("folderNone"), () => { delete prefs.fmap[chatId]; savePrefs(); renderList(); });
+  for (const f of prefs.folders) sheetBtn(box, (cur === f.id ? "✓ " : "") + "📁 " + f.name, () => { prefs.fmap[chatId] = f.id; savePrefs(); renderList(); });
+  sheetBtn(box, "＋ " + t("folderNew"), () => openFolderNew(chatId), "", true);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
 function renderList(err) {
   if (!profile) return;
+  renderFolders();
   const ul = $("chatList");
   ul.replaceChildren();
   if ("Notification" in window && Notification.permission === "default") {
@@ -2302,10 +2623,10 @@ function renderList(err) {
     li.append(nb);
     ul.append(li);
   }
-  if (!searchQ || "senia".includes(searchQ)) ul.append(row({ title: "SenIA", last: "🤖 " + t("aiSub"), time: "", photo: "", active: current && current.id === "ai", onClick: () => openChat({ id: "ai", kind: "ai", title: "SenIA", photo: "" }) }));
+  if (!curFolder && (!searchQ || "senia".includes(searchQ))) ul.append(row({ title: "SenIA", last: "🤖 " + t("aiSub"), time: "", photo: "", active: current && current.id === "ai", onClick: () => openChat({ id: "ai", kind: "ai", title: "SenIA", photo: "" }) }));
   const nameOf = (c) => (c.isGroup ? (c.name || "?") : otherOf(c).name);
-  if (!searchQ) ul.append(row({ title: "👥 " + t("newGroup"), last: "", group: true, photo: "", onClick: openNewGroup }));
-  const items = [...chats.values()].filter((c) => !isHidden(c) && (!searchQ || nameOf(c).toLowerCase().includes(searchQ))).sort((a, b) => {
+  if (!searchQ && !curFolder) ul.append(row({ title: "👥 " + t("newGroup"), last: "", group: true, photo: "", onClick: openNewGroup }));
+  const items = [...chats.values()].filter((c) => !isHidden(c) && (!curFolder || prefs.fmap[c.id] === curFolder) && (!searchQ || nameOf(c).toLowerCase().includes(searchQ))).sort((a, b) => {
     const pa = prefs.pins[a.id] ? 1 : 0, pb = prefs.pins[b.id] ? 1 : 0;
     if (pa !== pb) return pb - pa;
     const ta = dateOf(a.updatedAt), tb = dateOf(b.updatedAt);
@@ -2330,7 +2651,7 @@ function renderList(err) {
   const n = document.createElement("li");
   n.className = "side-note";
   if (err) { n.textContent = t("loadErr"); ul.append(n); }
-  else if (!items.length && !searchQ) { n.textContent = t("noChats"); ul.append(n); }
+  else if (!items.length && !searchQ) { n.textContent = curFolder ? t("folderEmpty") : t("noChats"); ul.append(n); }
   if (searchQ && !err && ![...chats.values()].some((c) => !c.isGroup && otherOf(c).name.toLowerCase() === searchQ)) {
     ul.append(row({ title: t("searchUser", { n: searchQ }), last: t("searchHint"), photo: "", onClick: () => findFriend(searchQ) }));
   }
@@ -2471,6 +2792,7 @@ function openCard() {
   box.append(h, wrap, note);
   if (current.direct) note.textContent = peerBio || t("noBio");
   else note.textContent = t("grpMembers", { n: current.members.length }) + " : " + current.members.map((u) => (current.names && current.names[u]) || "?").join(", ");
+  sheetBtn(box, "📁 " + t("folderMove") + (prefs.fmap[id] ? " : " + ((prefs.folders.find((f) => f.id === prefs.fmap[id]) || {}).name || "") : ""), () => openFolderPicker(id), "", true);
   sheetBtn(box, prefs.pins[id] ? "📌 " + t("chUnpin") : "📌 " + t("chPin"), () => { if (prefs.pins[id]) delete prefs.pins[id]; else prefs.pins[id] = 1; savePrefs(); renderList(); });
   sheetBtn(box, prefs.mutes[id] ? "🔔 " + t("chUnmute") : "🔕 " + t("chMute"), () => { if (prefs.mutes[id]) delete prefs.mutes[id]; else prefs.mutes[id] = 1; savePrefs(); renderList(); });
   if (current.direct) {
@@ -3017,7 +3339,31 @@ function rerenderMsgs() {
       } else tx.textContent = m.text;
       el.append(tx);
     }
-    if (m.reactions) {
+    if (m.poll && Array.isArray(m.poll.opts)) {
+      const votes = [];
+      for (const v of Object.values(m.reactions || {})) { const k = typeof v === "string" && v.startsWith("🗳") ? parseInt(v.slice(2), 10) : NaN; if (k >= 0) votes.push(k); }
+      const mine = m.reactions && m.reactions[profile.uid];
+      const box = document.createElement("div");
+      box.className = "poll";
+      m.poll.opts.slice(0, 6).forEach((o, i) => {
+        const n = votes.filter((k) => k === i).length;
+        const b = document.createElement("button");
+        b.type = "button";
+        if (mine === "🗳" + i) b.classList.add("me");
+        const bar = document.createElement("i");
+        bar.style.width = (votes.length ? Math.round(n / votes.length * 100) : 0) + "%";
+        const lab = document.createElement("span"); lab.textContent = String(o).slice(0, 40);
+        const nn = document.createElement("span"); nn.textContent = String(n);
+        b.append(bar, lab, nn);
+        b.addEventListener("click", (ev) => { ev.stopPropagation(); votePoll(m, i); });
+        box.append(b);
+      });
+      const tot = document.createElement("small");
+      tot.textContent = t("pollVotes", { n: votes.length });
+      box.append(tot);
+      el.append(box);
+    }
+    if (m.reactions && !m.poll) {
       const cnt = {};
       for (const e of Object.values(m.reactions)) cnt[e] = (cnt[e] || 0) + 1;
       const keys = Object.keys(cnt);
@@ -3069,6 +3415,11 @@ function sweepExpired() {
 }
 setInterval(() => { if (current && current.kind !== "ai" && lastDocs.some((m) => m.exp)) { sweepExpired(); rerenderMsgs(); } }, 30000);
 const msgRef = (m) => doc(db, "chats", current.id, "messages", m.id);
+async function votePoll(m, i) {
+  const v = "🗳" + i;
+  try { await updateDoc(msgRef(m), { ["reactions." + profile.uid]: (m.reactions && m.reactions[profile.uid] === v) ? deleteField() : v }); }
+  catch (err) { showErr(t("sendErr")); }
+}
 async function react(m, e) {
   try { await updateDoc(msgRef(m), { ["reactions." + profile.uid]: (m.reactions && m.reactions[profile.uid] === e) ? deleteField() : e }); }
   catch (err) { showErr(t("sendErr")); }
@@ -3087,7 +3438,7 @@ function openSheet(m) {
     b.addEventListener("click", () => { closeSheet(); react(m, e); });
     rr.append(b);
   }
-  box.append(rr);
+  if (!m.poll) box.append(rr);
   const add = (label, cls, fn) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -3099,7 +3450,7 @@ function openSheet(m) {
   add(t("reply"), "", () => setReply(m));
   if (m.text) add(t("copy"), "", () => { try { navigator.clipboard.writeText(m.text); } catch (e) {} });
   add(t("forward"), "", () => openForward(m));
-  if (m.from === profile.uid && m.text && !m.audio && !m.file) add(t("edit"), "", () => startEdit(m));
+  if (m.from === profile.uid && m.text && !m.audio && !m.file && !m.poll) add(t("edit"), "", () => startEdit(m));
   if (m.from === profile.uid) add(t("del"), "danger", () => removeMsg(m));
   add(t("cancel"), "", () => {});
   $("sheet").hidden = false;
@@ -3162,6 +3513,14 @@ $("viewer").addEventListener("click", () => { $("viewer").hidden = true; $("view
 function previewOf(d) {
   return d.text ? d.text : d.audio ? "🎤 " + t("voiceLabel") : d.file ? "📎 " + d.file.name : d.video ? "🎥 " + t("videoLabel") : d.loc ? "📍 " + t("locLabel") : "📷 " + t("photoLabel");
 }
+
+let toastTm = 0;
+function toast(msg) {
+  const e = $("toast");
+  e.textContent = msg; e.hidden = false;
+  clearTimeout(toastTm);
+  toastTm = setTimeout(() => { e.hidden = true; }, 3500);
+}
 function updOnline() {
   const b = $("offBar");
   if (!b) return;
@@ -3203,7 +3562,7 @@ async function postTo(c, extra) {
   }
   await addDoc(mref, data);
 }
-async function sendMessage({ text, img, audio, dur, file, sticker, video, vposter, vdur, loc }) {
+async function sendMessage({ text, img, audio, dur, file, sticker, video, vposter, vdur, loc, poll }) {
   const c = current;
   if (!c || c.kind === "ai") return;
   const data = { text: text || "" };
@@ -3211,6 +3570,7 @@ async function sendMessage({ text, img, audio, dur, file, sticker, video, vposte
   if (sticker) data.sticker = true;
   if (video) { data.video = video; data.vdur = vdur || 0; if (vposter) data.vposter = vposter; }
   if (loc) data.loc = loc;
+  if (poll) data.poll = poll;
   if (file) data.file = file;
   if (audio) { data.audio = audio; data.dur = dur || 0; }
   if (replyTo) data.replyTo = replyTo;
@@ -3274,7 +3634,7 @@ async function shrink(file) {
   throw new Error("too-big");
 }
 
-const VID_CHAT_SEC = 15, VID_ST_SEC = 10, VID_MAX = 850000;
+const VID_CHAT_SEC = 12, VID_ST_SEC = 8, VID_MAX = 850000;
 let vidCancel = false;
 function compressVideo(file, maxSec, onProg) {
   return new Promise((resolve, reject) => {
@@ -3290,12 +3650,12 @@ function compressVideo(file, maxSec, onProg) {
     v.addEventListener("loadedmetadata", () => {
       const W0 = v.videoWidth, H0 = v.videoHeight;
       if (!W0 || !H0) return fail("decode");
-      const k = Math.min(1, 360 / Math.max(W0, H0));
+      const k = Math.min(1, 480 / Math.max(W0, H0));
       const W = Math.max(2, Math.round(W0 * k / 2) * 2), H = Math.max(2, Math.round(H0 * k / 2) * 2);
       const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
       const cx = cv.getContext("2d");
       const total = Math.min(isFinite(v.duration) ? v.duration : maxSec, maxSec);
-      const stream = cv.captureStream(15);
+      const stream = cv.captureStream(20);
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         actx = new AC();
@@ -3306,7 +3666,7 @@ function compressVideo(file, maxSec, onProg) {
       } catch (e) {}
       const mimes = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm", "video/mp4"];
       const mime = mimes.find((m) => MediaRecorder.isTypeSupported(m)) || "";
-      try { rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: 170000, audioBitsPerSecond: 24000 }); }
+      try { rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: maxSec <= 8 ? 480000 : 340000, audioBitsPerSecond: 32000 }); }
       catch (e) { return fail("no-recorder"); }
       let size = 0, poster = "";
       rec.ondataavailable = (e) => { if (e.data && e.data.size) { chunks.push(e.data); size += e.data.size; } };
@@ -3332,7 +3692,7 @@ function compressVideo(file, maxSec, onProg) {
         if (vidCancel || v.ended || v.currentTime >= total || size > 600000) { clearInterval(timer); try { rec.state !== "inactive" && rec.stop(); } catch (e) {} try { v.pause(); } catch (e) {} }
       };
       rec.start(500);
-      v.play().then(() => { timer = setInterval(draw, 66); }).catch(() => fail("decode"));
+      v.play().then(() => { timer = setInterval(draw, 50); }).catch(() => fail("decode"));
       v.addEventListener("ended", () => { if (!done) draw(); });
     });
   });
@@ -3370,6 +3730,33 @@ $("fileVid").addEventListener("change", async () => {
     await sendMessage({ video: r.data, vposter: r.poster, vdur: r.dur });
   } catch (e) { const m = vidErrMsg(e); if (m) showErr(m); }
 });
+
+function openPollMaker() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "📊 " + t("pollPick");
+  const q = document.createElement("input"); q.className = "sheet-input"; q.maxLength = 120; q.placeholder = t("pollQ");
+  box.append(h, q);
+  const inputs = [];
+  const addOpt = () => {
+    if (inputs.length >= 6) return;
+    const o = document.createElement("input"); o.className = "sheet-input"; o.maxLength = 40; o.placeholder = t("pollOpt") + " " + (inputs.length + 1);
+    inputs.push(o);
+    box.insertBefore(o, addBtn);
+    if (inputs.length >= 6) addBtn.hidden = true;
+  };
+  const addBtn = sheetBtn(box, "＋ " + t("pollAdd"), addOpt, "", true);
+  addOpt(); addOpt();
+  sheetBtn(box, "📊 " + t("pollSend"), () => {
+    const question = q.value.trim();
+    const opts = inputs.map((x) => x.value.trim()).filter(Boolean);
+    if (!question || opts.length < 2) { toast(t("pollNeed")); openPollMaker(); return; }
+    sendMessage({ text: "📊 " + question, poll: { opts } });
+  });
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+  q.focus();
+}
 function askLocation() {
   const box = $("sheetBox");
   box.replaceChildren();
@@ -3396,6 +3783,8 @@ $("btnAttach").addEventListener("click", () => {
   mk("📷 " + t("photoPick"), () => $("file").click());
   mk("🎥 " + t("vidPick"), () => $("fileVid").click());
   mk("📍 " + t("locPick"), askLocation);
+  if (current && current.group) mk("📊 " + t("pollPick"), openPollMaker);
+  mk("⏰ " + t("schedPick"), openSchedule);
   mk("📎 " + t("docPick"), () => $("fileDoc").click());
   mk(t("cancel"), () => {});
   $("sheet").hidden = false;
@@ -3430,15 +3819,16 @@ $("file").addEventListener("change", async () => {
 function applyTheme(th) {
   document.documentElement.setAttribute("data-theme", th);
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute("content", ({ dark: "#0f8a70", glass: "#0a1f3d", crystal: "#1b2a4a", violet: "#1b1133", gold: "#0b0a05", soft: "#1a1612", telegram: "#0a1220", ice: "#bfe6ff" })[th] || "#0b6b57");
+  if (m) m.setAttribute("content", ({ dark: "#0f8a70", glass: "#0a1f3d", crystal: "#1b2a4a", violet: "#1b1133", gold: "#0b0a05", soft: "#1a1612", senthem: "#0f2f33", telegram: "#0a1220", ice: "#bfe6ff" })[th] || "#0b6b57");
   applyAccent();
   applyIce();
+  applySenthem();
 }
 function openThemeSheet() {
   const box = $("sheetBox");
   box.replaceChildren();
   const cur = document.documentElement.getAttribute("data-theme");
-  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"], ["crystal", "themeCrystal"], ["violet", "themeViolet"], ["gold", "themeGold"], ["telegram", "themeTelegram"], ["ice", "themeIce"], ["soft", "themeSoft"]]) {
+  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"], ["crystal", "themeCrystal"], ["violet", "themeViolet"], ["gold", "themeGold"], ["telegram", "themeTelegram"], ["ice", "themeIce"], ["soft", "themeSoft"], ["senthem", "themeSenthem"]]) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "theme-opt";
@@ -3506,6 +3896,27 @@ function applyIce() {
   r.setProperty("--ice-blur", Math.round(6 + g * 0.32) + "px");
 }
 
+
+/* ---------- Senthem : couleur et intensité du verre ---------- */
+const STCOLORS = ["#2a9d8f", "#2a86c9", "#6d5be0", "#c2409a", "#e0525a", "#e58a2b", "#c9a227", "#4caf50", "#00a8b5", "#8a8f98"];
+function getStColor() { const c = lsGet("senmessage-st-color", "#2a9d8f"); return /^#[0-9a-f]{6}$/i.test(c) ? c : "#2a9d8f"; }
+function getStGlass() { const n = parseInt(lsGet("senmessage-st-glass", "55"), 10); return n >= 0 && n <= 100 ? n : 55; }
+function applySenthem() {
+  const r = document.documentElement.style;
+  const keys = ["--st-c", "--st-light", "--st-dark", "--st-out", "--st-a", "--st-blur"];
+  if (document.documentElement.getAttribute("data-theme") !== "senthem") { keys.forEach((k) => r.removeProperty(k)); return; }
+  let c = getStColor();
+  let [R, G, B] = hexRgb(c);
+  if ((0.299 * R + 0.587 * G + 0.114 * B) / 255 > 0.62) { c = "#" + [R, G, B].map((v) => Math.round(v * 0.55).toString(16).padStart(2, "0")).join(""); [R, G, B] = hexRgb(c); }
+  const g = getStGlass();
+  r.setProperty("--st-c", c);
+  r.setProperty("--st-light", mixHex(c, 255, 0.55));
+  r.setProperty("--st-dark", mixHex(c, 0, 0.28));
+  r.setProperty("--st-out", "rgba(" + R + "," + G + "," + B + ",.5)");
+  r.setProperty("--st-a", (0.3 - g * 0.0024).toFixed(3));
+  r.setProperty("--st-blur", Math.round(8 + g * 0.34) + "px");
+}
+
 /* ---------- Paramètres ---------- */
 function inviteFriend() {
   const url = location.origin + location.pathname.replace(/[^/]*$/, "");
@@ -3567,6 +3978,98 @@ function openStats() {
   sheetBtn(box, "↩ " + t("back"), openSettings, "", true);
   $("sheet").hidden = false;
 }
+
+const schedKey = () => "senmessage-sched-" + (profile ? profile.uid : "x");
+function schedLoad() { try { const a = JSON.parse(localStorage.getItem(schedKey()) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function schedSave(a) { lsSet(schedKey(), JSON.stringify(a)); }
+function fmtWhen(ts) { return new Date(ts).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+function schedAdd(at) {
+  const text = $("text").value.trim();
+  if (!text || !current) return;
+  const a = schedLoad();
+  a.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), chatId: current.id, text: text.slice(0, 2000), at });
+  schedSave(a);
+  $("text").value = "";
+  toast("⏰ " + t("schedDone", { w: fmtWhen(at) }));
+}
+function openSchedule() {
+  const text = $("text").value.trim();
+  if (!text) { toast(t("schedNeedText")); return; }
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "⏰ " + t("schedTitle");
+  const pv = document.createElement("div"); pv.className = "statnote"; pv.textContent = "« " + text.slice(0, 80) + (text.length > 80 ? "…" : "") + " »";
+  box.append(h, pv);
+  const at = (d, hh) => { const x = new Date(); x.setHours(hh, 0, 0, 0); if (x.getTime() <= Date.now() + 60000) x.setDate(x.getDate() + 1); return x.getTime() + (d || 0) * 864e5; };
+  sheetBtn(box, t("sched1h"), () => schedAdd(Date.now() + 3600e3));
+  sheetBtn(box, t("schedTonight"), () => schedAdd(at(0, 20)));
+  const tm = new Date(); tm.setDate(tm.getDate() + 1); tm.setHours(8, 0, 0, 0);
+  sheetBtn(box, t("schedTomorrow"), () => schedAdd(tm.getTime()));
+  const dt = document.createElement("input");
+  dt.type = "datetime-local"; dt.className = "sheet-input";
+  const loc = new Date(Date.now() + 36e5 - new Date().getTimezoneOffset() * 6e4);
+  dt.value = loc.toISOString().slice(0, 16);
+  box.append(dt);
+  sheetBtn(box, "⏰ " + t("schedGo"), () => {
+    const v = new Date(dt.value).getTime();
+    if (!isFinite(v) || v < Date.now() + 30000) { toast(t("schedPast")); return; }
+    schedAdd(v);
+  });
+  const nt = document.createElement("div"); nt.className = "statnote"; nt.textContent = t("schedNote");
+  box.append(nt);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+function openSchedList() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "⏰ " + t("schedList");
+  box.append(h);
+  const a = schedLoad().sort((x, y) => x.at - y.at);
+  if (!a.length) { const n = document.createElement("div"); n.className = "statnote"; n.textContent = t("schedEmpty"); box.append(n); }
+  for (const it of a) {
+    const cd = chats.get(it.chatId);
+    const nm = cd ? (cd.isGroup ? (cd.name || "?") : otherOf(cd).name) : "?";
+    const r = document.createElement("div"); r.className = "sched-item";
+    const l = document.createElement("div");
+    l.textContent = nm + " — " + it.text.slice(0, 40);
+    const sm = document.createElement("small"); sm.textContent = fmtWhen(it.at);
+    l.append(sm);
+    const d = document.createElement("button"); d.type = "button"; d.textContent = "🗑"; d.setAttribute("aria-label", t("del"));
+    d.addEventListener("click", () => { schedSave(schedLoad().filter((x) => x.id !== it.id)); openSchedList(); });
+    r.append(l, d);
+    box.append(r);
+  }
+  sheetBtn(box, "↩ " + t("back"), openSettings, "", true);
+  $("sheet").hidden = false;
+}
+let schedBusy = false;
+async function schedTick() {
+  if (!profile || schedBusy || !chats.size) return;
+  const all = schedLoad();
+  const due = all.filter((x) => x.at <= Date.now());
+  if (!due.length) return;
+  schedBusy = true;
+  try {
+    for (const it of due) {
+      const cd = chats.get(it.chatId);
+      if (!cd) continue;
+      let spec;
+      if (cd.isGroup) spec = groupSpec(cd);
+      else { const o = otherOf(cd); spec = directSpec(o.id, o.name, o.photo); }
+      let ok = false, drop = false;
+      try { await postTo(spec, { text: it.text }); ok = true; statAdd("m", 1); }
+      catch (e) { if (e && e.message === "blocked") drop = true; }
+      if (ok || drop) {
+        schedSave(schedLoad().filter((x) => x.id !== it.id));
+        if (ok && Date.now() - it.at > 10 * 60000) toast("⏰ " + t("schedLate"));
+        else if (ok) toast("⏰ " + t("schedSent"));
+        else toast(t("blockedMsg"));
+      }
+    }
+  } finally { schedBusy = false; }
+}
+setInterval(schedTick, 15000);
 function openSettings() {
   const box = $("sheetBox");
   box.replaceChildren();
@@ -3631,8 +4134,46 @@ function openSettings() {
     gr.append(rg, sm);
     box.append(l2, wl, l3, gr);
   }
+  if (document.documentElement.getAttribute("data-theme") === "senthem") {
+    const l1 = document.createElement("div");
+    l1.className = "sheet-title";
+    l1.textContent = t("stColor");
+    const sw2 = document.createElement("div");
+    sw2.className = "swatches";
+    const cs = getStColor();
+    for (const c of STCOLORS) {
+      const b = document.createElement("button");
+      b.type = "button"; b.style.background = c; b.setAttribute("aria-label", c);
+      if (c === cs) b.classList.add("sel");
+      b.addEventListener("click", () => { lsSet("senmessage-st-color", c); applySenthem(); openSettings(); });
+      sw2.append(b);
+    }
+    const cp = document.createElement("div");
+    cp.className = "stpick";
+    const ci = document.createElement("input");
+    ci.type = "color"; ci.value = cs; ci.setAttribute("aria-label", t("stColorCustom"));
+    ci.addEventListener("input", () => { if (/^#[0-9a-f]{6}$/i.test(ci.value)) { lsSet("senmessage-st-color", ci.value); applySenthem(); } });
+    const cl = document.createElement("small");
+    cl.textContent = t("stColorCustom");
+    cp.append(ci, cl);
+    const l2 = document.createElement("div");
+    l2.className = "sheet-title";
+    l2.textContent = t("iceGlass");
+    const gr = document.createElement("div");
+    gr.className = "glassrow";
+    const rg = document.createElement("input");
+    rg.type = "range"; rg.min = "0"; rg.max = "100"; rg.value = String(getStGlass());
+    rg.setAttribute("aria-label", t("iceGlass"));
+    rg.addEventListener("input", () => { lsSet("senmessage-st-glass", rg.value); applySenthem(); });
+    const sm = document.createElement("small");
+    sm.append(document.createElement("span"), document.createElement("span"));
+    sm.firstChild.textContent = "−"; sm.lastChild.textContent = "+";
+    gr.append(rg, sm);
+    box.append(l1, sw2, cp, l2, gr);
+  }
   sheetBtn(box, "🌍 " + t("langLabel"), openLangSheet, "", true);
   sheetBtn(box, "🔒 " + t(lockData() ? "lockOff" : "lockSet"), () => lockShow(lockData() ? "disable" : "set"));
+  sheetBtn(box, "⏰ " + t("schedList") + " (" + schedLoad().length + ")", openSchedList, "", true);
   sheetBtn(box, "📊 " + t("statsBtn"), openStats, "", true);
   sheetBtn(box, "📨 " + t("inviteBtn"), inviteFriend);
   const pv = document.createElement("div"); pv.className = "sheet-title"; pv.textContent = t("privTitle");
@@ -3758,6 +4299,7 @@ function setTab(n) {
   if (n !== tab) waterFlow(n === "status");
   tab = n;
   $("chatList").hidden = n !== "chats";
+  if (typeof renderFolders === "function" && prefs) renderFolders();
   $("statusList").hidden = n !== "status";
   $("tabChats").classList.toggle("active", n === "chats");
   $("tabStatus").classList.toggle("active", n === "status");
@@ -4027,8 +4569,12 @@ let incomingTimer = 0;
 
 async function getMedia(kind) {
   if (!navigator.mediaDevices || !window.RTCPeerConnection) { showErr(t("micErr")); return null; }
-  try { return await navigator.mediaDevices.getUserMedia({ audio: true, video: kind === "video" ? { facingMode: "user" } : false }); }
-  catch (e) { showErr(t(kind === "video" ? "camErr" : "micErr")); return null; }
+  const aud = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  try { return await navigator.mediaDevices.getUserMedia({ audio: aud, video: kind === "video" ? { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } : false }); }
+  catch (e) {
+    try { return await navigator.mediaDevices.getUserMedia({ audio: true, video: kind === "video" ? { facingMode: "user" } : false }); }
+    catch (e2) { showErr(t(kind === "video" ? "camErr" : "micErr")); return null; }
+  }
 }
 function setCallState(txt) { $("callState").textContent = txt; }
 function openCallUI({ name, photo, kind, state, stream }) {
@@ -4042,6 +4588,17 @@ function openCallUI({ name, photo, kind, state, stream }) {
   $("cMute").classList.remove("off");
   $("cCam").classList.remove("off");
   $("callView").hidden = false;
+}
+async function tuneCall(pc) {
+  try {
+    for (const sd of pc.getSenders()) {
+      if (!sd.track) continue;
+      const pr = sd.getParameters();
+      if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}];
+      pr.encodings[0].maxBitrate = sd.track.kind === "video" ? 1800000 : 64000;
+      await sd.setParameters(pr);
+    }
+  } catch (e) {}
 }
 function makePc(cid, chatId, stream) {
   const pc = new RTCPeerConnection(ICE);
@@ -4059,6 +4616,7 @@ function makePc(cid, chatId, stream) {
     const st = pc.connectionState;
     if (st === "connected") {
       call.connected = true;
+      tuneCall(pc);
       clearTimeout(call.timer);
       $("callView").classList.add("live");
       call.t0 = Date.now();
