@@ -491,6 +491,182 @@
   :root[data-theme="ruby"] .ghost { background: #451522; border-color: #70283f; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
 
 
+  /* ---------- Thème Émeraude (exclusif Pro) ---------- */
+  :root[data-theme="emerald"] {
+    color-scheme: dark;
+    --brand: #3aeda0; --brand-ink: #ffffff;
+    --bg: #0d261a; --panel: #113322; --line: #215a3d;
+    --ink: #ecfff7; --muted: #99c9b3;
+    --bubble-out: #28d990; --bubble-in: #18452f; --chat-bg: #081911;
+    --accent: #a1ffd7; --danger: #918fff;
+  }
+  :root[data-theme="emerald"] body {
+    background: radial-gradient(1200px 700px at 15% -10%, rgba(58,237,160,.35), transparent 60%), radial-gradient(900px 600px at 100% 100%, rgba(33,182,121,.3), transparent 55%), #06120c;
+    background-attachment: fixed;
+  }
+  :root[data-theme="emerald"] .screen { background: radial-gradient(900px 600px at 50% 0, rgba(58,237,160,.45), transparent 65%), #06120c; }
+  :root[data-theme="emerald"] #app { background: transparent; }
+  :root[data-theme="emerald"] #main { background: radial-gradient(800px 500px at 70% 0, rgba(33,182,121,.28), transparent 60%), var(--chat-bg); }
+  :root[data-theme="emerald"] #side { z-index: 3; box-shadow: 10px 0 34px rgba(0,0,0,.6); border-right-color: #1b4d34; }
+  :root[data-theme="emerald"] .bar { background: linear-gradient(180deg, #28d990, #138051); box-shadow: 0 10px 26px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.22); position: relative; z-index: 4; }
+  :root[data-theme="emerald"] .row:hover,
+  :root[data-theme="emerald"] .row.active { background: linear-gradient(90deg, #1d5238, #113322); box-shadow: inset 3px 0 0 #8bfabd; }
+  :root[data-theme="emerald"] .avatar { background: linear-gradient(145deg, #bcffe3, #5cf6aa); color: #0b3f26; box-shadow: 0 6px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5); }
+  :root[data-theme="emerald"] .bar .avatar { background: linear-gradient(145deg, #e0fff3, #94ffcc); }
+  :root[data-theme="emerald"] .msg.out { background: linear-gradient(145deg, #4cf7ad, #21b679); box-shadow: 0 12px 24px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3); }
+  :root[data-theme="emerald"] .msg.in { background: linear-gradient(145deg, #226a42, #134028); box-shadow: 0 12px 24px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+  :root[data-theme="emerald"] .day { box-shadow: 0 6px 14px rgba(0,0,0,.5); background: #18452f; }
+  :root[data-theme="emerald"] #composer,
+  :root[data-theme="emerald"] #replybar { position: relative; z-index: 3; box-shadow: 0 -12px 30px rgba(0,0,0,.55); border-top-color: #1b4d34; }
+  :root[data-theme="emerald"] #text,
+  :root[data-theme="emerald"] .field,
+  :root[data-theme="emerald"] #searchInput { background: #082014; box-shadow: inset 0 3px 9px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.06); }
+  :root[data-theme="emerald"] .primary,
+  :root[data-theme="emerald"] #send,
+  :root[data-theme="emerald"] .vplay { background: linear-gradient(145deg, #73ffbe, #28d990); color: #fff; box-shadow: 0 10px 20px rgba(40,217,144,.55), 0 2px 4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.45); transition: transform .12s, box-shadow .12s; }
+  :root[data-theme="emerald"] .primary:active,
+  :root[data-theme="emerald"] #send:active { transform: translateY(2px) scale(.97); box-shadow: 0 3px 8px rgba(40,217,144,.5), inset 0 1px 0 rgba(255,255,255,.3); }
+  :root[data-theme="emerald"] #tabbar { background: rgba(17,51,34,.88); border: 1px solid #287049; box-shadow: 0 22px 44px rgba(0,0,0,.7), 0 5px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14); }
+  :root[data-theme="emerald"] .tab.active { background: linear-gradient(145deg, #287049, #1a4f33); color: #c2ffe4; box-shadow: inset 0 3px 8px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.08); }
+  :root[data-theme="emerald"] .login-card,
+  :root[data-theme="emerald"] #sheetBox,
+  :root[data-theme="emerald"] #stBox { background: linear-gradient(160deg, #15452e, #0d2e1e); box-shadow: 0 36px 70px rgba(0,0,0,.7), 0 10px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14); border: 1px solid #245f42; }
+  :root[data-theme="emerald"] .google,
+  :root[data-theme="emerald"] .ghost { background: #15452e; border-color: #287049; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+
+
+  /* ---------- Thème Océan (exclusif Pro) ---------- */
+  :root[data-theme="ocean"] {
+    color-scheme: dark;
+    --brand: #3ad2ed; --brand-ink: #ffffff;
+    --bg: #0d2326; --panel: #113033; --line: #21555a;
+    --ink: #ecfcff; --muted: #99c3c9;
+    --bubble-out: #28bad9; --bubble-in: #184145; --chat-bg: #081719;
+    --accent: #a1f0ff; --danger: #d38fff;
+  }
+  :root[data-theme="ocean"] body {
+    background: radial-gradient(1200px 700px at 15% -10%, rgba(58,210,237,.35), transparent 60%), radial-gradient(900px 600px at 100% 100%, rgba(33,156,182,.3), transparent 55%), #061112;
+    background-attachment: fixed;
+  }
+  :root[data-theme="ocean"] .screen { background: radial-gradient(900px 600px at 50% 0, rgba(58,210,237,.45), transparent 65%), #061112; }
+  :root[data-theme="ocean"] #app { background: transparent; }
+  :root[data-theme="ocean"] #main { background: radial-gradient(800px 500px at 70% 0, rgba(33,156,182,.28), transparent 60%), var(--chat-bg); }
+  :root[data-theme="ocean"] #side { z-index: 3; box-shadow: 10px 0 34px rgba(0,0,0,.6); border-right-color: #1b494d; }
+  :root[data-theme="ocean"] .bar { background: linear-gradient(180deg, #28bad9, #137080); box-shadow: 0 10px 26px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.22); position: relative; z-index: 4; }
+  :root[data-theme="ocean"] .row:hover,
+  :root[data-theme="ocean"] .row.active { background: linear-gradient(90deg, #1d4d52, #113033); box-shadow: inset 3px 0 0 #8bf6fa; }
+  :root[data-theme="ocean"] .avatar { background: linear-gradient(145deg, #bcf4ff, #5ce8f6); color: #0b393f; box-shadow: 0 6px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5); }
+  :root[data-theme="ocean"] .bar .avatar { background: linear-gradient(145deg, #e0f9ff, #94f3ff); }
+  :root[data-theme="ocean"] .msg.out { background: linear-gradient(145deg, #4cddf7, #219cb6); box-shadow: 0 12px 24px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3); }
+  :root[data-theme="ocean"] .msg.in { background: linear-gradient(145deg, #22686a, #133e40); box-shadow: 0 12px 24px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+  :root[data-theme="ocean"] .day { box-shadow: 0 6px 14px rgba(0,0,0,.5); background: #184145; }
+  :root[data-theme="ocean"] #composer,
+  :root[data-theme="ocean"] #replybar { position: relative; z-index: 3; box-shadow: 0 -12px 30px rgba(0,0,0,.55); border-top-color: #1b494d; }
+  :root[data-theme="ocean"] #text,
+  :root[data-theme="ocean"] .field,
+  :root[data-theme="ocean"] #searchInput { background: #081e20; box-shadow: inset 0 3px 9px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.06); }
+  :root[data-theme="ocean"] .primary,
+  :root[data-theme="ocean"] #send,
+  :root[data-theme="ocean"] .vplay { background: linear-gradient(145deg, #73eeff, #28bad9); color: #fff; box-shadow: 0 10px 20px rgba(40,186,217,.55), 0 2px 4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.45); transition: transform .12s, box-shadow .12s; }
+  :root[data-theme="ocean"] .primary:active,
+  :root[data-theme="ocean"] #send:active { transform: translateY(2px) scale(.97); box-shadow: 0 3px 8px rgba(40,186,217,.5), inset 0 1px 0 rgba(255,255,255,.3); }
+  :root[data-theme="ocean"] #tabbar { background: rgba(17,48,51,.88); border: 1px solid #286d70; box-shadow: 0 22px 44px rgba(0,0,0,.7), 0 5px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14); }
+  :root[data-theme="ocean"] .tab.active { background: linear-gradient(145deg, #286d70, #1a4c4f); color: #c2f6ff; box-shadow: inset 0 3px 8px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.08); }
+  :root[data-theme="ocean"] .login-card,
+  :root[data-theme="ocean"] #sheetBox,
+  :root[data-theme="ocean"] #stBox { background: linear-gradient(160deg, #154045, #0d2b2e); box-shadow: 0 36px 70px rgba(0,0,0,.7), 0 10px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14); border: 1px solid #245a5f; }
+  :root[data-theme="ocean"] .google,
+  :root[data-theme="ocean"] .ghost { background: #154045; border-color: #286d70; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+
+
+  /* ---------- Thème Ambre (exclusif Pro) ---------- */
+  :root[data-theme="amber"] {
+    color-scheme: dark;
+    --brand: #eda03a; --brand-ink: #ffffff;
+    --bg: #261a0d; --panel: #332211; --line: #5a3d21;
+    --ink: #fff7ec; --muted: #c9b399;
+    --bubble-out: #d99028; --bubble-in: #452f18; --chat-bg: #191108;
+    --accent: #ffd7a1; --danger: #8fff91;
+  }
+  :root[data-theme="amber"] body {
+    background: radial-gradient(1200px 700px at 15% -10%, rgba(237,160,58,.35), transparent 60%), radial-gradient(900px 600px at 100% 100%, rgba(182,121,33,.3), transparent 55%), #120c06;
+    background-attachment: fixed;
+  }
+  :root[data-theme="amber"] .screen { background: radial-gradient(900px 600px at 50% 0, rgba(237,160,58,.45), transparent 65%), #120c06; }
+  :root[data-theme="amber"] #app { background: transparent; }
+  :root[data-theme="amber"] #main { background: radial-gradient(800px 500px at 70% 0, rgba(182,121,33,.28), transparent 60%), var(--chat-bg); }
+  :root[data-theme="amber"] #side { z-index: 3; box-shadow: 10px 0 34px rgba(0,0,0,.6); border-right-color: #4d341b; }
+  :root[data-theme="amber"] .bar { background: linear-gradient(180deg, #d99028, #805113); box-shadow: 0 10px 26px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.22); position: relative; z-index: 4; }
+  :root[data-theme="amber"] .row:hover,
+  :root[data-theme="amber"] .row.active { background: linear-gradient(90deg, #52381d, #332211); box-shadow: inset 3px 0 0 #fabd8b; }
+  :root[data-theme="amber"] .avatar { background: linear-gradient(145deg, #ffe3bc, #f6aa5c); color: #3f260b; box-shadow: 0 6px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5); }
+  :root[data-theme="amber"] .bar .avatar { background: linear-gradient(145deg, #fff3e0, #ffcc94); }
+  :root[data-theme="amber"] .msg.out { background: linear-gradient(145deg, #f7ad4c, #b67921); box-shadow: 0 12px 24px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3); }
+  :root[data-theme="amber"] .msg.in { background: linear-gradient(145deg, #6a4222, #402813); box-shadow: 0 12px 24px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+  :root[data-theme="amber"] .day { box-shadow: 0 6px 14px rgba(0,0,0,.5); background: #452f18; }
+  :root[data-theme="amber"] #composer,
+  :root[data-theme="amber"] #replybar { position: relative; z-index: 3; box-shadow: 0 -12px 30px rgba(0,0,0,.55); border-top-color: #4d341b; }
+  :root[data-theme="amber"] #text,
+  :root[data-theme="amber"] .field,
+  :root[data-theme="amber"] #searchInput { background: #201408; box-shadow: inset 0 3px 9px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.06); }
+  :root[data-theme="amber"] .primary,
+  :root[data-theme="amber"] #send,
+  :root[data-theme="amber"] .vplay { background: linear-gradient(145deg, #ffbe73, #d99028); color: #fff; box-shadow: 0 10px 20px rgba(217,144,40,.55), 0 2px 4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.45); transition: transform .12s, box-shadow .12s; }
+  :root[data-theme="amber"] .primary:active,
+  :root[data-theme="amber"] #send:active { transform: translateY(2px) scale(.97); box-shadow: 0 3px 8px rgba(217,144,40,.5), inset 0 1px 0 rgba(255,255,255,.3); }
+  :root[data-theme="amber"] #tabbar { background: rgba(51,34,17,.88); border: 1px solid #704928; box-shadow: 0 22px 44px rgba(0,0,0,.7), 0 5px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14); }
+  :root[data-theme="amber"] .tab.active { background: linear-gradient(145deg, #704928, #4f331a); color: #ffe4c2; box-shadow: inset 0 3px 8px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.08); }
+  :root[data-theme="amber"] .login-card,
+  :root[data-theme="amber"] #sheetBox,
+  :root[data-theme="amber"] #stBox { background: linear-gradient(160deg, #452e15, #2e1e0d); box-shadow: 0 36px 70px rgba(0,0,0,.7), 0 10px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14); border: 1px solid #5f4224; }
+  :root[data-theme="amber"] .google,
+  :root[data-theme="amber"] .ghost { background: #452e15; border-color: #704928; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+
+
+  /* ---------- Thème Rose (exclusif Pro) ---------- */
+  :root[data-theme="rose"] {
+    color-scheme: dark;
+    --brand: #ed3aa5; --brand-ink: #ffffff;
+    --bg: #260d1d; --panel: #331128; --line: #5a2147;
+    --ink: #ffecf7; --muted: #c999b7;
+    --bubble-out: #d9288e; --bubble-in: #451836; --chat-bg: #190812;
+    --accent: #ffa1d9; --danger: #ffef8f;
+  }
+  :root[data-theme="rose"] body {
+    background: radial-gradient(1200px 700px at 15% -10%, rgba(237,58,165,.35), transparent 60%), radial-gradient(900px 600px at 100% 100%, rgba(182,33,119,.3), transparent 55%), #12060e;
+    background-attachment: fixed;
+  }
+  :root[data-theme="rose"] .screen { background: radial-gradient(900px 600px at 50% 0, rgba(237,58,165,.45), transparent 65%), #12060e; }
+  :root[data-theme="rose"] #app { background: transparent; }
+  :root[data-theme="rose"] #main { background: radial-gradient(800px 500px at 70% 0, rgba(182,33,119,.28), transparent 60%), var(--chat-bg); }
+  :root[data-theme="rose"] #side { z-index: 3; box-shadow: 10px 0 34px rgba(0,0,0,.6); border-right-color: #4d1b3c; }
+  :root[data-theme="rose"] .bar { background: linear-gradient(180deg, #d9288e, #801354); box-shadow: 0 10px 26px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.22); position: relative; z-index: 4; }
+  :root[data-theme="rose"] .row:hover,
+  :root[data-theme="rose"] .row.active { background: linear-gradient(90deg, #521d40, #331128); box-shadow: inset 3px 0 0 #fa8bda; }
+  :root[data-theme="rose"] .avatar { background: linear-gradient(145deg, #ffbce3, #f65cc2); color: #3f0b2c; box-shadow: 0 6px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5); }
+  :root[data-theme="rose"] .bar .avatar { background: linear-gradient(145deg, #ffe0f1, #ff94d8); }
+  :root[data-theme="rose"] .msg.out { background: linear-gradient(145deg, #f74cb2, #b62177); box-shadow: 0 12px 24px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3); }
+  :root[data-theme="rose"] .msg.in { background: linear-gradient(145deg, #6a2256, #401332); box-shadow: 0 12px 24px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+  :root[data-theme="rose"] .day { box-shadow: 0 6px 14px rgba(0,0,0,.5); background: #451836; }
+  :root[data-theme="rose"] #composer,
+  :root[data-theme="rose"] #replybar { position: relative; z-index: 3; box-shadow: 0 -12px 30px rgba(0,0,0,.55); border-top-color: #4d1b3c; }
+  :root[data-theme="rose"] #text,
+  :root[data-theme="rose"] .field,
+  :root[data-theme="rose"] #searchInput { background: #200818; box-shadow: inset 0 3px 9px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.06); }
+  :root[data-theme="rose"] .primary,
+  :root[data-theme="rose"] #send,
+  :root[data-theme="rose"] .vplay { background: linear-gradient(145deg, #ff73cb, #d9288e); color: #fff; box-shadow: 0 10px 20px rgba(217,40,142,.55), 0 2px 4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.45); transition: transform .12s, box-shadow .12s; }
+  :root[data-theme="rose"] .primary:active,
+  :root[data-theme="rose"] #send:active { transform: translateY(2px) scale(.97); box-shadow: 0 3px 8px rgba(217,40,142,.5), inset 0 1px 0 rgba(255,255,255,.3); }
+  :root[data-theme="rose"] #tabbar { background: rgba(51,17,40,.88); border: 1px solid #70285b; box-shadow: 0 22px 44px rgba(0,0,0,.7), 0 5px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14); }
+  :root[data-theme="rose"] .tab.active { background: linear-gradient(145deg, #70285b, #4f1a3f); color: #ffc2e7; box-shadow: inset 0 3px 8px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.08); }
+  :root[data-theme="rose"] .login-card,
+  :root[data-theme="rose"] #sheetBox,
+  :root[data-theme="rose"] #stBox { background: linear-gradient(160deg, #451534, #2e0d23); box-shadow: 0 36px 70px rgba(0,0,0,.7), 0 10px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14); border: 1px solid #5f244b; }
+  :root[data-theme="rose"] .google,
+  :root[data-theme="rose"] .ghost { background: #451534; border-color: #70285b; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+
+
   /* ---------- Thème Noir et Or (luxe) ---------- */
   :root[data-theme="gold"] {
     color-scheme: dark;
@@ -721,7 +897,7 @@
   #lock form { width: min(100%, 320px); display: grid; gap: 14px; text-align: center; }
   #lock h2 { margin: 0; font-size: 19px; }
   #lock input { text-align: center; font-size: 30px; letter-spacing: .5em; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); }
-  :root[data-theme="telegram"] #lock, :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"],[data-theme="violet"],[data-theme="gold"],[data-theme="royal"],[data-theme="ruby"]) #lock { background: var(--bg); }
+  :root[data-theme="telegram"] #lock, :root:is([data-theme="glass"],[data-theme="crystal"],[data-theme="senthem"],[data-theme="violet"],[data-theme="gold"],[data-theme="royal"],[data-theme="ruby"],[data-theme="emerald"],[data-theme="ocean"],[data-theme="amber"],[data-theme="rose"]) #lock { background: var(--bg); }
 
   /* ---------- Thème Eau glacée (fond et intensité réglables) ---------- */
   /* ---------- Verre et Cristal plus doux ---------- */
@@ -1495,7 +1671,7 @@ const T = {
     proMod: "Moderation",
     proStats: "App statistics",
     proAccess: "Manage access",
-    proThemesNote: "Exclusive themes: Royal and Ruby (Settings, Theme). ⭐ badge shown next to your name.",
+    proThemesNote: "Exclusive themes: Royal, Ruby, Emerald, Ocean, Amber, Rose (Settings, Theme). ⭐ badge shown next to your name.",
     proLeave: "Leave reserved mode",
     proDenied: "Access denied",
     proNoRep: "No reports.",
@@ -1510,6 +1686,10 @@ const T = {
     proRemove: "Remove",
     themeRoyal: "Royal ⭐",
     themeRuby: "Ruby ⭐",
+    themeEmerald: "Emerald ⭐",
+    themeOcean: "Ocean ⭐",
+    themeAmber: "Amber ⭐",
+    themeRose: "Rose ⭐",
     installHow: "To install SenMessage: open your browser menu (☰ or ⋮), then tap “Install app” or “Add page to” then “Home screen”. If it is already installed, look for its icon on your home screen.",
     shTitle: "Shorts",
     shEmpty: "No shorts yet. Tap ＋ to post the first one.",
@@ -2524,7 +2704,7 @@ const T = {
     proMod: "Modération",
     proStats: "Statistiques de l'app",
     proAccess: "Gérer l'accès",
-    proThemesNote: "Thèmes exclusifs : Royal et Rubis (dans Réglages, Thème). Badge ⭐ visible à côté de ton nom.",
+    proThemesNote: "Thèmes exclusifs : Royal, Rubis, Émeraude, Océan, Ambre, Rose (dans Réglages, Thème). Badge ⭐ visible à côté de ton nom.",
     proLeave: "Quitter le mode réservé",
     proDenied: "Accès refusé",
     proNoRep: "Aucun signalement.",
@@ -2539,6 +2719,10 @@ const T = {
     proRemove: "Retirer",
     themeRoyal: "Royal ⭐",
     themeRuby: "Rubis ⭐",
+    themeEmerald: "Émeraude ⭐",
+    themeOcean: "Océan ⭐",
+    themeAmber: "Ambre ⭐",
+    themeRose: "Rose ⭐",
     installHow: "Pour installer SenMessage : ouvre le menu de ton navigateur (les 3 traits ☰ ou les 3 points ⋮), puis touche « Installer l'application » ou « Ajouter la page à » puis « Écran d'accueil ». Si l'appli est déjà installée, cherche son icône sur ton écran d'accueil.",
     shTitle: "Shorts",
     shEmpty: "Aucun short pour le moment. Touche ＋ pour publier le premier.",
@@ -3524,7 +3708,7 @@ $("shClose").addEventListener("click", closeShorts);
 $("shAdd").addEventListener("click", openShAdd);
 
 /* ---------- Mode réservé : collaborateurs et créateur (v6.4) ---------- */
-const PRO_THEMES = ["royal", "ruby"];
+const PRO_THEMES = ["royal", "ruby", "emerald", "ocean", "amber", "rose"];
 let proLv = (() => { try { const v = localStorage.getItem("senmessage-pro-" + ACC_SLOT); return v === "collab" || v === "creator" ? v : ""; } catch (e) { return ""; } })();
 const badgeCache = new Map();
 function proSet(v) { proLv = v || ""; try { if (proLv) localStorage.setItem("senmessage-pro-" + ACC_SLOT, proLv); else localStorage.removeItem("senmessage-pro-" + ACC_SLOT); } catch (e) {} }
@@ -4835,7 +5019,7 @@ function applyTheme(th) {
   if (PRO_THEMES.includes(th) && !proLv) th = "dark";
   document.documentElement.setAttribute("data-theme", th);
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute("content", ({ dark: "#0f8a70", glass: "#0a1f3d", crystal: "#1b2a4a", violet: "#1b1133", royal: "#0f1a3a", ruby: "#2a0f1c", gold: "#0b0a05", soft: "#1a1612", senthem: "#0f2f33", telegram: "#0a1220", ice: "#bfe6ff" })[th] || "#0b6b57");
+  if (m) m.setAttribute("content", ({ dark: "#0f8a70", glass: "#0a1f3d", crystal: "#1b2a4a", violet: "#1b1133", royal: "#0f1a3a", ruby: "#2a0f1c", emerald: "#0b2a1f", ocean: "#0a2630", amber: "#2b1a08", rose: "#2b0f22", gold: "#0b0a05", soft: "#1a1612", senthem: "#0f2f33", telegram: "#0a1220", ice: "#bfe6ff" })[th] || "#0b6b57");
   applyAccent();
   applyIce();
   applySenthem();
@@ -4844,7 +5028,7 @@ function openThemeSheet() {
   const box = $("sheetBox");
   box.replaceChildren();
   const cur = document.documentElement.getAttribute("data-theme");
-  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"], ["crystal", "themeCrystal"], ["violet", "themeViolet"], ["gold", "themeGold"], ["telegram", "themeTelegram"], ["ice", "themeIce"], ["soft", "themeSoft"], ["senthem", "themeSenthem"], ...(proLv ? [["royal", "themeRoyal"], ["ruby", "themeRuby"]] : [])]) {
+  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"], ["crystal", "themeCrystal"], ["violet", "themeViolet"], ["gold", "themeGold"], ["telegram", "themeTelegram"], ["ice", "themeIce"], ["soft", "themeSoft"], ["senthem", "themeSenthem"], ...(proLv ? [["royal", "themeRoyal"], ["ruby", "themeRuby"], ["emerald", "themeEmerald"], ["ocean", "themeOcean"], ["amber", "themeAmber"], ["rose", "themeRose"]] : [])]) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "theme-opt";
