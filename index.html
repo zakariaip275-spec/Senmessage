@@ -777,6 +777,7 @@
   .shi .bar small { display: block; opacity: .75; }
   .shi .bar a, .shi .bar button { flex: none; border: 0; border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,.18); color: #fff; font-size: 13px; text-decoration: none; }
   .sh-empty { height: 100%; display: grid; place-items: center; text-align: center; padding: 24px; opacity: .85; scroll-snap-align: start; }
+  #btnMic.dicting { background: #d33; color: #fff; border-radius: 50%; }
   .aiacts { display: grid; gap: 6px; margin-top: 8px; }
   .aiacts button { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--accent, #0b6b57); background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
   .aiacts button:disabled { opacity: .55; cursor: default; }
@@ -1660,6 +1661,24 @@ const T = {
     stReplyPh: "Reply to status…",
     noBio: "No bio",
     aiSub: "AI assistant",
+    stlTitle: "SenIA style",
+    stlLen: "Answer length",
+    stlTone: "Tone",
+    stlLang: "Answer language",
+    stlAuto: "Automatic",
+    stlShort: "Short",
+    stlLong: "Detailed",
+    stlCasual: "Casual",
+    stlFormal: "Formal",
+    aiWorking: "SenIA is thinking…",
+    sumBtn: "Summarise this chat with SenIA",
+    sumWarn: "Up to the last {n} text messages of this chat (including your friend's) will be sent to SenIA's AI service to make the summary. Nothing is saved. Continue?",
+    sumGo: "Summarise",
+    trBtn: "Translate with SenIA",
+    trWarn: "This message will be sent to SenIA to be translated. Pick a language:",
+    trWolofNote: "SenIA's Wolof may contain mistakes: have it checked before sending.",
+    dictNo: "Voice dictation isn't available in this browser.",
+    dictOn: "Speak now…",
     proTitle: "Reserved mode",
     proInfo: "For SenMessage collaborators and the creator. Enter the code you were given.",
     proCode: "Access code",
@@ -2693,6 +2712,24 @@ const T = {
     stReplyPh: "Répondre au statut…",
     noBio: "Pas de bio",
     aiSub: "Assistant IA",
+    stlTitle: "Style de SenIA",
+    stlLen: "Longueur des réponses",
+    stlTone: "Ton",
+    stlLang: "Langue des réponses",
+    stlAuto: "Automatique",
+    stlShort: "Courtes",
+    stlLong: "Détaillées",
+    stlCasual: "Familier",
+    stlFormal: "Formel",
+    aiWorking: "SenIA réfléchit…",
+    sumBtn: "Résumer cette discussion avec SenIA",
+    sumWarn: "Jusqu'aux {n} derniers messages texte de cette discussion (y compris ceux de ton ami) seront envoyés au service d'IA de SenIA pour faire le résumé. Rien n'est enregistré. Continuer ?",
+    sumGo: "Résumer",
+    trBtn: "Traduire avec SenIA",
+    trWarn: "Ce message sera envoyé à SenIA pour être traduit. Choisis la langue :",
+    trWolofNote: "Le wolof de SenIA peut contenir des erreurs : fais-le relire avant de l'envoyer.",
+    dictNo: "La dictée vocale n'est pas disponible sur ce navigateur.",
+    dictOn: "Parle maintenant…",
     proTitle: "Mode réservé",
     proInfo: "Réservé aux collaborateurs et au créateur de SenMessage. Entre le code que tu as reçu.",
     proCode: "Code d'accès",
@@ -3420,6 +3457,7 @@ function openCard() {
   else note.textContent = t("grpMembers", { n: current.members.length }) + " : " + current.members.map((u) => (current.names && current.names[u]) || "?").join(", ");
   sheetBtn(box, "📁 " + t("folderMove") + (prefs.fmap[id] ? " : " + ((prefs.folders.find((f) => f.id === prefs.fmap[id]) || {}).name || "") : ""), () => openFolderPicker(id), "", true);
   sheetBtn(box, "📄 " + t("expBtn"), exportChat);
+  if (current && current.kind !== "ai") sheetBtn(box, "📝 " + t("sumBtn"), openSummarize);
   sheetBtn(box, prefs.pins[id] ? "📌 " + t("chUnpin") : "📌 " + t("chPin"), () => { if (prefs.pins[id]) delete prefs.pins[id]; else prefs.pins[id] = 1; savePrefs(); renderList(); });
   sheetBtn(box, prefs.mutes[id] ? "🔔 " + t("chUnmute") : "🔕 " + t("chMute"), () => { if (prefs.mutes[id]) delete prefs.mutes[id]; else prefs.mutes[id] = 1; savePrefs(); renderList(); });
   if (current.direct) {
@@ -3817,6 +3855,102 @@ async function openProAccess() {
   $("sheet").hidden = false;
 }
 
+/* ---------- SenIA améliorée (v6.6) ---------- */
+const WOLOF_HELP = " WOLOF : si on te parle wolof, réponds en wolof simple, écrit à la manière sénégalaise (ñ, ë, ŋ, à, é) avec les mots français courants que les gens mélangent. Mots sûrs : Salaam aleekum (bonjour) / Maalekum salaam ; Nanga def ? (comment vas-tu) / Maa ngi fi rekk (je suis là) ; Jërëjëf (merci) ; Waaw (oui) ; Déedéet (non) ; Baal ma (pardon) ; Ba beneen yoon (à la prochaine) ; Dama bëgg (je veux) ; Xam naa (je sais) ; Xamuma (je ne sais pas) ; Ñaata la ? (c'est combien ?) ; Ndank ndank (doucement) ; Baax na (c'est bien). Si tu n'es pas sûre d'un mot ou d'une phrase en wolof, dis-le franchement et propose la version française à côté. N'invente jamais un mot wolof.";
+const aiStyleKey = () => "senmessage-ai-style-" + (profile ? profile.uid : "");
+function aiStyleGet() { try { const o = JSON.parse(localStorage.getItem(aiStyleKey()) || "{}"); return { len: o.len === "short" || o.len === "long" ? o.len : "", tone: o.tone === "casual" || o.tone === "formal" ? o.tone : "", lang: ["fr", "wo", "en"].includes(o.lang) ? o.lang : "" }; } catch (e) { return { len: "", tone: "", lang: "" }; } }
+function aiStyleText() {
+  const st = aiStyleGet(), p = [];
+  if (st.len === "short") p.push("réponses très courtes (1 à 3 phrases)"); else if (st.len === "long") p.push("réponses détaillées et structurées");
+  if (st.tone === "casual") p.push("ton familier et amical"); else if (st.tone === "formal") p.push("ton formel et poli");
+  if (st.lang === "fr") p.push("réponds toujours en français"); else if (st.lang === "wo") p.push("réponds en wolof autant que possible (avec la version française si tu hésites)"); else if (st.lang === "en") p.push("réponds toujours en anglais");
+  return p.length ? " STYLE DEMANDÉ PAR L'UTILISATEUR : " + p.join(", ") + "." : "";
+}
+function openAiStyle() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🤖 " + t("stlTitle"); box.append(h);
+  const st = aiStyleGet();
+  const set = (k, v) => { const o = aiStyleGet(); o[k] = v; lsSet(aiStyleKey(), JSON.stringify(o)); openAiStyle(); };
+  const row = (label, k, opts) => {
+    const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = label; box.append(n);
+    for (const [v, nm] of opts) sheetBtn(box, (st[k] === v ? "✓ " : "") + nm, () => set(k, v), "", true);
+  };
+  row(t("stlLen"), "len", [["", t("stlAuto")], ["short", t("stlShort")], ["long", t("stlLong")]]);
+  row(t("stlTone"), "tone", [["", t("stlAuto")], ["casual", t("stlCasual")], ["formal", t("stlFormal")]]);
+  row(t("stlLang"), "lang", [["", t("stlAuto")], ["fr", "Français"], ["wo", "Wolof"], ["en", "English"]]);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+async function aiOnce(sys, text) {
+  const tm = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 25000));
+  let out = await Promise.race([aiCall(null, { sys, hist: [{ r: "user", t: text }] }), tm]);
+  return String(out || "").replace(/<think>[\s\S]*?<\/think>/g, "").replace(/@@[\s\S]*$/, "").trim();
+}
+function showAiResult(title, text, note) {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = title; box.append(h);
+  const p = document.createElement("div"); p.className = "sheet-note"; p.style.whiteSpace = "pre-wrap"; p.style.userSelect = "text"; p.textContent = text; box.append(p);
+  if (note) { const n = document.createElement("div"); n.className = "sheet-note"; n.style.opacity = ".7"; n.textContent = note; box.append(n); }
+  sheetBtn(box, t("copy"), () => { try { navigator.clipboard.writeText(text); } catch (e) {} toast("✓"); }, "", true);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+function showAiWait(title) {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = title; box.append(h);
+  const p = document.createElement("div"); p.className = "sheet-note"; p.textContent = "⏳ " + t("aiWorking"); box.append(p);
+  $("sheet").hidden = false;
+}
+function openSummarize() {
+  if (!current || current.kind === "ai") return;
+  const msgs = lastDocs.filter((m) => m.text && !m.pay).slice(-40);
+  if (!msgs.length) { toast(t("expEmpty")); return; }
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "📝 " + t("sumBtn"); box.append(h);
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("sumWarn", { n: msgs.length }); box.append(n);
+  sheetBtn(box, t("sumGo"), async () => {
+    showAiWait("📝 " + t("sumBtn"));
+    try {
+      const names = (m) => (m.from === profile.uid ? profile.name : (current.names && current.names[m.from]) || m.name || "?");
+      const txt = msgs.map((m) => names(m) + " : " + String(m.text).slice(0, 400)).join("\n");
+      const out = await aiOnce("Tu résumes des discussions de messagerie. Fais un résumé clair en 3 à 6 puces courtes, dans la langue principale de la discussion, avec les décisions, questions en attente et rendez-vous. N'invente rien. Ne cite aucun message mot pour mot.", txt);
+      showAiResult("📝 " + t("sumBtn"), out || t("aiErr"));
+    } catch (e) { showAiResult("📝 " + t("sumBtn"), t("aiErr")); }
+  }, "", true);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+function openTranslate(m) {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🌍 " + t("trBtn"); box.append(h);
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("trWarn"); box.append(n);
+  for (const [lg, nm] of [["français", "Français"], ["wolof", "Wolof"], ["anglais", "English"]]) {
+    sheetBtn(box, nm, async () => {
+      showAiWait("🌍 " + nm);
+      try {
+        const out = await aiOnce("Tu es traductrice. Traduis le message de l'utilisateur en " + lg + ", fidèle au sens et au ton. Réponds UNIQUEMENT par la traduction, sans guillemets ni explication." + (lg === "wolof" ? WOLOF_HELP : ""), String(m.text).slice(0, 1500));
+        showAiResult("🌍 " + nm, out || t("aiErr"), lg === "wolof" ? t("trWolofNote") : "");
+      } catch (e) { showAiResult("🌍 " + nm, t("aiErr")); }
+    }, "", true);
+  }
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+let dict = null;
+function dictate() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast(t("dictNo")); return; }
+  if (dict) { try { dict.stop(); } catch (e) {} return; }
+  const r = new SR();
+  r.lang = ({ fr: "fr-FR", en: "en-US", es: "es-ES", pt: "pt-PT", ar: "ar-SA", wo: "fr-FR" })[lang] || "fr-FR";
+  r.interimResults = true; r.continuous = false;
+  const input = $("text"), base = input.value ? input.value.trimEnd() + " " : "";
+  r.onresult = (e) => { let x = ""; for (let i = 0; i < e.results.length; i++) x += e.results[i][0].transcript; input.value = base + x; };
+  r.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") toast(t("micErr")); };
+  r.onend = () => { dict = null; $("btnMic").classList.remove("dicting"); input.focus(); };
+  try { r.start(); dict = r; $("btnMic").classList.add("dicting"); toast("🎤 " + t("dictOn")); } catch (e) { dict = null; }
+}
+
 /* ---------- Favoris, notes, diffusion, export, brouillons (v5.8) ---------- */
 const favKey = () => "senmessage-fav-" + profile.uid;
 function favLoad() { try { const a = JSON.parse(localStorage.getItem(favKey()) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -4072,7 +4206,7 @@ async function aiCall(onChunk, over) {
   const hist = over ? over.hist : aiHist.filter((m) => !m.e).slice(-16);
   const contents = hist.map((m, i) => ({ role: m.r, parts: [{ text: (m.img && i !== hist.length - 1 ? "[photo] " : "") + (m.t || (m.img ? t("aiPhotoQ") : "")) }], img: m.img && i === hist.length - 1 ? m.img : undefined }));
   while (contents.length && contents[0].role !== "user") contents.shift();
-  const sys = over ? over.sys : "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra();
+  const sys = over ? over.sys : "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra() + WOLOF_HELP + aiStyleText();
   if (aiCfg.provider === "openai") return aiCallOpenAI(contents, sys, onChunk);
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents.map((c) => ({ role: c.role, parts: c.img ? [...c.parts, { inlineData: { mimeType: "image/jpeg", data: c.img.split(",")[1] } }] : c.parts })) });
   let lastErr = new Error("x");
@@ -4260,7 +4394,8 @@ function openChat(c) {
   if (current && !editing) draftStore(current.id, $("text").value);
   if (!current || current.id !== c.id) { $("text").value = profile ? draftsLoad()[c.id] || "" : ""; }
   current = c;
-  $("btnMic").hidden = c.kind === "ai";
+  $("btnMic").hidden = false;
+  if (dict) { try { dict.stop(); } catch (e) {} }
   $("btnAttach").hidden = false;
   $("btnFix").hidden = true;
   if (c.direct) badgeFetch(peerUid(c));
@@ -4603,6 +4738,7 @@ function openSheet(m) {
   if (m.text) add(t("copy"), "", () => { try { navigator.clipboard.writeText(m.text); } catch (e) {} });
   add(t("forward"), "", () => openForward(m));
   add(isFav(m) ? "⭐ " + t("favRemove") : "⭐ " + t("favAdd"), "", () => favToggle(m));
+  if (m.text && !m.pay && !m.poll) add("🌍 " + t("trBtn"), "", () => openTranslate(m));
   if (m.from === profile.uid && m.text && !m.audio && !m.file && !m.poll) add(t("edit"), "", () => startEdit(m));
   if (m.from === profile.uid) add(t("del"), "danger", () => removeMsg(m));
   add(t("cancel"), "", () => {});
@@ -5405,6 +5541,7 @@ function openSettings() {
       updateDoc(doc(db, "users", profile.uid), { [fld]: v }).then(() => { profile[fld] = v; openSettings(); }).catch(() => showErr(t("sendErr")));
     }, "", true);
   }
+  sheetBtn(box, "🤖 " + t("stlTitle"), openAiStyle, "", true);
   sheetBtn(box, "✨ " + t("fixAuto") + " : " + (autoFixOn() ? t("privOn") : t("privOff")), () => { lsSet("senmessage-autofix", autoFixOn() ? "0" : "1"); toast("✨ " + t("fixAuto") + " : " + (autoFixOn() ? t("privOn") : t("privOff"))); });
   sheetBtn(box, "⭐ " + t("favTitle") + " (" + favLoad().length + ")", openFavs, "", true);
   sheetBtn(box, "📝 " + t("noteTitle"), openNotes, "", true);
@@ -5791,7 +5928,7 @@ async function startRec() {
     if (sec >= 120) stopRec(false);
   }, 250);
 }
-$("btnMic").addEventListener("click", startRec);
+$("btnMic").addEventListener("click", () => { if (current && current.kind === "ai") dictate(); else startRec(); });
 $("recCancel").addEventListener("click", () => stopRec(true));
 $("composer").addEventListener("submit", (e) => { if (rec) { e.preventDefault(); stopRec(false); } }, true);
 
