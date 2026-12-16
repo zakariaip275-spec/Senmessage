@@ -1048,6 +1048,15 @@
   .av-row button.sel { border-color: var(--accent, #4da3ff); }
   .av-row button.txt { border-radius: 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: inherit; }
   .av-row button.txt.sel { border: 2px solid var(--accent, #4da3ff); }
+  .shop-it { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 12px; background: rgba(128,128,128,.1); margin: 4px 8px; }
+  .shop-it img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+  .shop-it .ph { width: 44px; height: 44px; border-radius: 8px; background: rgba(128,128,128,.25); display: grid; place-items: center; }
+  .shop-it small { opacity: .7; display: block; }
+  .qty { display: flex; gap: 6px; align-items: center; }
+  .qty button { width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer; font-size: 1.1em; }
+  .ordcard { display: grid; gap: 3px; padding: 8px 10px; border-radius: 12px; background: rgba(128,128,128,.14); min-width: 190px; }
+  .ordcard .ob { display: flex; gap: 6px; margin-top: 4px; }
+  .ordcard .ob button { flex: 1; padding: 7px; border: 0; border-radius: 8px; cursor: pointer; font: inherit; }
   .learn-bar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-size: .85em; background: rgba(120,120,255,.18); }
   .learn-bar button { margin-left: auto; border: 0; border-radius: 8px; padding: 4px 8px; cursor: pointer; font: inherit; }
 </style>
@@ -1697,6 +1706,50 @@ const T = {
     stReplyPh: "Reply to status…",
     noBio: "No bio",
     aiSub: "AI assistant",
+    bizHome: "My business profile",
+    bizInfo: "Create your shop: people can see your catalogue and order in the chat. SenMessage handles no payments.",
+    bizName: "Business name",
+    bizCat: "Category (e.g. fashion, restaurant)",
+    bizDesc: "Description",
+    bizPhone: "Phone",
+    bizCity: "City",
+    bizHours: "Opening hours",
+    bizSave: "Save profile",
+    bizItems: "Catalogue (products and services)",
+    bizPreview: "View as a customer",
+    bizDel: "Delete my shop",
+    bizAdd: "Add",
+    bizItemName: "Product or service name",
+    bizItemPrice: "Price in CFA francs",
+    bizItemDesc: "Short description",
+    bizItemPhoto: "Photo (optional)",
+    bizItemBad: "A name and a price are needed.",
+    bizKindProd: "Product",
+    bizKindServ: "Service",
+    bizDir: "Shops",
+    bizDirEmpty: "No shops yet.",
+    bizNone: "This person has no shop.",
+    bizShop: "View shop",
+    bizEmpty: "The catalogue is empty.",
+    bizTotal: "Total",
+    bizWhen: "Preferred date and time (booking)",
+    bizNote: "Message for the shop (optional)",
+    bizSent: "Sent",
+    bizWrite: "Message the shop",
+    bizOrder: "Place order",
+    bizResa: "Send booking",
+    bizNoPay: "SenMessage processes no payments: pay the shop directly (Wave, Orange Money, cash).",
+    ordOrder: "Order",
+    ordResa: "Booking",
+    ordOk: "Confirmed",
+    ordNo: "Declined",
+    ordWait: "Pending",
+    ordConfirm: "Confirm",
+    ordRefuse: "Decline",
+    verTitle: "Official accounts",
+    verGive: "Verify this account",
+    verRemove: "Remove badge",
+    verOne: "Verified official account",
     animLabel: "Animations",
     animOff: "None",
     animSlow: "Slow",
@@ -2810,6 +2863,50 @@ const T = {
     stReplyPh: "Répondre au statut…",
     noBio: "Pas de bio",
     aiSub: "Assistant IA",
+    bizHome: "Mon profil pro",
+    bizInfo: "Crée ta boutique : les gens pourront voir ton catalogue et te passer commande dans le chat. SenMessage ne gère aucun paiement.",
+    bizName: "Nom de l'entreprise",
+    bizCat: "Catégorie (ex : mode, restaurant)",
+    bizDesc: "Description",
+    bizPhone: "Téléphone",
+    bizCity: "Ville",
+    bizHours: "Horaires",
+    bizSave: "Enregistrer le profil",
+    bizItems: "Catalogue (produits et services)",
+    bizPreview: "Voir comme un client",
+    bizDel: "Supprimer ma boutique",
+    bizAdd: "Ajouter",
+    bizItemName: "Nom du produit ou service",
+    bizItemPrice: "Prix en F CFA",
+    bizItemDesc: "Description courte",
+    bizItemPhoto: "Photo (facultatif)",
+    bizItemBad: "Il faut un nom et un prix.",
+    bizKindProd: "Produit",
+    bizKindServ: "Service",
+    bizDir: "Boutiques",
+    bizDirEmpty: "Aucune boutique pour le moment.",
+    bizNone: "Cette personne n'a pas de boutique.",
+    bizShop: "Voir la boutique",
+    bizEmpty: "Le catalogue est vide.",
+    bizTotal: "Total",
+    bizWhen: "Date et heure souhaitées (réservation)",
+    bizNote: "Message pour la boutique (facultatif)",
+    bizSent: "Envoyé",
+    bizWrite: "Écrire à la boutique",
+    bizOrder: "Passer la commande",
+    bizResa: "Envoyer la réservation",
+    bizNoPay: "SenMessage ne traite aucun paiement : payez directement à la boutique (Wave, Orange Money, espèces).",
+    ordOrder: "Commande",
+    ordResa: "Réservation",
+    ordOk: "Confirmée",
+    ordNo: "Refusée",
+    ordWait: "En attente",
+    ordConfirm: "Confirmer",
+    ordRefuse: "Refuser",
+    verTitle: "Comptes officiels",
+    verGive: "Vérifier ce compte",
+    verRemove: "Retirer le badge",
+    verOne: "Compte officiel vérifié",
     animLabel: "Animations",
     animOff: "Aucune",
     animSlow: "Lentes",
@@ -3605,6 +3702,113 @@ function openAvatarMaker() {
   sheetBtn(box, "‹ " + t("setBack"), () => openProfile());
   $("sheet").hidden = false;
 }
+/* ---------- Pro : boutiques, catalogues, commandes (v7.0) ---------- */
+async function bizGet(uid) { try { const d = await getDoc(doc(db, "biz", uid)); return d.exists() ? d.data() : null; } catch (e) { return null; } }
+function bizField(box, ph, val, max) { const i = document.createElement("input"); i.className = "sheet-input"; i.maxLength = max; i.placeholder = ph; i.value = val || ""; box.append(i); return i; }
+async function openBizHome() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🏪 " + t("bizHome"); box.append(h);
+  const cur = (await bizGet(profile.uid)) || {};
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("bizInfo"); box.append(n);
+  const f = { name: bizField(box, t("bizName"), cur.name || profile.name, 40), cat: bizField(box, t("bizCat"), cur.cat, 30), desc: bizField(box, t("bizDesc"), cur.desc, 300), phone: bizField(box, t("bizPhone"), cur.phone, 20), city: bizField(box, t("bizCity"), cur.city, 30), hours: bizField(box, t("bizHours"), cur.hours, 60) };
+  sheetBtn(box, "💾 " + t("bizSave"), async () => {
+    const name = f.name.value.trim(); if (!name) return;
+    try { await setDoc(doc(db, "biz", profile.uid), { name, cat: f.cat.value.trim(), desc: f.desc.value.trim(), phone: f.phone.value.trim(), city: f.city.value.trim(), hours: f.hours.value.trim(), ts: serverTimestamp() }); toast("✓"); openBizHome(); }
+    catch (e) { toast(t("sendErr")); }
+  }, "", true);
+  if (cur.name) {
+    sheetBtn(box, "📦 " + t("bizItems"), openBizItems, "", true);
+    sheetBtn(box, "👁 " + t("bizPreview"), () => openShop(profile.uid), "", true);
+    sheetBtn(box, "🗑 " + t("bizDel"), async () => {
+      try { const its = await getDocs(collection(db, "biz", profile.uid, "items")); for (const d of its.docs || []) await deleteDoc(d.ref || doc(db, "biz", profile.uid, "items", d.id)); await deleteDoc(doc(db, "biz", profile.uid)); toast("✓"); openProfile(); } catch (e) { toast(t("sendErr")); }
+    }, "danger", true);
+  }
+  sheetBtn(box, "‹ " + t("setBack"), () => openProfile());
+  $("sheet").hidden = false;
+}
+async function openBizItems() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "📦 " + t("bizItems"); box.append(h);
+  let its = []; try { const sn = await getDocs(collection(db, "biz", profile.uid, "items")); its = (sn.docs || []).map((d) => ({ id: d.id, ...d.data() })); } catch (e) {}
+  for (const it of its) sheetBtn(box, "🗑 " + it.name + " — " + fmtF(it.price) + (it.kind === "serv" ? " (" + t("bizKindServ") + ")" : ""), async () => { try { await deleteDoc(doc(db, "biz", profile.uid, "items", it.id)); openBizItems(); } catch (e) { toast(t("sendErr")); } }, "danger", true);
+  const a = document.createElement("div"); a.className = "sheet-note"; a.textContent = "＋ " + t("bizAdd"); box.append(a);
+  const nm = bizField(box, t("bizItemName"), "", 40);
+  const pr = bizField(box, t("bizItemPrice"), "", 9); pr.inputMode = "numeric";
+  const ds = bizField(box, t("bizItemDesc"), "", 200);
+  let kind = "prod", img = "";
+  const kr = document.createElement("div"); kr.className = "av-row";
+  const kb = [];
+  for (const [v, l] of [["prod", t("bizKindProd")], ["serv", t("bizKindServ")]]) { const b = document.createElement("button"); b.type = "button"; b.className = "txt" + (v === kind ? " sel" : ""); b.textContent = l; b.addEventListener("click", () => { kind = v; kb.forEach((x) => x.b.classList.toggle("sel", x.v === kind)); }); kb.push({ b, v }); kr.append(b); }
+  box.append(kr);
+  const fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true; box.append(fi);
+  const pb = sheetBtn(box, "📷 " + t("bizItemPhoto"), () => fi.click(), "", true);
+  fi.addEventListener("change", async () => { const f = fi.files[0]; if (!f) return; try { img = await smallPhoto(f); toast("✓"); } catch (e) { toast(t("photoErr")); } });
+  sheetBtn(box, "＋ " + t("bizAdd"), async () => {
+    const name = nm.value.trim(), price = parseInt(String(pr.value).replace(/\D/g, ""), 10);
+    if (!name || !(price >= 0)) { toast(t("bizItemBad")); return; }
+    try { await addDoc(collection(db, "biz", profile.uid, "items"), { name, price, desc: ds.value.trim(), kind, ...(img ? { img } : {}), ts: serverTimestamp() }); openBizItems(); } catch (e) { toast(t("sendErr")); }
+  }, "", true);
+  sheetBtn(box, "‹ " + t("setBack"), openBizHome);
+  $("sheet").hidden = false;
+}
+async function openShop(uid, hintName) {
+  const biz = await bizGet(uid);
+  const box = $("sheetBox"); box.replaceChildren();
+  if (!biz) { const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("bizNone"); box.append(n); sheetBtn(box, t("cancel"), () => {}); $("sheet").hidden = false; return; }
+  let ver = false; try { ver = (await getDoc(doc(db, "verified", uid))).exists(); } catch (e) {}
+  let its = []; try { const sn = await getDocs(collection(db, "biz", uid, "items")); its = (sn.docs || []).map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name))); } catch (e) {}
+  const cart = {};
+  const render = () => {
+    box.replaceChildren();
+    const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🏪 " + biz.name + (ver ? " ✅" : ""); box.append(h);
+    const info = [biz.cat, biz.city, biz.hours, biz.phone].filter(Boolean).join(" · ");
+    if (ver) { const v = document.createElement("div"); v.className = "sheet-note"; v.textContent = "✅ " + t("verOne"); box.append(v); }
+    if (info || biz.desc) { const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = [info, biz.desc].filter(Boolean).join("\n"); n.style.whiteSpace = "pre-wrap"; box.append(n); }
+    if (!its.length) { const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("bizEmpty"); box.append(n); }
+    for (const it of its) {
+      const r = document.createElement("div"); r.className = "shop-it";
+      if (typeof it.img === "string" && it.img.startsWith("data:image/")) { const im = document.createElement("img"); im.src = it.img; im.alt = ""; r.append(im); } else { const ph = document.createElement("div"); ph.className = "ph"; ph.textContent = it.kind === "serv" ? "🛎" : "📦"; r.append(ph); }
+      const mid = document.createElement("div"); const b = document.createElement("b"); b.textContent = it.name; const sm = document.createElement("small"); sm.textContent = fmtF(it.price) + (it.kind === "serv" ? " · " + t("bizKindServ") : "") + (it.desc ? " · " + it.desc : ""); mid.append(b, sm); r.append(mid);
+      if (uid !== profile.uid) {
+        const q = document.createElement("div"); q.className = "qty";
+        const mn = document.createElement("button"); mn.type = "button"; mn.textContent = "−"; mn.addEventListener("click", () => { cart[it.id] = Math.max(0, (cart[it.id] || 0) - 1); render(); });
+        const c = document.createElement("span"); c.textContent = String(cart[it.id] || 0);
+        const pl = document.createElement("button"); pl.type = "button"; pl.textContent = "+"; pl.addEventListener("click", () => { cart[it.id] = Math.min(9, (cart[it.id] || 0) + 1); render(); });
+        q.append(mn, c, pl); r.append(q);
+      }
+      box.append(r);
+    }
+    const lines = its.filter((x) => cart[x.id] > 0);
+    if (uid !== profile.uid && lines.length) {
+      const tot = lines.reduce((a, x) => a + x.price * cart[x.id], 0);
+      const hasServ = lines.some((x) => x.kind === "serv");
+      const tt = document.createElement("div"); tt.className = "sheet-title"; tt.textContent = t("bizTotal") + " : " + fmtF(tot); box.append(tt);
+      const when = hasServ ? bizField(box, t("bizWhen"), "", 40) : null;
+      const note = bizField(box, t("bizNote"), "", 150);
+      const w = document.createElement("div"); w.className = "sheet-note"; w.textContent = t("bizNoPay"); box.append(w);
+      sheetBtn(box, "🛒 " + (hasServ ? t("bizResa") : t("bizOrder")), async () => {
+        const ord = { k: hasServ ? "resa" : "order", b: uid, it: lines.slice(0, 8).map((x) => ({ n: String(x.name).slice(0, 40), p: x.price, q: cart[x.id] })), tot, note: note.value.trim().slice(0, 150) };
+        if (when && when.value.trim()) ord.when = when.value.trim().slice(0, 40);
+        try { await postTo(directSpec(uid, biz.name, ""), { ord }); toast("✓ " + t("bizSent")); closeSheet(); setTab("chats"); openDirect(uid, biz.name, ""); }
+        catch (e) { toast(e && e.message === "blocked" ? t("blockedMsg") : t("sendErr")); }
+      }, "", true);
+    }
+    if (uid !== profile.uid) sheetBtn(box, "💬 " + t("bizWrite"), () => { closeSheet(); setTab("chats"); openDirect(uid, biz.name, ""); }, "", true);
+    sheetBtn(box, t("cancel"), () => {});
+    $("sheet").hidden = false;
+  };
+  render();
+}
+async function openBizDir() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🏪 " + t("bizDir"); box.append(h);
+  let list = []; try { const sn = await getDocs(query(collection(db, "biz"), limit(30))); list = (sn.docs || []).map((d) => ({ id: d.id, ...d.data() })); } catch (e) {}
+  if (!list.length) { const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("bizDirEmpty"); box.append(n); }
+  const vers = await Promise.all(list.map((b) => getDoc(doc(db, "verified", b.id)).then((d) => d.exists()).catch(() => false)));
+  list.forEach((b, i) => sheetBtn(box, (vers[i] ? "✅ " : "🏪 ") + b.name + (b.cat ? " — " + b.cat : "") + (b.city ? " (" + b.city + ")" : ""), () => openShop(b.id), "", true));
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
 function openProfile() {
   const box = $("sheetBox");
   box.replaceChildren();
@@ -3619,6 +3823,7 @@ function openProfile() {
   box.append(h, wrap);
   sheetBtn(box, "📷 " + t("pfPhoto"), () => $("profFile").click(), "", true);
   sheetBtn(box, "🧑‍🎨 " + t("avTitle"), openAvatarMaker, "", true);
+  sheetBtn(box, "🏪 " + t("bizHome"), openBizHome, "", true);
   box.append(bio);
   $("profFile").onchange = async () => {
     const f = $("profFile").files[0];
@@ -3683,6 +3888,7 @@ function openCard() {
   sheetBtn(box, prefs.mutes[id] ? "🔔 " + t("chUnmute") : "🔕 " + t("chMute"), () => { if (prefs.mutes[id]) delete prefs.mutes[id]; else prefs.mutes[id] = 1; savePrefs(); renderList(); });
   if (current.direct) {
     const p = peerIdOf(current);
+    bizGet(p).then((b) => { if (b && !$("sheet").hidden && box.isConnected) { const k = box.children.length; sheetBtn(box, "🏪 " + t("bizShop"), () => openShop(p), "", true); box.insertBefore(box.children[k], box.children[3] || null); } });
     sheetBtn(box, "🚩 " + t("reportBtn"), () => {
       addDoc(collection(db, "reports"), { by: profile.uid, target: p, chatId: id, ts: serverTimestamp() }).then(() => showErr(t("reported"))).catch(() => showErr(t("sendErr")));
     });
@@ -3969,7 +4175,7 @@ $("shAdd").addEventListener("click", openShAdd);
 /* ---------- Mode réservé : collaborateurs et créateur (v6.4) ---------- */
 const PRO_THEMES = ["royal", "ruby", "emerald", "ocean", "amber", "rose"];
 let proLv = (() => { try { const v = localStorage.getItem("senmessage-pro-" + ACC_SLOT); return v === "collab" || v === "creator" ? v : ""; } catch (e) { return ""; } })();
-const badgeCache = new Map();
+const badgeCache = new Map(), verCache = new Map();
 function proSet(v) { proLv = v || ""; try { if (proLv) localStorage.setItem("senmessage-pro-" + ACC_SLOT, proLv); else localStorage.removeItem("senmessage-pro-" + ACC_SLOT); } catch (e) {} }
 async function proLoad() {
   try {
@@ -3985,6 +4191,7 @@ async function badgeFetch(uid) {
   if (!uid || badgeCache.has(uid)) return;
   badgeCache.set(uid, false);
   try { const d = await getDoc(doc(db, "badges", uid)); if (d.exists()) { badgeCache.set(uid, true); refreshChatHeader(); } } catch (e) {}
+  try { const d = await getDoc(doc(db, "verified", uid)); if (d.exists()) { verCache.set(uid, true); refreshChatHeader(); } } catch (e) {}
 }
 const peerUid = (c) => c && c.direct && c.direct.members ? c.direct.members.find((x) => x !== profile.uid) : "";
 const lvName = () => (proLv === "creator" ? t("proCreator") : t("proCollab"));
@@ -4065,6 +4272,23 @@ async function openProAccess() {
       toast("✓"); openProAccess();
     } catch (e) { toast(t("sendErr")); }
   }, "", true);
+  const vh = document.createElement("div"); vh.className = "sheet-title"; vh.textContent = "✅ " + t("verTitle"); box.append(vh);
+  const vin = document.createElement("input"); vin.className = "sheet-input"; vin.maxLength = 20; vin.placeholder = t("proUserPh"); box.append(vin);
+  sheetBtn(box, "✅ " + t("verGive"), async () => {
+    const nm = vin.value.trim().toLowerCase(); if (!nm) return;
+    try {
+      const u = await getDoc(doc(db, "usernames", nm));
+      if (!u.exists()) { toast(t("proNoUser")); return; }
+      await setDoc(doc(db, "verified", u.data().uid), { on: 1 }); toast("✓"); openProAccess();
+    } catch (e) { toast(t("sendErr")); }
+  }, "", true);
+  try {
+    const vs = await getDocs(collection(db, "verified"));
+    for (const d of vs.docs || []) {
+      let nm = d.id.slice(0, 6); try { const u = await getDoc(doc(db, "users", d.id)); if (u.exists()) nm = u.data().name || nm; } catch (e) {}
+      sheetBtn(box, "🚫 " + t("verRemove") + " : " + nm, async () => { try { await deleteDoc(doc(db, "verified", d.id)); toast("✓"); openProAccess(); } catch (e) { toast(t("sendErr")); } }, "danger", true);
+    }
+  } catch (e) {}
   let sn; try { sn = await getDocs(collection(db, "pro")); } catch (e) { sn = null; }
   if (sn) sn.forEach((d) => {
     const x = d.data(); if (d.id === profile.uid) return;
@@ -4626,7 +4850,7 @@ function refreshChatHeader() {
     $("btnCall").hidden = $("btnVideo").hidden = true;
     setAvatar($("chatAvatar"), current.title, current.photo || "", true);
   } else {
-    $("chatTitle").textContent = current.title + (badgeCache.get(peerUid(current)) ? " ⭐" : "");
+    $("chatTitle").textContent = current.title + (badgeCache.get(peerUid(current)) ? " ⭐" : "") + (verCache.get(peerUid(current)) ? " ✅" : "");
     $("chatSub").textContent = isTyping() ? "✍ " + t("typing") : presenceText();
     $("btnCall").hidden = $("btnVideo").hidden = !current.direct;
     setAvatar($("chatAvatar"), current.title, current.photo, false);
@@ -4884,6 +5108,34 @@ function rerenderMsgs() {
       bx.append(cb, wn);
       el.append(bx);
     }
+    if (m.ord && typeof m.ord === "object") {
+      const o = m.ord, bx = document.createElement("div");
+      bx.className = "ordcard";
+      if (o.k === "st") {
+        const a = document.createElement("b"); a.textContent = (o.st === "ok" ? "✅ " + t("ordOk") : "❌ " + t("ordNo")); bx.append(a);
+      } else if (Array.isArray(o.it)) {
+        const a = document.createElement("b"); a.textContent = "🛒 " + (o.k === "resa" ? t("ordResa") : t("ordOrder")); bx.append(a);
+        for (const x of o.it.slice(0, 8)) { const l = document.createElement("span"); l.textContent = (Number(x.q) || 1) + " × " + String(x.n || "").slice(0, 40) + " — " + fmtF(Number(x.p) || 0); bx.append(l); }
+        const tl = document.createElement("b"); tl.textContent = t("bizTotal") + " : " + fmtF(Number(o.tot) || 0); bx.append(tl);
+        if (o.when) { const w = document.createElement("span"); w.textContent = "📅 " + String(o.when).slice(0, 40); bx.append(w); }
+        if (o.note) { const w = document.createElement("span"); w.textContent = "📝 " + String(o.note).slice(0, 150); bx.append(w); }
+        const stm = lastDocs.find((x) => x.ord && x.ord.k === "st" && x.ord.ref === m.id);
+        const sl = document.createElement("small");
+        sl.textContent = stm ? (stm.ord.st === "ok" ? "✅ " + t("ordOk") : "❌ " + t("ordNo")) : "⏳ " + t("ordWait");
+        bx.append(sl);
+        if (!stm && m.from !== profile.uid && current && current.kind !== "ai") {
+          const ob = document.createElement("div"); ob.className = "ob";
+          for (const [st, lb] of [["ok", "✅ " + t("ordConfirm")], ["no", "❌ " + t("ordRefuse")]]) {
+            const b = document.createElement("button"); b.type = "button"; b.textContent = lb;
+            b.addEventListener("click", (ev) => { ev.stopPropagation(); sendMessage({ ord: { k: "st", st, ref: m.id } }); });
+            ob.append(b);
+          }
+          bx.append(ob);
+        }
+        const w2 = document.createElement("small"); w2.textContent = t("bizNoPay"); bx.append(w2);
+      }
+      el.append(bx);
+    }
     if (m.poll && Array.isArray(m.poll.opts)) {
       const votes = [];
       for (const v of Object.values(m.reactions || {})) { const k = typeof v === "string" && v.startsWith("🗳") ? parseInt(v.slice(2), 10) : NaN; if (k >= 0) votes.push(k); }
@@ -5059,7 +5311,7 @@ $("viewer").addEventListener("click", () => { $("viewer").hidden = true; $("view
 
 /* ---------- Envoi : texte et photos ---------- */
 function previewOf(d) {
-  return d.text ? d.text : d.audio ? "🎤 " + t("voiceLabel") : d.file ? "📎 " + d.file.name : (d.video || d.vparts) ? "🎥 " + t("videoLabel") : d.loc ? "📍 " + t("locLabel") : "📷 " + t("photoLabel");
+  return d.text ? d.text : d.audio ? "🎤 " + t("voiceLabel") : d.file ? "📎 " + d.file.name : (d.video || d.vparts) ? "🎥 " + t("videoLabel") : d.loc ? "📍 " + t("locLabel") : d.ord ? "🛒 " + (d.ord.k === "resa" ? t("ordResa") : d.ord.k === "st" ? (d.ord.st === "ok" ? t("ordOk") : t("ordNo")) : t("ordOrder")) : "📷 " + t("photoLabel");
 }
 
 let toastTm = 0;
@@ -5118,7 +5370,7 @@ async function postTo(c, extra) {
   }
   await addDoc(mref, data);
 }
-async function sendMessage({ text, img, audio, dur, file, sticker, video, vposter, vdur, loc, poll, pay, vparts }) {
+async function sendMessage({ text, img, audio, dur, file, sticker, video, vposter, vdur, loc, poll, pay, vparts, ord }) {
   const c = current;
   if (!c || c.kind === "ai") return;
   const data = { text: text || "" };
@@ -5129,6 +5381,7 @@ async function sendMessage({ text, img, audio, dur, file, sticker, video, vposte
   if (loc) data.loc = loc;
   if (poll) data.poll = poll;
   if (pay) data.pay = pay;
+  if (ord) data.ord = ord;
   if (file) data.file = file;
   if (audio) { data.audio = audio; data.dur = dur || 0; }
   if (replyTo) data.replyTo = replyTo;
@@ -5882,6 +6135,7 @@ function openSettings(page) {
     sheetBtn(box, "🤖 " + t("stlTitle"), openAiStyle, "", true);
     sheetBtn(box, "✨ " + t("fixAuto") + " : " + (autoFixOn() ? t("privOn") : t("privOff")), () => { lsSet("senmessage-autofix", autoFixOn() ? "0" : "1"); openSettings("ai"); }, "", true);
   } else if (page === "app") {
+    sheetBtn(box, "🏪 " + t("bizDir"), openBizDir, "", true);
     sheetBtn(box, "📊 " + t("statsBtn"), openStats, "", true);
     const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     if (installEvt) sheetBtn(box, "📲 " + t("installApp"), () => { const e = installEvt; installEvt = null; e.prompt(); });
