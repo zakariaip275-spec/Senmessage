@@ -1057,6 +1057,24 @@
   .ordcard { display: grid; gap: 3px; padding: 8px 10px; border-radius: 12px; background: rgba(128,128,128,.14); min-width: 190px; }
   .ordcard .ob { display: flex; gap: 6px; margin-top: 4px; }
   .ordcard .ob button { flex: 1; padding: 7px; border: 0; border-radius: 8px; cursor: pointer; font: inherit; }
+  #gTiles { display: none; position: absolute; inset: calc(70px + env(safe-area-inset-top, 0px)) 6px 130px 6px; gap: 6px; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
+  #gTiles[data-n="1"] { grid-template-columns: 1fr; }
+  #callView.group #gTiles { display: grid; }
+  #callView.group #remoteVid, #callView.group #localVid { display: none !important; }
+  #callView.group #callInfo { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); }
+  #callView.group #callInfo .avatar { display: none; }
+  #callView.group #callBtns { margin-top: auto; z-index: 2; }
+  .gtile { position: relative; background: #1a2420; border-radius: 12px; overflow: hidden; min-height: 0; }
+  .gtile video { width: 100%; height: 100%; object-fit: cover; }
+  .gtile span { position: absolute; left: 8px; bottom: 6px; background: rgba(0,0,0,.55); padding: 2px 8px; border-radius: 8px; font-size: .8em; }
+  #recBar { position: absolute; left: 12px; right: 12px; top: calc(8px + env(safe-area-inset-top, 0px)); text-align: center; background: rgba(200,0,0,.85); padding: 6px 10px; border-radius: 10px; font-size: .85em; z-index: 3; display: grid; gap: 4px; }
+  #recBar button { border: 0; border-radius: 8px; padding: 4px 8px; cursor: pointer; font: inherit; }
+  #recAsk { position: absolute; left: 12px; right: 12px; bottom: 140px; background: #25302b; border-radius: 14px; padding: 12px; display: grid; gap: 8px; z-index: 4; text-align: center; }
+  #recAsk div { display: flex; gap: 8px; } #recAsk button { flex: 1; padding: 10px; border: 0; border-radius: 10px; font: inherit; cursor: pointer; }
+  #gBanner { padding: 8px 12px; background: rgba(46,160,90,.25); display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: .9em; }
+  #gBanner button { border: 0; border-radius: 10px; padding: 6px 12px; cursor: pointer; font: inherit; background: #2ea05a; color: #fff; }
+  .cbtn.small { width: 50px; height: 50px; font-size: 20px; }
+  #callBtns { flex-wrap: wrap; justify-content: center; gap: 14px; }
   .learn-bar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-size: .85em; background: rgba(120,120,255,.18); }
   .learn-bar button { margin-left: auto; border: 0; border-radius: 8px; padding: 4px 8px; cursor: pointer; font: inherit; }
 </style>
@@ -1211,10 +1229,15 @@
 <div id="callView" hidden>
   <video id="remoteVid" autoplay playsinline></video>
   <video id="localVid" autoplay playsinline muted></video>
+  <div id="gTiles" data-n="0"></div>
+  <div id="recBar" hidden></div>
+  <div id="recAsk" hidden><span id="recAskT"></span><div><button id="recYes" type="button"></button><button id="recNo" type="button"></button></div></div>
   <div id="callInfo"><span class="avatar" id="callAv"></span><strong id="callName"></strong><small id="callState"></small></div>
   <div id="callBtns">
     <button class="cbtn" id="cMute" type="button" data-i18n-label="mute"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="cbtn" id="cCam" type="button" data-i18n-label="camera"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
+    <button class="cbtn small" id="cRec" type="button" aria-label="rec">⏺</button>
+    <button class="cbtn small" id="cShare" type="button" aria-label="share" hidden>🖥</button>
     <button class="cbtn end" id="cEnd" type="button" data-i18n-label="hangup"><svg viewBox="0 0 24 24"><path d="M3 14c5-5 13-5 18 0l-3 3-3-2v-3a10 10 0 0 0-6 0v3l-3 2z"/></svg></button>
   </div>
 </div>
@@ -1706,6 +1729,21 @@ const T = {
     stReplyPh: "Reply to status…",
     noBio: "No bio",
     aiSub: "AI assistant",
+    gcOn: "Group call in progress ({n})",
+    gcJoin: "Join",
+    gcFull: "The call is full (4 people maximum).",
+    gcCount: "{n} in the call",
+    gcStarted: "{n} started a group call ({k}).",
+    crAsk: "{n} wants to record the call. Do you agree?",
+    crOn: "Recording in progress",
+    crWait: "Waiting for everyone's agreement…",
+    crRefused: "Recording refused.",
+    crSaved: "Recording saved",
+    crStopJoin: "Recording stopped (new participant or agreement withdrawn).",
+    crRevoke: "Withdraw my agreement",
+    crYes: "Accept",
+    crNo: "Decline",
+    shareNo: "Screen sharing is not available on this device.",
     bizHome: "My business profile",
     bizInfo: "Create your shop: people can see your catalogue and order in the chat. SenMessage handles no payments.",
     bizName: "Business name",
@@ -2863,6 +2901,21 @@ const T = {
     stReplyPh: "Répondre au statut…",
     noBio: "Pas de bio",
     aiSub: "Assistant IA",
+    gcOn: "Appel de groupe en cours ({n})",
+    gcJoin: "Rejoindre",
+    gcFull: "L'appel est complet (4 personnes maximum).",
+    gcCount: "{n} dans l'appel",
+    gcStarted: "{n} a lancé un appel de groupe ({k}).",
+    crAsk: "{n} veut enregistrer l'appel. Tu acceptes ?",
+    crOn: "Enregistrement en cours",
+    crWait: "En attente de l'accord de tous…",
+    crRefused: "Enregistrement refusé.",
+    crSaved: "Enregistrement sauvegardé",
+    crStopJoin: "Enregistrement arrêté (nouveau participant ou accord retiré).",
+    crRevoke: "Retirer mon accord",
+    crYes: "Accepter",
+    crNo: "Refuser",
+    shareNo: "Partage d'écran indisponible sur cet appareil.",
     bizHome: "Mon profil pro",
     bizInfo: "Crée ta boutique : les gens pourront voir ton catalogue et te passer commande dans le chat. SenMessage ne gère aucun paiement.",
     bizName: "Nom de l'entreprise",
@@ -4847,7 +4900,7 @@ function refreshChatHeader() {
   } else if (current.group) {
     $("chatTitle").textContent = current.title;
     $("chatSub").textContent = isTyping() ? "✍ " + t("typing") : t("grpMembers", { n: current.members.length });
-    $("btnCall").hidden = $("btnVideo").hidden = true;
+    $("btnCall").hidden = $("btnVideo").hidden = !(current.members && current.members.length <= 50);
     setAvatar($("chatAvatar"), current.title, current.photo || "", true);
   } else {
     $("chatTitle").textContent = current.title + (badgeCache.get(peerUid(current)) ? " ⭐" : "") + (verCache.get(peerUid(current)) ? " ✅" : "");
@@ -4894,6 +4947,7 @@ function openChat(c) {
   $("app").classList.add("chat-open");
   renderList();
   if (unsubMsgs) unsubMsgs();
+  gBannerSet(c);
   if (c.kind === "ai") { aiOpen(); return; }
   msgLimit = 60; olderFlag = null;
   subscribeMsgs(c);
@@ -6689,7 +6743,7 @@ function listenCands(chatId, cid) {
   }, () => {}));
 }
 async function startCall(kind) {
-  if (!current || !current.direct || call) return;
+  if (!current || !current.direct || call || gcall) return;
   const peerId = current.direct.members.find((m) => m !== profile.uid);
   const chatId = current.id;
   const stream = await getMedia(kind);
@@ -6711,6 +6765,7 @@ async function startCall(kind) {
     if (!call || call.cid !== cid || !snap.exists()) return;
     const d = snap.data();
     if (d.cid !== cid) return;
+    recFrom1(d);
     if (d.answer && !pc.currentRemoteDescription) {
       try { await pc.setRemoteDescription(d.answer); flushPending(); setCallState(t("connecting")); } catch (e) {}
     }
@@ -6723,6 +6778,8 @@ async function startCall(kind) {
 function endCall(notify, msg) {
   const c = call;
   if (!c) return;
+  crStop(true);
+  shareStop();
   call = null;
   clearTimeout(c.timer);
   clearInterval(c.tick);
@@ -6766,7 +6823,7 @@ function listenIncoming() {
       if (myBlocks[d.from]) return;
       const ts = dateOf(d.ts);
       const fresh = !!ts && srvNow() - ts.getTime() < 60000;
-      if (d.status === "ringing" && fresh && !call) {
+      if (d.status === "ringing" && fresh && !call && !gcall) {
         if (!incoming || incoming.data.cid !== d.cid) showIncoming(ds.id, d);
       } else if (incoming && incoming.id === ds.id && incoming.data.cid === d.cid && d.status !== "ringing") {
         hideIncoming();
@@ -6775,7 +6832,7 @@ function listenIncoming() {
   }, () => {});
 }
 async function acceptCall() {
-  if (!incoming || call) return;
+  if (!incoming || call || gcall) return;
   const chatId = incoming.id, d = incoming.data;
   hideIncoming();
   const stream = await getMedia(d.kind);
@@ -6794,32 +6851,308 @@ async function acceptCall() {
   call.unsubs.push(onSnapshot(doc(db, "calls", chatId), (snap) => {
     if (!call || call.cid !== d.cid || !snap.exists()) return;
     const x = snap.data();
+    if (x.cid === d.cid) recFrom1(x);
     if (x.cid === d.cid && x.status === "ended") endCall(false, t("ended"));
   }, () => {}));
   call.timer = setTimeout(() => { if (call && call.cid === d.cid && !call.connected) endCall(true, t("callFail")); }, 30000);
 }
-$("btnCall").addEventListener("click", () => startCall("audio"));
-$("btnVideo").addEventListener("click", () => startCall("video"));
+$("btnCall").addEventListener("click", () => (current && current.group ? joinGroupCall("audio") : startCall("audio")));
+$("btnVideo").addEventListener("click", () => (current && current.group ? joinGroupCall("video") : startCall("video")));
 $("inYes").addEventListener("click", acceptCall);
 $("inNo").addEventListener("click", () => {
   if (incoming) updateDoc(doc(db, "calls", incoming.id), { status: "declined" }).catch(() => {});
   hideIncoming();
 });
-$("cEnd").addEventListener("click", () => endCall(true, null));
+$("cEnd").addEventListener("click", () => { if (gcall) leaveGroupCall(); else endCall(true, null); });
 $("cMute").addEventListener("click", () => {
-  if (!call) return;
-  const tr = call.stream.getAudioTracks();
+  const ac = call || gcall;
+  if (!ac) return;
+  const tr = ac.stream.getAudioTracks();
   const off = tr.some((x) => x.enabled);
   tr.forEach((x) => { x.enabled = !off; });
   $("cMute").classList.toggle("off", off);
 });
 $("cCam").addEventListener("click", () => {
-  if (!call) return;
-  const tr = call.stream.getVideoTracks();
+  const ac = call || gcall;
+  if (!ac) return;
+  const tr = ac.stream.getVideoTracks();
   const off = tr.some((x) => x.enabled);
   tr.forEach((x) => { x.enabled = !off; });
   $("cCam").classList.toggle("off", off);
 });
+
+/* ---------- Appels de groupe, enregistrement, partage d'écran (v7.1) ---------- */
+let gcall = null, gbUnsub = null;
+const GC_MAX = 4;
+const gAlive = (x) => { const t0 = dateOf(x.ts); return !!t0 && srvNow() - t0.getTime() < 70000; };
+(function () { const b = document.createElement("div"); b.id = "gBanner"; b.hidden = true; const m = $("msgs"); m.parentNode.insertBefore(b, m); })();
+function gBannerSet(c) {
+  if (gbUnsub) { gbUnsub(); gbUnsub = null; }
+  const bn = $("gBanner"); bn.hidden = true; bn.replaceChildren();
+  if (!c || !c.group) return;
+  gbUnsub = onSnapshot(collection(db, "gcalls", c.id, "peers"), (snap) => {
+    const alive = []; snap.forEach((d) => { const x = d.data({ serverTimestamps: "estimate" }); if (gAlive(x)) alive.push(x); });
+    bn.replaceChildren();
+    if (!alive.length || (gcall && gcall.gid === c.id)) { bn.hidden = true; return; }
+    const sp = document.createElement("span"); sp.textContent = "📞 " + t("gcOn", { n: alive.length });
+    const b = document.createElement("button"); b.type = "button"; b.textContent = t("gcJoin");
+    b.addEventListener("click", () => joinGroupCall(alive[0].kind || "audio"));
+    bn.append(sp, b); bn.hidden = false;
+  }, () => {});
+}
+function gTile(uid, name, stream, muted) {
+  const box = $("gTiles");
+  let el = box.querySelector('[data-u="' + uid + '"]');
+  if (!el) {
+    el = document.createElement("div"); el.className = "gtile"; el.dataset.u = uid;
+    const v = document.createElement("video"); v.autoplay = true; v.playsInline = true; if (muted) v.muted = true;
+    const l = document.createElement("span"); l.textContent = name; el.append(v, l); box.append(el);
+  }
+  const v = el.querySelector("video");
+  if (stream && v.srcObject !== stream) { v.srcObject = stream; if (v.play) v.play().catch(() => {}); }
+  box.dataset.n = String(box.children.length);
+}
+function gDropTile(uid) { const box = $("gTiles"); const el = box.querySelector('[data-u="' + uid + '"]'); if (el) el.remove(); box.dataset.n = String(box.children.length); }
+function gSend(to, tp, d) { if (!gcall) return; addDoc(collection(db, "gcalls", gcall.gid, "sig"), { from: profile.uid, to, t: tp, d: String(d).slice(0, 19000), ts: serverTimestamp() }).catch(() => {}); }
+function gMakePc(uid, name) {
+  const pc = new RTCPeerConnection(ICE);
+  gcall.stream.getTracks().forEach((tr) => pc.addTrack(tr, gcall.stream));
+  const ent = { pc, pending: [], name };
+  pc.ontrack = (e) => gTile(uid, name, e.streams[0]);
+  pc.onicecandidate = (e) => { if (e.candidate) gSend(uid, "cand", JSON.stringify(e.candidate.toJSON())); };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === "connected") { tuneCall(pc); $("callView").classList.add("live"); } };
+  gcall.pcs[uid] = ent;
+  return ent;
+}
+async function gOffer(uid, name) {
+  try {
+    const ent = gMakePc(uid, name);
+    const o = await ent.pc.createOffer();
+    const od = { type: o.type, sdp: tuneSdp(o.sdp) };
+    await ent.pc.setLocalDescription(od);
+    gSend(uid, "offer", JSON.stringify(od));
+  } catch (e) {}
+}
+async function gOnSig(d) {
+  if (!gcall || d.to !== profile.uid) return;
+  let ent = gcall.pcs[d.from];
+  try {
+    if (d.t === "offer") {
+      if (ent) { try { ent.pc.close(); } catch (e) {} }
+      ent = gMakePc(d.from, gcall.names[d.from] || "?");
+      ent.pending = gcall.early[d.from] || []; gcall.early[d.from] = [];
+      await ent.pc.setRemoteDescription(JSON.parse(d.d));
+      const a = await ent.pc.createAnswer();
+      const ad = { type: a.type, sdp: tuneSdp(a.sdp) };
+      await ent.pc.setLocalDescription(ad);
+      gSend(d.from, "answer", JSON.stringify(ad));
+      ent.pending.forEach((c) => ent.pc.addIceCandidate(c).catch(() => {})); ent.pending = [];
+    } else if (d.t === "answer" && ent && !ent.pc.currentRemoteDescription) {
+      await ent.pc.setRemoteDescription(JSON.parse(d.d));
+      ent.pending.forEach((c) => ent.pc.addIceCandidate(c).catch(() => {})); ent.pending = [];
+    } else if (d.t === "cand") {
+      const c = JSON.parse(d.d);
+      if (ent && ent.pc.remoteDescription) ent.pc.addIceCandidate(c).catch(() => {});
+      else if (ent) ent.pending.push(c);
+      else (gcall.early[d.from] = gcall.early[d.from] || []).push(c);
+    }
+  } catch (e) {}
+}
+function gPeers(snap) {
+  if (!gcall) return;
+  const now = {};
+  snap.forEach((d) => { const x = d.data({ serverTimestamps: "estimate" }); if (gAlive(x)) now[d.id] = x; });
+  for (const [uid, x] of Object.entries(now)) {
+    if (uid === profile.uid) continue;
+    gcall.names[uid] = x.name || "?";
+    if (!gcall.seen.has(uid)) { gcall.seen.add(uid); if (gcall.cr) crStop(true, t("crStopJoin")); }
+    if (!gcall.pcs[uid] && profile.uid > uid) gOffer(uid, x.name || "?");
+  }
+  for (const uid of Object.keys(gcall.pcs)) {
+    if (!now[uid]) { try { gcall.pcs[uid].pc.close(); } catch (e) {} delete gcall.pcs[uid]; gDropTile(uid); gcall.seen.delete(uid); }
+  }
+  setCallState(t("gcCount", { n: Object.keys(now).length }));
+  crWatch(now);
+}
+async function joinGroupCall(kind) {
+  if (!current || !current.group || call || gcall) return;
+  if (!navigator.mediaDevices || !window.RTCPeerConnection) { showErr(t("micErr")); return; }
+  const gid = current.id, title = current.title;
+  let alive = [];
+  try { const sn = await getDocs(collection(db, "gcalls", gid, "peers")); alive = (sn.docs || []).filter((d) => d.id !== profile.uid && gAlive(d.data({ serverTimestamps: "estimate" }))).map((d) => ({ id: d.id, ...d.data() })); } catch (e) {}
+  if (alive.length >= GC_MAX) { showErr(t("gcFull")); return; }
+  const k = alive.length ? (alive[0].kind || kind) : kind;
+  const stream = await getMedia(k);
+  if (!stream) return;
+  gcall = { gid, kind: k, stream, pcs: {}, names: {}, early: {}, q: Promise.resolve(), unsubs: [], hb: 0, seen: new Set(alive.map((x) => x.id)), peers: {}, cr: null, share: null };
+  $("callView").classList.add("group");
+  openCallUI({ name: title, photo: "", kind: k, state: t("connecting"), stream });
+  $("callView").classList.remove("video"); $("callView").classList.toggle("gvideo", k === "video");
+  $("cCam").hidden = k !== "video";
+  $("gTiles").replaceChildren(); $("gTiles").dataset.n = "0";
+  gTile(profile.uid, t("you"), stream, true);
+  crUi();
+  try { await setDoc(doc(db, "gcalls", gid, "peers", profile.uid), { name: profile.name.slice(0, 20), kind: k, ts: serverTimestamp() }); }
+  catch (e) { leaveGroupCall(t("callErr")); return; }
+  if (!alive.length) sendMessage({ text: "📞 " + t("gcStarted", { n: profile.name, k: k === "video" ? t("videoLabel") : t("voiceLabel") }) });
+  gcall.unsubs.push(onSnapshot(collection(db, "gcalls", gid, "peers"), gPeers, () => {}));
+  gcall.unsubs.push(onSnapshot(query(collection(db, "gcalls", gid, "sig"), where("to", "==", profile.uid)), (snap) => {
+    snap.docChanges().forEach((ch) => {
+      if (ch.type !== "added") return;
+      const d = ch.doc.data({ serverTimestamps: "estimate" });
+      deleteDoc(doc(db, "gcalls", gid, "sig", ch.doc.id)).catch(() => {});
+      const ts = dateOf(d.ts);
+      if (ts && srvNow() - ts.getTime() > 120000) return;
+      if (gcall) gcall.q = gcall.q.then(() => gOnSig(d));
+    });
+  }, () => {}));
+  gcall.hb = setInterval(() => updateDoc(doc(db, "gcalls", gid, "peers", profile.uid), { ts: serverTimestamp() }).catch(() => {}), 20000);
+}
+async function leaveGroupCall(msg) {
+  const g = gcall;
+  if (!g) return;
+  crStop(true);
+  shareStop();
+  gcall = null;
+  clearInterval(g.hb);
+  g.unsubs.forEach((u) => { try { u(); } catch (e) {} });
+  Object.values(g.pcs).forEach((e) => { try { e.pc.close(); } catch (er) {} });
+  g.stream.getTracks().forEach((x) => x.stop());
+  try { await deleteDoc(doc(db, "gcalls", g.gid, "peers", profile.uid)); } catch (e) {}
+  $("gTiles").replaceChildren(); $("gTiles").dataset.n = "0";
+  $("callView").classList.remove("group", "gvideo", "live");
+  $("recBar").hidden = true; $("recAsk").hidden = true;
+  $("localVid").srcObject = null;
+  if (msg) { setCallState(msg); setTimeout(() => { if (!gcall && !call) $("callView").hidden = true; }, 1500); }
+  else $("callView").hidden = true;
+}
+/* --- enregistrement avec accord de tous --- */
+let crAsked = "", crMr = null, crTimer = 0, crDraw = 0, crCtx = null;
+function crMine(obj) {
+  try {
+    if (gcall) return updateDoc(doc(db, "gcalls", gcall.gid, "peers", profile.uid), obj);
+    if (call) return updateDoc(doc(db, "calls", call.chatId), Object.fromEntries(Object.entries(obj).map(([k, v]) => [k + "_" + profile.uid, v])));
+  } catch (e) {}
+  return Promise.resolve();
+}
+function recFrom1(d) {
+  if (!call || !d || !d.from || !d.to) return;
+  const mk = (u) => ({ rec: d["rec_" + u], ok: d["ok_" + u], no: d["no_" + u] });
+  crWatch({ [d.from]: mk(d.from), [d.to]: mk(d.to) });
+}
+function crUi() { $("cRec").classList.toggle("off", !!crMr); $("recYes").textContent = t("crYes"); $("recNo").textContent = t("crNo"); }
+function crNameOf(u) { return (gcall && gcall.names[u]) || (call && call.peerId === u ? $("callName").textContent : "") || "?"; }
+function crWatch(map) {
+  const me = profile.uid, others = Object.keys(map).filter((u) => u !== me), mine = map[me] || {};
+  const bar = $("recBar");
+  for (const u of others) {
+    const x = map[u] || {};
+    if (x.rec === "ask" && mine.ok !== u && mine.no !== u) {
+      if (crAsked !== u) { crAsked = u; $("recAskT").textContent = "⏺ " + t("crAsk", { n: crNameOf(u) }); $("recAsk").hidden = false; }
+    } else if (crAsked === u && x.rec !== "ask") { crAsked = ""; $("recAsk").hidden = true; }
+  }
+  const other = others.find((u) => (map[u] || {}).rec === "on");
+  bar.replaceChildren();
+  if (other || crMr) {
+    const sp = document.createElement("span"); sp.textContent = "🔴 " + t("crOn"); bar.append(sp);
+    if (other) { const b = document.createElement("button"); b.type = "button"; b.textContent = t("crRevoke"); b.addEventListener("click", () => { crMine({ ok: deleteField(), no: other }); }); bar.append(b); }
+    bar.hidden = false;
+  } else if (mine.rec === "ask") { bar.textContent = "⏳ " + t("crWait"); bar.hidden = false; }
+  else bar.hidden = true;
+  if (mine.rec === "ask" && !crMr) {
+    if (others.some((u) => (map[u] || {}).no === me)) { crMine({ rec: deleteField() }); setCallState(t("crRefused")); }
+    else if (others.length && others.every((u) => (map[u] || {}).ok === me)) crStart();
+  }
+  if (crMr && others.some((u) => (map[u] || {}).ok !== me)) crStop(true, t("crStopJoin"));
+}
+function crStart() {
+  const ac = gcall || call;
+  if (!ac || crMr) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    crCtx = new AC();
+    const dest = crCtx.createMediaStreamDestination();
+    const add = (st) => { try { if (st && st.getAudioTracks().length) crCtx.createMediaStreamSource(new MediaStream(st.getAudioTracks())).connect(dest); } catch (e) {} };
+    add(ac.stream);
+    const vids = gcall ? [...document.querySelectorAll("#gTiles video")] : [$("remoteVid"), $("localVid")];
+    if (gcall) vids.forEach((v) => { if (!v.muted) add(v.srcObject); }); else add($("remoteVid").srcObject);
+    let out = dest.stream, mime = "audio/webm;codecs=opus";
+    if (ac.kind === "video") {
+      const cv = document.createElement("canvas"); cv.width = 640; cv.height = 360; const cx = cv.getContext("2d");
+      crDraw = setInterval(() => {
+        const n = vids.length, cols = n <= 1 ? 1 : 2, rows = Math.ceil(n / cols), w = 640 / cols, h = 360 / rows;
+        cx.fillStyle = "#000"; cx.fillRect(0, 0, 640, 360);
+        vids.forEach((v, i) => { try { cx.drawImage(v, (i % cols) * w, Math.floor(i / cols) * h, w, h); } catch (e) {} });
+      }, 66);
+      out = new MediaStream([...cv.captureStream(15).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+      mime = "video/webm;codecs=vp8,opus";
+    }
+    if (!MediaRecorder.isTypeSupported(mime)) mime = "";
+    const mr = new MediaRecorder(out, mime ? { mimeType: mime } : undefined);
+    const chunks = [];
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = () => {
+      clearInterval(crDraw); try { crCtx && crCtx.close(); } catch (e) {} crCtx = null;
+      if (!chunks.length) return;
+      const blob = new Blob(chunks, { type: mr.mimeType || "video/webm" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = "SenMessage-appel-" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + (ac.kind === "video" ? ".webm" : ".webm");
+      document.body.append(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
+      toast("💾 " + t("crSaved"));
+    };
+    mr.start(1000); crMr = mr; crUi();
+    crTimer = setTimeout(() => crStop(true, ""), 20 * 60 * 1000);
+    crMine({ rec: "on" });
+  } catch (e) { crMr = null; crMine({ rec: deleteField() }); crUi(); }
+}
+function crStop(save, why) {
+  clearTimeout(crTimer);
+  const had = !!crMr;
+  if (crMr) { try { crMr.state !== "inactive" && crMr.stop(); } catch (e) {} crMr = null; }
+  clearInterval(crDraw);
+  if (had || (gcall || call)) crMine({ rec: deleteField() });
+  crUi();
+  if (why) { setCallState(why); toast(why); }
+}
+$("cRec").addEventListener("click", () => {
+  if (!gcall && !call) return;
+  if (crMr) { crStop(true); return; }
+  crMine({ rec: "ask", ok: deleteField(), no: deleteField() });
+  $("recBar").textContent = "⏳ " + t("crWait"); $("recBar").hidden = false;
+  if (call) { /* 1:1 : l'autre personne répond dans le même document */ }
+});
+$("recYes").addEventListener("click", () => { const u = crAsked; $("recAsk").hidden = true; if (u) crMine({ ok: u, no: deleteField() }); });
+$("recNo").addEventListener("click", () => { const u = crAsked; $("recAsk").hidden = true; if (u) crMine({ no: u, ok: deleteField() }); });
+/* --- partage d'écran (appels vidéo) --- */
+let shareTrack = null;
+const callPcs = () => (gcall ? Object.values(gcall.pcs).map((e) => e.pc) : call ? [call.pc] : []);
+function shareStop() {
+  if (!shareTrack) return;
+  const tr = shareTrack; shareTrack = null;
+  try { tr.stop(); } catch (e) {}
+  const ac = gcall || call;
+  const cam = ac && ac.stream.getVideoTracks()[0];
+  if (cam) callPcs().forEach((pc) => { const sd = pc.getSenders().find((x) => x.track && x.track.kind === "video"); if (sd) sd.replaceTrack(cam).catch(() => {}); });
+  if (ac && gcall) gTile(profile.uid, t("you"), ac.stream, true); else if (ac) $("localVid").srcObject = ac.stream;
+  $("cShare").classList.remove("off");
+}
+$("cShare").addEventListener("click", async () => {
+  const ac = gcall || call;
+  if (!ac) return;
+  if (shareTrack) { shareStop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast(t("shareNo")); return; }
+  try {
+    const ds = await navigator.mediaDevices.getDisplayMedia({ video: true });
+    const tr = ds.getVideoTracks()[0];
+    callPcs().forEach((pc) => { const sd = pc.getSenders().find((x) => x.track && x.track.kind === "video"); if (sd) sd.replaceTrack(tr).catch(() => {}); });
+    shareTrack = tr; tr.onended = shareStop;
+    const ms = new MediaStream([tr]);
+    if (gcall) gTile(profile.uid, t("you"), ms, true); else $("localVid").srcObject = ms;
+    $("cShare").classList.add("off");
+  } catch (e) { toast(t("shareNo")); }
+});
+function shareBtnUpdate() { $("cShare").hidden = !((gcall || call) && (gcall || call).kind === "video" && navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia); }
+new MutationObserver(shareBtnUpdate).observe($("callView"), { attributes: true, attributeFilter: ["hidden", "class"] });
 
 /* ---------- Présence en ligne ---------- */
 function beat() {
