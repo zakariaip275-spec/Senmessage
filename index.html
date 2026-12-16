@@ -1075,6 +1075,8 @@
   #gBanner button { border: 0; border-radius: 10px; padding: 6px 12px; cursor: pointer; font: inherit; background: #2ea05a; color: #fff; }
   .cbtn.small { width: 50px; height: 50px; font-size: 20px; }
   #callBtns { flex-wrap: wrap; justify-content: center; gap: 14px; }
+  .scamw { margin-top: 4px; padding: 6px 8px; border-radius: 8px; background: rgba(230,60,40,.18); font-size: .85em; line-height: 1.3; }
+  .img-gen { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 12px; background: rgba(128,128,128,.15); min-height: 120px; }
   .learn-bar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-size: .85em; background: rgba(120,120,255,.18); }
   .learn-bar button { margin-left: auto; border: 0; border-radius: 8px; padding: 4px 8px; cursor: pointer; font: inherit; }
 </style>
@@ -1107,7 +1109,7 @@
 <div id="lock" hidden>
   <form id="lockForm" autocomplete="off">
     <h2 id="lockTitle"></h2>
-    <input id="lockIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN">
+    <input id="lockIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="PIN">
     <p class="hint" id="lockErr" hidden></p>
     <button class="primary" type="submit" data-i18n="lockOk"></button>
     <button class="ghost" id="lockCancel" type="button" data-i18n="cancel" hidden></button>
@@ -1466,11 +1468,11 @@ const T = {
     accentDefault: "Ci njàlbéen",
     lockSet: "Tëj ak kod",
     lockEnter: "Duggal sa kod",
-    lockNew: "Tànnal kod bu am 4 lim",
+    lockNew: "Tànnal kod bu am 4 ba 6 lim",
     lockAgain: "Waxaat kod bi",
     lockBad: "Kod bi baaxul",
     lockMismatch: "Kod ñaar ñi bokkuñu",
-    lockWait: "Bari nañu jéemaat. Xaaral 30 saa.",
+    lockWait: "Bari nañu jéemaat. Xaaral tuuti (di na gëna yaatu).",
     lockOk: "Ubbi",
     aiHello: "Salaam ! Maa ngi SenIA 🤖. Laajal ma lépp : tontu naa ci wolof, farañse, àngale…",
     aiOff: "SenIA jëkkul. Boroom app bi war na yokk bopp IA bi.",
@@ -1601,7 +1603,7 @@ const T = {
     wS3: "Search a friend by name to write to them, or create a group.",
     wNote: "SenMessage is free. Your messages are stored on Google servers (Firebase): they are not end-to-end encrypted. So never send passwords or secret codes.",
     wTip: "Tip: change the theme in Settings → Theme.",
-    wBy: "Created by Zakaria and his team.",
+    wBy: "Created by Zakaria and his assistant Pierre.",
     wGo: "Start",
     back: "Back",
     tabChats: "Chats",
@@ -1677,11 +1679,11 @@ const T = {
     lockSet: "Passcode lock",
     lockOff: "Turn off passcode lock",
     lockEnter: "Enter your code",
-    lockNew: "Choose a 4-digit code",
+    lockNew: "Choose a code of 4 to 6 digits",
     lockAgain: "Repeat the code",
     lockBad: "Wrong code",
     lockMismatch: "The two codes differ",
-    lockWait: "Too many tries. Wait 30 seconds.",
+    lockWait: "Too many tries. Wait a while (the delay grows each time).",
     lockOk: "Unlock",
     searchPh: "Search for a friend",
     searchUser: "Search “{n}”",
@@ -1729,6 +1731,35 @@ const T = {
     stReplyPh: "Reply to status…",
     noBio: "No bio",
     aiSub: "AI assistant",
+    scamSet: "Scam alerts",
+    scamTitle: "Suspicious message",
+    scamAdvice: "Don't click, don't share any code and don't pay without checking.",
+    scamWin: "prize announcement",
+    scamCode: "request for a code or password",
+    scamAcct: "\"blocked\" or \"to verify\" account",
+    scamErr: "\"sent by mistake\"",
+    scamInv: "promise of easy money",
+    scamUrgent: "urgency pressure",
+    scamShort: "shortened link",
+    scamIp: "link with a numeric address",
+    scamTld: "link to a doubtful site",
+    scamBrand: "fake site imitating a brand",
+    scamIdn: "disguised link",
+    fileTitle: "Create a file (PDF, Word, Excel)",
+    filePh: "Describe the file: e.g. \"simple CV\", \"monthly budget\", \"leave request letter\"",
+    fileWarn: "Your description is sent to the AI service. Always check the content before using it: SenIA can be wrong.",
+    fileMake: "Create",
+    fileNote: "File ready. Read it before using it.",
+    fileDl: "Download",
+    fileErr: "SenIA could not build the file. Try a simpler description.",
+    imgTitle: "Create an image",
+    imgPh: "Describe the image: e.g. \"a baobab at sunset\"",
+    imgWarn: "The description is sent to a free image service (Pollinations). Don't include anything private. Quality varies and it can be slow.",
+    imgWait: "Creating (10 to 30 seconds)…",
+    imgDone: "Image ready.",
+    imgErr: "The image service is not responding. Try again later.",
+    imgOpen: "Open the image (to save it)",
+    imgAgain: "Another version",
     gcOn: "Group call in progress ({n})",
     gcJoin: "Join",
     gcFull: "The call is full (4 people maximum).",
@@ -2136,11 +2167,11 @@ const T = {
     lockSet: "Bloqueo con código",
     lockOff: "Desactivar el bloqueo",
     lockEnter: "Introduce tu código",
-    lockNew: "Elige un código de 4 dígitos",
+    lockNew: "Elige un código de 4 a 6 dígitos",
     lockAgain: "Repite el código",
     lockBad: "Código incorrecto",
     lockMismatch: "Los dos códigos son distintos",
-    lockWait: "Demasiados intentos. Espera 30 segundos.",
+    lockWait: "Demasiados intentos. Espera un momento (el plazo aumenta).",
     lockOk: "Desbloquear",
     searchPh: "Buscar a un amigo",
     searchUser: "Buscar «{n}»",
@@ -2364,11 +2395,11 @@ const T = {
     lockSet: "Bloqueio por código",
     lockOff: "Desativar o bloqueio",
     lockEnter: "Digite seu código",
-    lockNew: "Escolha um código de 4 dígitos",
+    lockNew: "Escolha um código de 4 a 6 dígitos",
     lockAgain: "Repita o código",
     lockBad: "Código incorreto",
     lockMismatch: "Os dois códigos são diferentes",
-    lockWait: "Tentativas demais. Espere 30 segundos.",
+    lockWait: "Tentativas demais. Espere um pouco (o prazo aumenta).",
     lockOk: "Desbloquear",
     searchPh: "Procurar um amigo",
     searchUser: "Procurar “{n}”",
@@ -2592,11 +2623,11 @@ const T = {
     lockSet: "قفل برمز",
     lockOff: "إيقاف القفل",
     lockEnter: "أدخل رمزك",
-    lockNew: "اختر رمزًا من 4 أرقام",
+    lockNew: "اختر رمزًا من 4 إلى 6 أرقام",
     lockAgain: "أعد إدخال الرمز",
     lockBad: "رمز خاطئ",
     lockMismatch: "الرمزان مختلفان",
-    lockWait: "محاولات كثيرة. انتظر 30 ثانية.",
+    lockWait: "محاولات كثيرة. انتظر قليلاً (تزداد المدة).",
     lockOk: "فتح",
     searchPh: "ابحث عن صديق",
     searchUser: "بحث عن «{n}»",
@@ -2773,7 +2804,7 @@ const T = {
     wS3: "Cherche un ami par son nom pour lui écrire, ou crée un groupe.",
     wNote: "SenMessage est gratuit. Tes messages sont gardés sur les serveurs de Google (Firebase) : ils ne sont pas chiffrés de bout en bout. N'envoie donc jamais de mot de passe ni de code secret.",
     wTip: "Astuce : change le thème dans Paramètres → Thème.",
-    wBy: "Créé par Zakaria et son équipe.",
+    wBy: "Créé par Zakaria et son assistant Pierre.",
     wGo: "Commencer",
     back: "Retour",
     tabChats: "Discussions",
@@ -2849,11 +2880,11 @@ const T = {
     lockSet: "Verrouillage par code",
     lockOff: "Désactiver le verrouillage",
     lockEnter: "Entre ton code",
-    lockNew: "Choisis un code de 4 chiffres",
+    lockNew: "Choisis un code de 4 à 6 chiffres",
     lockAgain: "Répète le code",
     lockBad: "Code incorrect",
     lockMismatch: "Les deux codes sont différents",
-    lockWait: "Trop d'essais. Attends 30 secondes.",
+    lockWait: "Trop d'essais. Attends un moment (le délai augmente à chaque fois).",
     lockOk: "Déverrouiller",
     searchPh: "Rechercher un ami",
     searchUser: "Chercher « {n} »",
@@ -2901,6 +2932,35 @@ const T = {
     stReplyPh: "Répondre au statut…",
     noBio: "Pas de bio",
     aiSub: "Assistant IA",
+    scamSet: "Alerte arnaques",
+    scamTitle: "Message suspect",
+    scamAdvice: "Ne clique pas, ne donne aucun code et ne paie rien sans vérifier.",
+    scamWin: "annonce de gain",
+    scamCode: "demande de code ou mot de passe",
+    scamAcct: "compte « bloqué » ou « à vérifier »",
+    scamErr: "« envoi par erreur »",
+    scamInv: "promesse de gains faciles",
+    scamUrgent: "pression d'urgence",
+    scamShort: "lien raccourci",
+    scamIp: "lien avec adresse numérique",
+    scamTld: "lien d'un site douteux",
+    scamBrand: "faux site imitant une marque",
+    scamIdn: "lien déguisé",
+    fileTitle: "Créer un fichier (PDF, Word, Excel)",
+    filePh: "Décris le fichier : ex. « CV simple », « budget mensuel », « lettre de demande de congé »",
+    fileWarn: "Ta description est envoyée au service d'IA. Vérifie toujours le contenu avant de l'utiliser : SenIA peut se tromper.",
+    fileMake: "Créer",
+    fileNote: "Fichier prêt. Relis-le avant de l'utiliser.",
+    fileDl: "Télécharger",
+    fileErr: "SenIA n'a pas réussi à fabriquer le fichier. Réessaie avec une description plus simple.",
+    imgTitle: "Créer une image",
+    imgPh: "Décris l'image : ex. « un baobab au coucher du soleil »",
+    imgWarn: "La description est envoyée à un service gratuit d'images (Pollinations). Ne mets rien de privé. La qualité varie et le service peut être lent.",
+    imgWait: "Création en cours (10 à 30 secondes)…",
+    imgDone: "Image prête.",
+    imgErr: "Le service d'images ne répond pas. Réessaie plus tard.",
+    imgOpen: "Ouvrir l'image (pour l'enregistrer)",
+    imgAgain: "Une autre version",
     gcOn: "Appel de groupe en cours ({n})",
     gcJoin: "Rejoindre",
     gcFull: "L'appel est complet (4 personnes maximum).",
@@ -3862,6 +3922,184 @@ async function openBizDir() {
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
 }
+/* ---------- Anti-arnaque (v7.2) ---------- */
+const SCAM_ON = () => lsGet("senmessage-scam", "1") !== "0";
+const SCAM_PH = [
+  [/(vous|tu) (avez|as) gagn[ée]|f[ée]licitations.{0,40}gagn|loterie|tirage au sort/i, "scamWin"],
+  [/(envoie|envoyez|donne|donnez|communiqu)\w*.{0,25}(code|otp|mot de passe|\bpin\b)|code (de v[ée]rification|re[cç]u par sms)/i, "scamCode"],
+  [/compte.{0,25}(bloqu|suspendu|ferm|d[ée]sactiv)|v[ée]rifi\w*.{0,15}(votre|ton) compte/i, "scamAcct"],
+  [/(transf[ée]r[ée]|envoy[ée]).{0,30}par erreur|renvoy\w*.{0,15}(l'|mon )?argent/i, "scamErr"],
+  [/investissement.{0,30}(garanti|s[ûu]r)|doubler? (votre|ton) argent|gagner.{0,12}\d.{0,20}(par jour|par semaine|par heure)/i, "scamInv"],
+  [/(urgent|imm[ée]diatement|dans les 24 ?h).{0,60}(cliqu|lien|payer|envoy)/i, "scamUrgent"]
+];
+const SCAM_OFFICIAL = ["wave.com", "orange.sn", "orange.com", "whatsapp.com", "facebook.com", "google.com", "paypal.com", "binance.com", "senelec.sn", "sonatel.sn", "free.sn", "wizall.com", "gouv.sn"];
+function scamReasons(text) {
+  const out = new Set(), tx = String(text || "").slice(0, 2000);
+  for (const [re, k] of SCAM_PH) if (re.test(tx)) out.add(k);
+  for (const u of tx.match(/\b(?:https?:\/\/|www\.)[^\s<>"']+/gi) || []) {
+    let h = ""; try { h = new URL(/^https?:/i.test(u) ? u : "http://" + u).hostname.toLowerCase(); } catch (e) { continue; }
+    if (/^(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|is\.gd|rebrand\.ly|shorturl\.at|ow\.ly)$/.test(h)) out.add("scamShort");
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) out.add("scamIp");
+    if (/\.(xyz|top|click|live|icu|buzz|work|gq|tk|ml|cf|ga|monster|cyou)$/.test(h)) out.add("scamTld");
+    if (h.includes("xn--")) out.add("scamIdn");
+    if (/(wave|orange|wizall|freemoney|senelec|sonatel|whatsapp|facebook|paypal|binance|google)/.test(h) && !SCAM_OFFICIAL.some((o) => h === o || h.endsWith("." + o))) out.add("scamBrand");
+  }
+  return [...out].slice(0, 3);
+}
+window.SenScam = scamReasons;
+/* ---------- Fichiers (PDF, Word, Excel) et images par SenIA (v7.2) ---------- */
+const enc = new TextEncoder();
+const crcT = (() => { const t0 = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t0[n] = c >>> 0; } return t0; })();
+function crc32(b) { let c = -1; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+function zipStore(files) {
+  const parts = [], cen = []; let off = 0;
+  const w = (n, f) => { const b = new Uint8Array(n), v = new DataView(b.buffer); f(v); return b; };
+  for (const f of files) {
+    const nm = enc.encode(f.name), cr = crc32(f.data), sz = f.data.length;
+    const lh = w(30, (v) => { v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true); v.setUint16(10, 0, true); v.setUint16(12, 33, true); v.setUint32(14, cr, true); v.setUint32(18, sz, true); v.setUint32(22, sz, true); v.setUint16(26, nm.length, true); v.setUint16(28, 0, true); });
+    parts.push(lh, nm, f.data);
+    cen.push(w(46, (v) => { v.setUint32(0, 0x02014b50, true); v.setUint16(4, 20, true); v.setUint16(6, 20, true); v.setUint16(8, 0x0800, true); v.setUint16(10, 0, true); v.setUint16(12, 0, true); v.setUint16(14, 33, true); v.setUint32(16, cr, true); v.setUint32(20, sz, true); v.setUint32(24, sz, true); v.setUint16(28, nm.length, true); v.setUint32(42, off, true); }), nm);
+    off += 30 + nm.length + sz;
+  }
+  const cs = cen.reduce((a, b) => a + b.length, 0);
+  const end = w(22, (v) => { v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, cs, true); v.setUint32(16, off, true); });
+  const all = [...parts, ...cen, end], out = new Uint8Array(all.reduce((a, b) => a + b.length, 0)); let p0 = 0;
+  for (const b of all) { out.set(b, p0); p0 += b.length; }
+  return out;
+}
+const xe = (x) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function docxBytes(title, blocks) {
+  const run = (txt, o) => '<w:r><w:rPr>' + (o.b ? "<w:b/>" : "") + (o.sz ? '<w:sz w:val="' + o.sz + '"/>' : "") + '</w:rPr><w:t xml:space="preserve">' + xe(txt) + "</w:t></w:r>";
+  const para = (txt, o) => "<w:p>" + (o.ind ? '<w:pPr><w:ind w:left="' + o.ind + '"/></w:pPr>' : "") + run(txt, o) + "</w:p>";
+  let body = para(title, { b: 1, sz: 40 });
+  for (const b of blocks) {
+    if (b.h) body += para(b.h, { b: 1, sz: 30 });
+    else if (b.p) body += para(b.p, { sz: 24 });
+    else if (Array.isArray(b.li)) for (const l of b.li) body += para("• " + l, { sz: 24, ind: 360 });
+  }
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  return zipStore([
+    { name: "[Content_Types].xml", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>') },
+    { name: "_rels/.rels", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>') },
+    { name: "word/document.xml", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + "><w:body>" + body + "<w:sectPr/></w:body></w:document>") }
+  ]);
+}
+const colName = (i) => { let n = "", x = i + 1; while (x > 0) { const r = (x - 1) % 26; n = String.fromCharCode(65 + r) + n; x = Math.floor((x - 1) / 26); } return n; };
+function xlsxBytes(sheets) {
+  const sh = sheets.slice(0, 5).map((s2, i) => ({ name: String(s2.name || "Feuille" + (i + 1)).replace(/[\\/?*\[\]:]/g, " ").slice(0, 28) || "Feuille" + (i + 1), rows: (s2.rows || []).slice(0, 300) }));
+  const sheetXml = (rows) => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + rows.map((r, ri) => '<row r="' + (ri + 1) + '">' + (Array.isArray(r) ? r : [r]).slice(0, 26).map((v, ci) => {
+    const ref = colName(ci) + (ri + 1);
+    if (typeof v === "number" && isFinite(v)) return '<c r="' + ref + '"><v>' + v + "</v></c>";
+    if (typeof v === "string" && /^=.{1,200}$/.test(v)) return '<c r="' + ref + '"><f>' + xe(v.slice(1)) + "</f></c>";
+    return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xe(v) + "</t></is></c>";
+  }).join("") + "</row>").join("") + "</sheetData></worksheet>";
+  const files = [
+    { name: "[Content_Types].xml", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + sh.map((_, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("") + "</Types>") },
+    { name: "_rels/.rels", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+    { name: "xl/workbook.xml", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sh.map((x, i) => '<sheet name="' + xe(x.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join("") + "</sheets></workbook>") },
+    { name: "xl/_rels/workbook.xml.rels", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sh.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join("") + "</Relationships>") }
+  ];
+  sh.forEach((x, i) => files.push({ name: "xl/worksheets/sheet" + (i + 1) + ".xml", data: enc.encode(sheetXml(x.rows)) }));
+  return zipStore(files);
+}
+function pdfBytes(title, blocks) {
+  const wa = (str) => { let o = ""; for (const ch of String(str)) { const c = ch.codePointAt(0); o += c === 0x20AC ? "\x80" : c === 0x2022 ? "\x95" : c === 0x2019 || c === 0x2018 ? "'" : c === 0x201C || c === 0x201D ? '"' : c === 0x2013 || c === 0x2014 ? "-" : c === 0x2026 ? "..." : c === 9 ? " " : c >= 32 && c < 256 ? ch : "?"; } return o; };
+  const esc = (x) => wa(x).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const wrap = (txt, n) => { const out = []; let cur = ""; for (const w of String(txt).split(/\s+/)) { if ((cur + " " + w).trim().length > n) { out.push(cur); cur = w; } else cur = (cur + " " + w).trim(); } if (cur) out.push(cur); return out.length ? out : [""]; };
+  const L = [{ t: title, s: 20, b: 1, g: 10 }];
+  for (const b of blocks) {
+    if (b.h) { L.push({ t: "", s: 6, g: 0 }); wrap(b.h, 60).forEach((l) => L.push({ t: l, s: 14, b: 1, g: 4 })); }
+    else if (b.p) wrap(b.p, 90).forEach((l) => L.push({ t: l, s: 11, g: 3 }));
+    else if (Array.isArray(b.li)) for (const li of b.li) wrap(li, 84).forEach((l, i) => L.push({ t: (i ? "   " : "\x95 ") + l, s: 11, g: 3 }));
+  }
+  const pages = []; let cur = [], y = 800;
+  for (const ln of L) { const h = ln.s + ln.g + 2; if (y - h < 50) { pages.push(cur); cur = []; y = 800; } y -= h; cur.push({ ...ln, y }); }
+  pages.push(cur);
+  const objs = [];
+  objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  const kids = [];
+  pages.forEach((pg, i) => {
+    const po = 5 + i * 2, co = po + 1; kids.push(po + " 0 R");
+    const cs = pg.map((l) => "BT /" + (l.b ? "F2" : "F1") + " " + l.s + " Tf 50 " + l.y + " Td (" + esc(l.t) + ") Tj ET").join("\n");
+    objs[po] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + co + " 0 R >>";
+    objs[co] = "<< /Length " + cs.length + " >>\nstream\n" + cs + "\nendstream";
+  });
+  objs[2] = "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + pages.length + " >>";
+  let out = "%PDF-1.4\n"; const offs = [];
+  for (let i = 1; i < objs.length; i++) { offs[i] = out.length; out += i + " 0 obj\n" + objs[i] + "\nendobj\n"; }
+  const xr = out.length;
+  out += "xref\n0 " + objs.length + "\n0000000000 65535 f \n" + offs.slice(1).map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("") + "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xr + "\n%%EOF";
+  const b = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) b[i] = out.charCodeAt(i) & 255;
+  return b;
+}
+window.SenFiles = { pdfBytes, docxBytes, xlsxBytes };
+function saveBytes(name, bytes, mime) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 6000);
+}
+const FILE_MIME = { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+const SYS_FILE_D = "Tu génères le contenu d'un document. Réponds UNIQUEMENT avec un JSON valide (pas de texte autour, pas de markdown) au format {\"title\":\"...\",\"blocks\":[{\"h\":\"titre de section\"},{\"p\":\"paragraphe\"},{\"li\":[\"puce 1\",\"puce 2\"]}]}. Langue : celle de la demande. Maximum 40 blocs, texte clair et utile. N'invente pas de faits précis (chiffres, noms, adresses) : si tu ne sais pas, écris un exemple clairement marqué « à compléter ».";
+const SYS_FILE_X = "Tu génères un tableur. Réponds UNIQUEMENT avec un JSON valide (pas de texte autour, pas de markdown) au format {\"title\":\"...\",\"sheets\":[{\"name\":\"Feuille1\",\"rows\":[[\"En-tête A\",\"En-tête B\"],[\"texte\",12]]}]}. Les nombres doivent être de vrais nombres JSON. Tu peux mettre des formules en texte commençant par = (ex : \"=SUM(B2:B10)\"). Maximum 100 lignes, 8 colonnes. Langue : celle de la demande. Pas de faits inventés : utilise des exemples à compléter.";
+function parseJsonLoose(raw) { const a = raw.indexOf("{"), z = raw.lastIndexOf("}"); if (a < 0 || z <= a) throw new Error("json"); return JSON.parse(raw.slice(a, z + 1)); }
+async function aiMakeFile(type, desc) {
+  showAiWait("📄 " + t("fileTitle"));
+  try {
+    const raw = await aiOnce(type === "xlsx" ? SYS_FILE_X : SYS_FILE_D, desc);
+    const j = parseJsonLoose(raw);
+    const title = String(j.title || desc).slice(0, 80);
+    let bytes;
+    if (type === "xlsx") { if (!Array.isArray(j.sheets) || !j.sheets.length) throw new Error("json"); bytes = xlsxBytes(j.sheets); }
+    else { if (!Array.isArray(j.blocks)) throw new Error("json"); const bl = j.blocks.slice(0, 40); bytes = type === "pdf" ? pdfBytes(title, bl) : docxBytes(title, bl); }
+    const name = (title.replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 40) || "document") + "." + type;
+    const box = $("sheetBox"); box.replaceChildren();
+    const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "✅ " + name; box.append(h);
+    const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("fileNote"); box.append(n);
+    sheetBtn(box, "⬇ " + t("fileDl"), () => saveBytes(name, bytes, FILE_MIME[type]), "", true);
+    sheetBtn(box, t("cancel"), () => {});
+    $("sheet").hidden = false;
+  } catch (e) { showAiResult("📄 " + t("fileTitle"), t("fileErr")); }
+}
+function openAiFile() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "📄 " + t("fileTitle"); box.append(h);
+  let type = "pdf";
+  const kr = document.createElement("div"); kr.className = "av-row"; const kb = [];
+  for (const [v, l] of [["pdf", "📕 PDF"], ["docx", "📘 Word"], ["xlsx", "📗 Excel"]]) { const b = document.createElement("button"); b.type = "button"; b.className = "txt" + (v === type ? " sel" : ""); b.textContent = l; b.addEventListener("click", () => { type = v; kb.forEach((x) => x.b.classList.toggle("sel", x.v === type)); }); kb.push({ b, v }); kr.append(b); }
+  box.append(kr);
+  const inp = document.createElement("textarea"); inp.className = "sheet-input"; inp.rows = 3; inp.maxLength = 500; inp.placeholder = t("filePh"); box.append(inp);
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("fileWarn"); box.append(n);
+  sheetBtn(box, "✨ " + t("fileMake"), () => { const d = inp.value.trim(); if (d) aiMakeFile(type, d); }, "", true);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
+async function aiMakeImage(desc) {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🖼 " + t("imgTitle"); box.append(h);
+  const st = document.createElement("div"); st.className = "sheet-note"; st.textContent = "⏳ " + t("imgWait"); box.append(st);
+  $("sheet").hidden = false;
+  let en = desc;
+  try { const r = await aiOnce("Traduis en anglais cette description d'image et améliore-la légèrement pour un générateur d'images. Réponds uniquement avec le texte anglais, sans guillemets.", desc); if (r) en = r.slice(0, 300); } catch (e) {}
+  const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(en) + "?width=768&height=768&nologo=true&seed=" + Math.floor(Math.random() * 1e6);
+  const im = document.createElement("img"); im.className = "img-gen"; im.alt = desc;
+  im.addEventListener("load", () => { st.textContent = "✅ " + t("imgDone"); });
+  im.addEventListener("error", () => { st.textContent = "⚠ " + t("imgErr"); });
+  im.src = url; box.insertBefore(im, st);
+  sheetBtn(box, "🔗 " + t("imgOpen"), () => { window.open(url, "_blank"); }, "", true);
+  sheetBtn(box, "🔄 " + t("imgAgain"), () => aiMakeImage(desc), "", true);
+  sheetBtn(box, t("cancel"), () => {});
+}
+function openAiImage() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🖼 " + t("imgTitle"); box.append(h);
+  const inp = document.createElement("textarea"); inp.className = "sheet-input"; inp.rows = 3; inp.maxLength = 300; inp.placeholder = t("imgPh"); box.append(inp);
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("imgWarn"); box.append(n);
+  sheetBtn(box, "✨ " + t("fileMake"), () => { const d = inp.value.trim(); if (d) aiMakeImage(d); }, "", true);
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
 function openProfile() {
   const box = $("sheetBox");
   box.replaceChildren();
@@ -4739,7 +4977,7 @@ async function aiCall(onChunk, over) {
   const hist = over ? over.hist : aiHist.filter((m) => !m.e).slice(-16);
   const contents = hist.map((m, i) => ({ role: m.r, parts: [{ text: (m.img && i !== hist.length - 1 ? "[photo] " : "") + (m.t || (m.img ? t("aiPhotoQ") : "")) }], img: m.img && i === hist.length - 1 ? m.img : undefined }));
   while (contents.length && contents[0].role !== "user") contents.shift();
-  const sys = over ? over.sys : "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra() + WOLOF_HELP + aiStyleText() + aiLearnText();
+  const sys = over ? over.sys : "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son assistant Pierre, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son assistant Pierre ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra() + WOLOF_HELP + aiStyleText() + aiLearnText();
   if (aiCfg.provider === "openai") return aiCallOpenAI(contents, sys, onChunk);
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents.map((c) => ({ role: c.role, parts: c.img ? [...c.parts, { inlineData: { mimeType: "image/jpeg", data: c.img.split(",")[1] } }] : c.parts })) });
   let lastErr = new Error("x");
@@ -4862,6 +5100,8 @@ function openAiCard() {
   const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("aiSub");
   box.append(h, n);
   sheetBtn(box, "🎓 " + t("learnTitle"), openAiLearn, "", true);
+  sheetBtn(box, "📄 " + t("fileTitle"), openAiFile, "", true);
+  sheetBtn(box, "🖼 " + t("imgTitle"), openAiImage, "", true);
   sheetBtn(box, t("aiClear"), () => { aiHist = []; aiSave(); aiOpen(); }, "danger");
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
@@ -5133,6 +5373,10 @@ function rerenderMsgs() {
         } else tx.textContent = m.text;
       } else tx.textContent = m.text;
       el.append(tx);
+      if (m.from !== profile.uid && current && current.kind !== "ai" && SCAM_ON()) {
+        const why = scamReasons(m.text);
+        if (why.length) { const w = document.createElement("div"); w.className = "scamw"; w.textContent = "⚠️ " + t("scamTitle") + " : " + why.map((k) => t(k)).join(" · ") + ". " + t("scamAdvice"); el.append(w); }
+      }
     }
     if (m.acts && m.acts.length && m.id && m.id[0] === "a") {
       const bx = document.createElement("div");
@@ -6184,8 +6428,11 @@ function openSettings(page) {
     sheetBtn(box, "📝 " + t("noteTitle"), openNotes, "", true);
     sheetBtn(box, "⏰ " + t("schedList") + " (" + schedLoad().length + ")", openSchedList, "", true);
     sheetBtn(box, "📣 " + t("bcTitle"), openBroadcast, "", true);
+    sheetBtn(box, "🛡 " + t("scamSet") + " : " + (SCAM_ON() ? t("privOn") : t("privOff")), () => { lsSet("senmessage-scam", SCAM_ON() ? "0" : "1"); openSettings("chat"); if (current && current.kind !== "ai") rerenderMsgs(); }, "", true);
   } else if (page === "ai") {
     sheetBtn(box, "🎓 " + t("learnTitle"), openAiLearn, "", true);
+    sheetBtn(box, "📄 " + t("fileTitle"), openAiFile, "", true);
+    sheetBtn(box, "🖼 " + t("imgTitle"), openAiImage, "", true);
     sheetBtn(box, "🤖 " + t("stlTitle"), openAiStyle, "", true);
     sheetBtn(box, "✨ " + t("fixAuto") + " : " + (autoFixOn() ? t("privOn") : t("privOff")), () => { lsSet("senmessage-autofix", autoFixOn() ? "0" : "1"); openSettings("ai"); }, "", true);
   } else if (page === "app") {
@@ -6219,7 +6466,10 @@ async function pinHash(pin, salt) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pin));
   return Array.from(new Uint8Array(h), (x) => x.toString(16).padStart(2, "0")).join("");
 }
-let lockMode = "", lockFirst = "", lockFails = 0, lockUntil = 0, hiddenAt = 0;
+let lockMode = "", lockFirst = "", lockFails = 0, lockUntil = 0, hiddenAt = 0, lockLevel = 0;
+const lockFKey = () => "senmessage-lockf-" + (profile ? profile.uid : "");
+function lockLoadFails() { try { const o = JSON.parse(localStorage.getItem(lockFKey()) || "{}"); lockUntil = Math.max(lockUntil, +o.until || 0); lockLevel = Math.max(lockLevel, +o.level || 0); } catch (e) {} }
+function lockSaveFails() { try { localStorage.setItem(lockFKey(), JSON.stringify({ until: lockUntil, level: lockLevel })); } catch (e) {} }
 function lockShow(mode) {
   lockMode = mode; lockFirst = "";
   $("lockTitle").textContent = t(mode === "set" ? "lockNew" : "lockEnter");
@@ -6234,7 +6484,7 @@ $("lockForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const pin = $("lockIn").value.trim();
   const fail = (k) => { $("lockErr").textContent = t(k); $("lockErr").hidden = false; $("lockIn").value = ""; };
-  if (!/^\d{4}$/.test(pin)) { fail(lockMode === "set" || lockMode === "set2" ? "lockNew" : "lockBad"); return; }
+  if (!/^\d{4,6}$/.test(pin)) { fail(lockMode === "set" || lockMode === "set2" ? "lockNew" : "lockBad"); return; }
   if (lockMode === "set") {
     lockFirst = pin; lockMode = "set2";
     $("lockTitle").textContent = t("lockAgain");
@@ -6248,15 +6498,16 @@ $("lockForm").addEventListener("submit", async (e) => {
     $("lock").hidden = true;
     return;
   }
+  lockLoadFails();
   if (Date.now() < lockUntil) { fail("lockWait"); return; }
   const d = lockData();
   if (d && (await pinHash(pin, d.salt)) === d.hash) {
-    lockFails = 0;
+    lockFails = 0; lockLevel = 0; lockUntil = 0; lockSaveFails();
     if (lockMode === "disable") { try { localStorage.removeItem(lockKey()); } catch (e3) {} }
     $("lock").hidden = true;
     return;
   }
-  if (++lockFails >= 5) { lockFails = 0; lockUntil = Date.now() + 30000; fail("lockWait"); return; }
+  if (++lockFails >= 5) { lockFails = 0; lockLevel = Math.min(lockLevel + 1, 3); lockUntil = Date.now() + [30, 120, 600][lockLevel - 1] * 1000; lockSaveFails(); fail("lockWait"); return; }
   fail("lockBad");
 });
 
