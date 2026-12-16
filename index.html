@@ -1020,6 +1020,36 @@
   #emojiGrid button:active { background: var(--bg); }
   :root .msg.sticker, :root[data-theme] .msg.sticker { background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .msg.sticker .t { font-size: 72px; line-height: 1.1; display: block; }
+
+  /* ---------- Animations réglables (v6.9) ---------- */
+  :root[data-anim="off"] *, :root[data-anim="off"] *::before, :root[data-anim="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  :root[data-anim="slow"] :is(#main,#side,#sheet,#sheetBox,#stBox,#callView,#stView,#viewer,#msgs,#lock,.msg,.row,.tab,button,#tabbar,#composer) { animation-duration: .8s !important; transition-duration: .6s !important; }
+  :root[data-anim="fast"] :is(#main,#side,#sheet,#sheetBox,#stBox,#callView,#stView,#viewer,#msgs,#lock,.msg,.row,.tab,button,#tabbar,#composer) { animation-duration: .08s !important; transition-duration: .06s !important; }
+  @keyframes springIn { 0% { transform: translateY(18px) scale(.86); opacity: 0; } 60% { transform: translateY(-4px) scale(1.04); opacity: 1; } 100% { transform: none; opacity: 1; } }
+  @keyframes bounceTab { 0%, 100% { transform: none; } 40% { transform: translateY(-4px) scale(1.12); } }
+  :root[data-anim="rich"] .msg { animation: springIn .42s cubic-bezier(.34,1.56,.64,1); }
+  :root[data-anim="rich"] #sheet:not([hidden]) #sheetBox { animation: springIn .4s cubic-bezier(.34,1.56,.64,1) !important; }
+  :root[data-anim="rich"] .tab:active { animation: bounceTab .35s; }
+  :root[data-anim="rich"] button, :root[data-anim="rich"] .row, :root[data-anim="rich"] .avatar { transition: transform .25s cubic-bezier(.34,1.56,.64,1), background-color .2s; }
+  :root[data-anim="rich"] button:active, :root[data-anim="rich"] .row:active { transform: scale(.92); }
+  :root[data-anim="rich"] .row:hover { transform: translateX(3px); }
+  :root[data-anim="rich"] #send:active { transform: scale(.85) rotate(-12deg); }
+  :root[data-anim="rich"] .avatar:hover { transform: scale(1.1); }
+  .poll-st { display: grid; gap: 6px; margin: 10px 0; text-align: left; }
+  .poll-st b { font-size: 1.05em; }
+  .poll-st button { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, rgba(255,255,255,.25)); background: rgba(255,255,255,.1); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .poll-st button.sel { outline: 2px solid var(--accent, #4da3ff); }
+  .poll-st small { opacity: .75; }
+  #stPollBox { display: grid; gap: 6px; }
+  .av-prev { display: grid; place-items: center; padding: 6px; }
+  .av-prev svg { width: 150px; height: 150px; border-radius: 50%; }
+  .av-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 8px 6px; }
+  .av-row button { min-width: 38px; height: 38px; border-radius: 50%; border: 2px solid transparent; padding: 0 8px; cursor: pointer; font: inherit; }
+  .av-row button.sel { border-color: var(--accent, #4da3ff); }
+  .av-row button.txt { border-radius: 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: inherit; }
+  .av-row button.txt.sel { border: 2px solid var(--accent, #4da3ff); }
+  .learn-bar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-size: .85em; background: rgba(120,120,255,.18); }
+  .learn-bar button { margin-left: auto; border: 0; border-radius: 8px; padding: 4px 8px; cursor: pointer; font: inherit; }
 </style>
 </head>
 <body>
@@ -1195,6 +1225,12 @@
     <video id="stVidPrev" muted playsinline controls hidden></video>
     <button class="ghost" id="stVidPick" type="button"></button>
     <button class="ghost" id="stPick" type="button" data-i18n="attach"></button>
+    <button class="ghost" id="stPollBtn" type="button"></button>
+    <div id="stPollBox" hidden>
+      <input class="field" id="stPollQ" maxlength="80" autocomplete="off">
+      <input class="field stpo" maxlength="30" autocomplete="off"><input class="field stpo" maxlength="30" autocomplete="off">
+      <input class="field stpo" maxlength="30" autocomplete="off"><input class="field stpo" maxlength="30" autocomplete="off">
+    </div>
     <p class="hint" id="stErr" hidden></p>
     <div class="st-actions">
       <button class="ghost" id="stCancel" type="button" data-i18n="cancel"></button>
@@ -1661,6 +1697,57 @@ const T = {
     stReplyPh: "Reply to status…",
     noBio: "No bio",
     aiSub: "AI assistant",
+    animLabel: "Animations",
+    animOff: "None",
+    animSlow: "Slow",
+    animNormal: "Normal",
+    animFast: "Fast",
+    animRich: "Rich (more effects)",
+    learnTitle: "Learning mode",
+    learnNote: "SenIA becomes your teacher: a short lesson, an exercise, then feedback. Say \"stop\" to end.",
+    learnOn: "Mode on: {n}. Pick another topic to change.",
+    learnBeg: "Beginner",
+    learnMid: "Intermediate",
+    learnT_app: "Learn SenMessage",
+    learnT_wo: "Basic Wolof",
+    learnT_fr: "French",
+    learnT_en: "English",
+    learnT_math: "Math",
+    learnT_code: "Programming and building apps",
+    learnT_cult: "General knowledge",
+    learnOtherPh: "Or type your topic…",
+    learnStart: "Start",
+    learnOff: "Stop learning mode",
+    learnGo: "Start guided learning mode on: {n}. Step 1.",
+    pollBtn: "Poll",
+    pollQ: "Your question",
+    pollOpt: "Choice {n}",
+    pollMin: "A poll needs a question and at least 2 choices.",
+    pollVote: "Tap a choice to vote.",
+    pollVoted: "Vote saved",
+    pollOwner: "Results show here (only you can see them).",
+    avTitle: "Create my avatar",
+    avBg: "Background",
+    avSkin: "Skin",
+    avStyle: "Hair style",
+    avHair: "Hair colour",
+    avFace: "Expression",
+    avExtra: "Accessory",
+    avUse: "Use as my photo",
+    av_none: "None",
+    av_short: "Short",
+    av_afro: "Afro",
+    av_long: "Long",
+    av_bun: "Bun",
+    av_scarf: "Scarf",
+    av_smile: "Smile",
+    av_grin: "Big smile",
+    av_calm: "Calm",
+    av_wow: "Surprised",
+    av_glasses: "Glasses",
+    av_shades: "Sunglasses",
+    av_cap: "Cap",
+    av_earring: "Earrings",
     hdLoad: "Load HD video",
     hdLoading: "Loading…",
     hdFail: "Failed, tap to retry",
@@ -2723,6 +2810,57 @@ const T = {
     stReplyPh: "Répondre au statut…",
     noBio: "Pas de bio",
     aiSub: "Assistant IA",
+    animLabel: "Animations",
+    animOff: "Aucune",
+    animSlow: "Lentes",
+    animNormal: "Normales",
+    animFast: "Rapides",
+    animRich: "Riches (plus d'effets)",
+    learnTitle: "Mode apprentissage",
+    learnNote: "SenIA devient ton professeur : une petite leçon, un exercice, puis il corrige. Dis « stop » pour arrêter.",
+    learnOn: "Mode actif : {n}. Choisis un autre sujet pour changer.",
+    learnBeg: "Débutant",
+    learnMid: "Intermédiaire",
+    learnT_app: "Apprendre SenMessage",
+    learnT_wo: "Wolof de base",
+    learnT_fr: "Français",
+    learnT_en: "Anglais",
+    learnT_math: "Maths",
+    learnT_code: "Programmation et création d'apps",
+    learnT_cult: "Culture générale",
+    learnOtherPh: "Ou écris ton sujet…",
+    learnStart: "Commencer",
+    learnOff: "Arrêter le mode apprentissage",
+    learnGo: "Commence le mode apprentissage guidé sur : {n}. Étape 1.",
+    pollBtn: "Sondage",
+    pollQ: "Ta question",
+    pollOpt: "Choix {n}",
+    pollMin: "Un sondage a besoin d'une question et d'au moins 2 choix.",
+    pollVote: "Touche un choix pour voter.",
+    pollVoted: "Vote enregistré",
+    pollOwner: "Les résultats s'affichent ici (visibles seulement par toi).",
+    avTitle: "Créer mon avatar",
+    avBg: "Fond",
+    avSkin: "Peau",
+    avStyle: "Coiffure",
+    avHair: "Couleur des cheveux",
+    avFace: "Expression",
+    avExtra: "Accessoire",
+    avUse: "Utiliser comme photo",
+    av_none: "Aucun",
+    av_short: "Courts",
+    av_afro: "Afro",
+    av_long: "Longs",
+    av_bun: "Chignon",
+    av_scarf: "Foulard",
+    av_smile: "Sourire",
+    av_grin: "Grand sourire",
+    av_calm: "Calme",
+    av_wow: "Surpris",
+    av_glasses: "Lunettes",
+    av_shades: "Solaires",
+    av_cap: "Casquette",
+    av_earring: "Boucles",
     hdLoad: "Charger la vidéo HD",
     hdLoading: "Chargement…",
     hdFail: "Échec, touchez pour réessayer",
@@ -3407,6 +3545,66 @@ function sheetBtn(box, label, fn, cls, keep) {
   box.append(b);
   return b;
 }
+const AV = { bg: ["#4da3ff", "#7c3aed", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#14b8a6", "#475569"], skin: ["#f6d5b8", "#e0ac84", "#c68642", "#8d5524", "#5a3a22", "#3b2416"], hair: ["#111111", "#3b2416", "#7a4a21", "#b8860b", "#c0c0c0", "#7c3aed", "#ef4444"], styles: ["none", "short", "afro", "long", "bun", "scarf"], faces: ["smile", "grin", "calm", "wow"], extras: ["none", "glasses", "shades", "cap", "earring"] };
+function avatarSvg(o) {
+  const skin = o.skin, hc = o.hair, bg = o.bg;
+  let hairBack = "", hairFront = "";
+  if (o.style === "afro") { hairBack = `<circle cx="50" cy="38" r="30" fill="${hc}"/>`; hairFront = `<path d="M26 40 Q50 18 74 40 Q70 30 50 28 Q30 30 26 40Z" fill="${hc}"/>`; }
+  else if (o.style === "short") hairFront = `<path d="M27 42 Q28 18 50 18 Q72 18 73 42 Q66 30 50 30 Q34 30 27 42Z" fill="${hc}"/>`;
+  else if (o.style === "long") { hairBack = `<path d="M24 44 Q22 16 50 16 Q78 16 76 44 L78 78 L22 78Z" fill="${hc}"/>`; hairFront = `<path d="M27 44 Q30 24 50 24 Q70 24 73 44 Q62 32 50 32 Q38 32 27 44Z" fill="${hc}"/>`; }
+  else if (o.style === "bun") { hairBack = `<circle cx="50" cy="12" r="9" fill="${hc}"/>`; hairFront = `<path d="M27 42 Q28 18 50 18 Q72 18 73 42 Q66 30 50 30 Q34 30 27 42Z" fill="${hc}"/>`; }
+  else if (o.style === "scarf") { hairBack = `<path d="M20 50 Q18 12 50 12 Q82 12 80 50 L82 84 L18 84Z" fill="${hc}"/>`; hairFront = `<path d="M30 44 Q32 28 50 28 Q68 28 70 44 Q60 36 50 36 Q40 36 30 44Z" fill="${hc}" opacity=".9"/>`; }
+  let eyes = `<circle cx="40" cy="46" r="2.8" fill="#111"/><circle cx="60" cy="46" r="2.8" fill="#111"/>`;
+  if (o.face === "grin" || o.face === "smile") eyes = `<path d="M36 47 Q40 43 44 47" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M56 47 Q60 43 64 47" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  const mouth = { smile: `<path d="M42 58 Q50 65 58 58" stroke="#7a2b2b" stroke-width="2.6" fill="none" stroke-linecap="round"/>`, grin: `<path d="M40 57 Q50 70 60 57Z" fill="#fff" stroke="#7a2b2b" stroke-width="2"/>`, calm: `<path d="M44 60 L56 60" stroke="#7a2b2b" stroke-width="2.6" stroke-linecap="round"/>`, wow: `<ellipse cx="50" cy="60" rx="4" ry="5" fill="#7a2b2b"/>` }[o.face] || "";
+  let extra = "";
+  if (o.extra === "glasses") extra = `<circle cx="40" cy="46" r="7" fill="none" stroke="#222" stroke-width="2"/><circle cx="60" cy="46" r="7" fill="none" stroke="#222" stroke-width="2"/><path d="M47 46 L53 46" stroke="#222" stroke-width="2"/>`;
+  else if (o.extra === "shades") extra = `<path d="M31 42 H69 V48 Q69 54 62 54 H57 Q52 54 52 48 H48 Q48 54 43 54 H38 Q31 54 31 48Z" fill="#111"/>`;
+  else if (o.extra === "cap") extra = `<path d="M26 36 Q50 8 74 36Z" fill="#e11d48"/><rect x="22" y="34" width="40" height="5" rx="2.5" fill="#be123c"/>`;
+  else if (o.extra === "earring") extra = `<circle cx="25" cy="54" r="3" fill="#f59e0b"/><circle cx="75" cy="54" r="3" fill="#f59e0b"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="160" height="160"><rect width="100" height="100" fill="${bg}"/>${hairBack}<path d="M18 100 Q20 76 50 74 Q80 76 82 100Z" fill="#fff" opacity=".9"/><rect x="43" y="62" width="14" height="14" rx="5" fill="${skin}"/><ellipse cx="50" cy="46" rx="24" ry="27" fill="${skin}"/>${hairFront}${eyes}${mouth}${extra}</svg>`;
+}
+function svgToPng(svg) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => { const c = document.createElement("canvas"); c.width = 160; c.height = 160; c.getContext("2d").drawImage(im, 0, 0, 160, 160); res(c.toDataURL("image/png")); };
+    im.onerror = () => rej(new Error("svg"));
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+function openAvatarMaker() {
+  const o = { bg: AV.bg[0], skin: AV.skin[1], hair: AV.hair[0], style: "short", face: "smile", extra: "none" };
+  try { Object.assign(o, JSON.parse(localStorage.getItem("senmessage-avatar") || "{}")); } catch (e) {}
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🧑‍🎨 " + t("avTitle"); box.append(h);
+  const prev = document.createElement("div"); prev.className = "av-prev"; box.append(prev);
+  const draw = () => { prev.innerHTML = avatarSvg(o); };
+  const row = (label, key, list, colors) => {
+    const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = label; box.append(n);
+    const r = document.createElement("div"); r.className = "av-row";
+    list.forEach((v) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.v = v;
+      if (colors) b.style.background = v; else { b.className = "txt"; b.textContent = t("av_" + v); }
+      if (o[key] === v) b.classList.add("sel");
+      b.setAttribute("aria-label", v);
+      b.addEventListener("click", () => { o[key] = v; r.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x.dataset.v === v)); draw(); });
+      r.append(b);
+    });
+    box.append(r);
+  };
+  row(t("avBg"), "bg", AV.bg, true); row(t("avSkin"), "skin", AV.skin, true); row(t("avStyle"), "style", AV.styles); row(t("avHair"), "hair", AV.hair, true); row(t("avFace"), "face", AV.faces); row(t("avExtra"), "extra", AV.extras);
+  draw();
+  sheetBtn(box, "✓ " + t("avUse"), async () => {
+    try {
+      const png = await svgToPng(avatarSvg(o));
+      lsSet("senmessage-avatar", JSON.stringify(o));
+      await setDoc(doc(db, "users", profile.uid), { photo: png }, { merge: true });
+      profile.photo = png; setAvatar($("meAvatar"), profile.name, png, false); toast("✓"); openProfile();
+    } catch (e) { showErr(t("sendErr")); }
+  }, "", true);
+  sheetBtn(box, "‹ " + t("setBack"), () => openProfile());
+  $("sheet").hidden = false;
+}
 function openProfile() {
   const box = $("sheetBox");
   box.replaceChildren();
@@ -3420,6 +3618,7 @@ function openProfile() {
   bio.className = "sheet-input"; bio.maxLength = 80; bio.value = profile.bio || ""; bio.placeholder = t("pfBio");
   box.append(h, wrap);
   sheetBtn(box, "📷 " + t("pfPhoto"), () => $("profFile").click(), "", true);
+  sheetBtn(box, "🧑‍🎨 " + t("avTitle"), openAvatarMaker, "", true);
   box.append(bio);
   $("profFile").onchange = async () => {
     const f = $("profFile").files[0];
@@ -3888,6 +4087,41 @@ function aiStyleText() {
   if (st.lang === "fr") p.push("réponds toujours en français"); else if (st.lang === "wo") p.push("réponds en wolof autant que possible (avec la version française si tu hésites)"); else if (st.lang === "en") p.push("réponds toujours en anglais");
   return p.length ? " STYLE DEMANDÉ PAR L'UTILISATEUR : " + p.join(", ") + "." : "";
 }
+const aiLearnKey = () => "senmessage-ai-learn-" + (profile ? profile.uid : "");
+function aiLearnGet() { try { const o = JSON.parse(localStorage.getItem(aiLearnKey()) || "null"); return o && o.topic ? o : null; } catch (e) { return null; } }
+function aiLearnText() {
+  const l = aiLearnGet(); if (!l) return "";
+  return " MODE APPRENTISSAGE GUIDÉ ACTIF — sujet : « " + String(l.topic).slice(0, 80) + " », niveau : " + (l.level === "mid" ? "intermédiaire" : "débutant") + ". Règles : tu es un professeur patient. Enseigne par petites étapes numérotées (Étape 1, Étape 2…). À chaque réponse : 1) une mini-leçon de 60 à 100 mots maximum avec un exemple concret, 2) UN seul exercice ou question, 3) tu t'arrêtes et tu attends la réponse. Quand la personne répond : dis clairement si c'est juste ou non, corrige avec bienveillance en une ou deux phrases, puis passe à l'étape suivante (un peu plus difficile si réussi, reformulée plus simplement si raté). Toutes les 5 étapes, fais un court récapitulatif et félicite. Si la personne dit « stop » ou « pause », arrête le mode et propose de reprendre plus tard. Pas d'actions @@ pendant les leçons sauf si on te le demande. Si le sujet est SenMessage : guide la personne dans l'application réelle (onglets Discussions/Statuts/Shorts, glisser pour changer d'onglet, Paramètres, SenIA, thèmes, favoris, notes, diffusion, sondages, messages programmés), en lui demandant d'essayer chaque chose et de te dire ce qu'elle voit ; n'invente aucune fonction. Si tu n'es pas sûr d'un fait, dis-le.";
+}
+const LEARN_TOPICS = [["app", "📱", "learnT_app", "utiliser l'application SenMessage"], ["wo", "🇸🇳", "learnT_wo", "le wolof de base (salutations, vie quotidienne)"], ["fr", "✍️", "learnT_fr", "le français (grammaire, orthographe, expression)"], ["en", "🇬🇧", "learnT_en", "l'anglais pour débutants"], ["math", "➗", "learnT_math", "les mathématiques"], ["code", "💻", "learnT_code", "la programmation et la création d'applications"], ["cult", "🌍", "learnT_cult", "la culture générale"]];
+function aiLearnStart(topic, level) {
+  lsSet(aiLearnKey(), JSON.stringify({ topic, level, ts: Date.now() }));
+  $("sheet").hidden = true;
+  const go = () => askAI(t("learnGo", { n: topic }));
+  if (current && current.kind === "ai") go();
+  else { setTab("chats"); openChat({ id: "ai", kind: "ai", title: "SenIA", photo: "" }); setTimeout(go, 150); }
+}
+function openAiLearn() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🎓 " + t("learnTitle"); box.append(h);
+  const cur = aiLearnGet();
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = cur ? t("learnOn", { n: cur.topic }) : t("learnNote"); box.append(n);
+  let level = "beg";
+  const lv = document.createElement("div"); lv.className = "av-row";
+  const lb = [];
+  for (const [v, nm] of [["beg", t("learnBeg")], ["mid", t("learnMid")]]) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "txt" + (v === level ? " sel" : ""); b.textContent = nm;
+    b.addEventListener("click", () => { level = v; lb.forEach((x) => x.b.classList.toggle("sel", x.v === level)); });
+    lb.push({ b, v }); lv.append(b);
+  }
+  box.append(lv);
+  for (const [id, ic, key, label] of LEARN_TOPICS) sheetBtn(box, ic + " " + t(key), () => aiLearnStart(label, level), "", true);
+  const inp = document.createElement("input"); inp.className = "sheet-input"; inp.maxLength = 60; inp.placeholder = t("learnOtherPh"); box.append(inp);
+  sheetBtn(box, "▶ " + t("learnStart"), () => { const v = inp.value.trim(); if (v) aiLearnStart(v, level); }, "", true);
+  if (cur) sheetBtn(box, "⏹ " + t("learnOff"), () => { try { localStorage.removeItem(aiLearnKey()); } catch (e) {} toast("✓"); if (current && current.kind === "ai") aiRender(); }, "danger");
+  sheetBtn(box, t("cancel"), () => {});
+  $("sheet").hidden = false;
+}
 function openAiStyle() {
   const box = $("sheetBox"); box.replaceChildren();
   const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🤖 " + t("stlTitle"); box.append(h);
@@ -4228,7 +4462,7 @@ async function aiCall(onChunk, over) {
   const hist = over ? over.hist : aiHist.filter((m) => !m.e).slice(-16);
   const contents = hist.map((m, i) => ({ role: m.r, parts: [{ text: (m.img && i !== hist.length - 1 ? "[photo] " : "") + (m.t || (m.img ? t("aiPhotoQ") : "")) }], img: m.img && i === hist.length - 1 ? m.img : undefined }));
   while (contents.length && contents[0].role !== "user") contents.shift();
-  const sys = over ? over.sys : "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra() + WOLOF_HELP + aiStyleText();
+  const sys = over ? over.sys : "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son équipe, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son équipe ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra() + WOLOF_HELP + aiStyleText() + aiLearnText();
   if (aiCfg.provider === "openai") return aiCallOpenAI(contents, sys, onChunk);
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents.map((c) => ({ role: c.role, parts: c.img ? [...c.parts, { inlineData: { mimeType: "image/jpeg", data: c.img.split(",")[1] } }] : c.parts })) });
   let lastErr = new Error("x");
@@ -4350,6 +4584,7 @@ function openAiCard() {
   const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "SenIA 🤖";
   const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("aiSub");
   box.append(h, n);
+  sheetBtn(box, "🎓 " + t("learnTitle"), openAiLearn, "", true);
   sheetBtn(box, t("aiClear"), () => { aiHist = []; aiSave(); aiOpen(); }, "danger");
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
@@ -5295,6 +5530,8 @@ const WALLS = {
 };
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+function applyAnim() { const v = lsGet("senmessage-anim", "normal"); if (v === "normal") document.documentElement.removeAttribute("data-anim"); else document.documentElement.setAttribute("data-anim", v); }
+applyAnim();
 function getGlass() { const n = parseInt(lsGet("senmessage-glass", "55"), 10); return n >= 0 && n <= 100 ? n : 55; }
 function applyIce() {
   const r = document.documentElement.style;
@@ -5545,6 +5782,10 @@ function openSettings(page) {
   mk("");
   ACCENTS.forEach(mk);
   box.append(lab, sw);
+  const al = document.createElement("div"); al.className = "sheet-title"; al.textContent = "✨ " + t("animLabel"); box.append(al);
+  const curA = lsGet("senmessage-anim", "normal");
+  for (const [v, nm] of [["off", t("animOff")], ["slow", t("animSlow")], ["normal", t("animNormal")], ["fast", t("animFast")], ["rich", t("animRich")]])
+    sheetBtn(box, (curA === v ? "✓ " : "") + nm, () => { lsSet("senmessage-anim", v); applyAnim(); openSettings("look"); }, "", true);
   if (document.documentElement.getAttribute("data-theme") === "ice") {
     const l2 = document.createElement("div");
     l2.className = "sheet-title";
@@ -5637,6 +5878,7 @@ function openSettings(page) {
     sheetBtn(box, "⏰ " + t("schedList") + " (" + schedLoad().length + ")", openSchedList, "", true);
     sheetBtn(box, "📣 " + t("bcTitle"), openBroadcast, "", true);
   } else if (page === "ai") {
+    sheetBtn(box, "🎓 " + t("learnTitle"), openAiLearn, "", true);
     sheetBtn(box, "🤖 " + t("stlTitle"), openAiStyle, "", true);
     sheetBtn(box, "✨ " + t("fixAuto") + " : " + (autoFixOn() ? t("privOn") : t("privOff")), () => { lsSet("senmessage-autofix", autoFixOn() ? "0" : "1"); openSettings("ai"); }, "", true);
   } else if (page === "app") {
@@ -5822,7 +6064,16 @@ function renderStatus() {
     ul.append(n);
   }
 }
+function pollRead() {
+  if ($("stPollBox").hidden) return null;
+  const q = $("stPollQ").value.trim().slice(0, 80);
+  const o = [...document.querySelectorAll("#stPollBox .stpo")].map((i) => i.value.trim().slice(0, 30)).filter(Boolean);
+  return q && o.length >= 2 ? { q, o } : null;
+}
+$("stPollBtn").addEventListener("click", () => { $("stPollBox").hidden = !$("stPollBox").hidden; if (!$("stPollBox").hidden) $("stPollQ").focus(); });
 function openStModal() {
+  $("stPollBox").hidden = true; $("stPollQ").value = ""; document.querySelectorAll("#stPollBox .stpo").forEach((i, k) => { i.value = ""; i.placeholder = t("pollOpt", { n: k + 1 }); });
+  $("stPollQ").placeholder = t("pollQ"); $("stPollBtn").textContent = "📊 " + t("pollBtn");
   stImg = ""; stVid = null;
   $("stText").value = "";
   $("stPrev").hidden = true;
@@ -5872,11 +6123,13 @@ $("stFile").addEventListener("change", async () => {
 $("stBox").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("stText").value.trim();
-  if (!text && !stImg && !stVid) return;
+  const poll = pollRead();
+  if (!text && !stImg && !stVid && !poll) return;
+  if (!$("stPollBox").hidden && !poll) { $("stErr").textContent = t("pollMin"); $("stErr").hidden = false; return; }
   try {
     await setDoc(doc(db, "statuses", profile.uid), {
       uid: profile.uid, name: profile.name, photo: profile.photo || "",
-      text, img: stImg, ...(stVid ? { video: stVid.data, vposter: stVid.poster || "", vdur: stVid.dur } : {}), ts: serverTimestamp()
+      text, img: stImg, ...(poll ? { poll } : {}), ...(stVid ? { video: stVid.data, vposter: stVid.poster || "", vdur: stVid.dur } : {}), ts: serverTimestamp()
     });
     $("stModal").hidden = true;
   } catch (err) {
@@ -5897,11 +6150,12 @@ function openStatus(s) {
   $("stViews").hidden = true;
   $("stReply").hidden = s.id === profile.uid;
   $("stReplyText").value = "";
-  if (s.id !== profile.uid) setDoc(doc(db, "statuses", s.id, "views", profile.uid), { name: profile.name, ts: serverTimestamp() }).catch(() => {});
+  if (s.id !== profile.uid) setDoc(doc(db, "statuses", s.id, "views", profile.uid), { name: profile.name, ts: serverTimestamp() }, { merge: true }).catch(() => {});
   else unsubViews = onSnapshot(collection(db, "statuses", profile.uid, "views"), (snap) => {
     const st = dateOf(s.ts);
-    const names = [];
-    snap.forEach((d) => { const v = d.data({ serverTimestamps: "estimate" }); const vt = dateOf(v.ts); if (!st || !vt || vt.getTime() >= st.getTime() - 1000) names.push(v.name || "?"); });
+    const names = [], tally = [0, 0, 0, 0];
+    snap.forEach((d) => { const v = d.data({ serverTimestamps: "estimate" }); const vt = dateOf(v.ts); if (!st || !vt || vt.getTime() >= st.getTime() - 1000) { names.push(v.name || "?"); if (Number.isInteger(v.vote) && v.vote >= 0 && v.vote < 4) tally[v.vote]++; } });
+    if (s.poll && Array.isArray(s.poll.o)) { const tot = tally.reduce((a, b) => a + b, 0); document.querySelectorAll("#stBody .poll-st [data-i]").forEach((b) => { const i = +b.dataset.i; b.textContent = s.poll.o[i] + " — " + tally[i] + (tot ? " (" + Math.round(tally[i] * 100 / tot) + " %)" : ""); }); }
     $("stViews").textContent = "👁 " + t("seenBy", { n: names.length }) + (names.length ? " · " + names.join(", ") : "");
     $("stViews").hidden = false;
   }, () => {});
@@ -5927,6 +6181,21 @@ function openStatus(s) {
     const p = document.createElement("p");
     p.textContent = s.text;
     body.append(p);
+  }
+  if (s.poll && typeof s.poll.q === "string" && Array.isArray(s.poll.o)) {
+    const pb = document.createElement("div"); pb.className = "poll-st";
+    const q = document.createElement("b"); q.textContent = "📊 " + s.poll.q; pb.append(q);
+    const mine = s.id === profile.uid;
+    s.poll.o.slice(0, 4).forEach((o, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.i = i; b.textContent = String(o);
+      if (!mine) b.addEventListener("click", async () => {
+        try { await setDoc(doc(db, "statuses", s.id, "views", profile.uid), { name: profile.name, ts: serverTimestamp(), vote: i }, { merge: true }); pb.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); note.textContent = "✓ " + t("pollVoted"); }
+        catch (e) { note.textContent = t("sendErr"); }
+      });
+      pb.append(b);
+    });
+    const note = document.createElement("small"); note.textContent = mine ? t("pollOwner") : t("pollVote"); pb.append(note);
+    body.append(pb);
   }
   $("stDel").hidden = s.id !== profile.uid;
   $("stView").hidden = false;
