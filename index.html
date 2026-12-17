@@ -80,6 +80,15 @@
   .bar .who strong { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bar .who small { display: block; opacity: .85; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bar .langbtn { border: 1.5px solid rgba(255,255,255,.6); background: transparent; color: inherit; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
+  .chat-header { display: flex; flex-direction: column; align-items: stretch; gap: 7px; padding: calc(7px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); min-height: 0; }
+  .chat-contact-row { display: flex; align-items: center; gap: 9px; min-height: 44px; }
+  .chat-contact-row .who { flex: 1; min-width: 0; line-height: 1.2; }
+  .chat-contact-row .who strong { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-contact-row .who small { display: block; opacity: .82; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-action-row { display: flex; align-items: center; justify-content: flex-end; gap: 13px; padding: 1px 3px 0; }
+  .chat-action-row .icon-btn { width: 38px; height: 36px; min-width: 38px; border-radius: 50%; display: inline-grid; place-items: center; background: rgba(0,0,0,.10); }
+  .chat-action-row .icon-btn[hidden] { display: none !important; }
+  @media (min-width: 700px) { .chat-header { flex-direction: row; align-items: center; gap: 18px; } .chat-contact-row { flex: 1; } .chat-action-row { justify-content: flex-end; gap: 12px; } }
 
   #searchWrap { position: relative; padding: 10px 12px 6px; background: var(--panel); }
   #searchWrap svg { position: absolute; inset-inline-start: 26px; top: 50%; transform: translateY(-35%); width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
@@ -1092,36 +1101,6 @@
   }
   .learn-bar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-size: .85em; background: rgba(120,120,255,.18); }
   .learn-bar button { margin-left: auto; border: 0; border-radius: 8px; padding: 4px 8px; cursor: pointer; font: inherit; }
-
-  /* SenMessage — mise à jour visuelle : animations douces et commandes flottantes */
-  :root { --sm-ease: cubic-bezier(.2,.75,.25,1); }
-  @media (prefers-reduced-motion: no-preference) {
-    button, .row, .msg, .avatar, #sheetBox, #composer { transition: transform .18s var(--sm-ease), box-shadow .22s var(--sm-ease), background-color .22s ease, border-color .22s ease, opacity .18s ease; }
-    button:active { transform: scale(.965); }
-    .msg { animation: smMessageIn .22s var(--sm-ease) both; }
-    #sheet:not([hidden]) #sheetBox { animation: smSheetIn .28s var(--sm-ease) both; }
-    @keyframes smMessageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes smSheetIn { from { opacity: .7; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
-  }
-  /* Barre de rédaction et actions : aspect flottant, sans masquer les messages */
-  #composer { position: relative; z-index: 3; margin: 0 10px calc(8px + env(safe-area-inset-bottom, 0px)); padding: 7px; gap: 7px; border: 1px solid var(--line); border-radius: 28px; background: color-mix(in srgb, var(--panel) 91%, transparent); box-shadow: 0 7px 24px rgba(0,0,0,.14); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
-  #text { border: 1px solid transparent; }
-  #text:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-  #composer .icon-btn { background: color-mix(in srgb, var(--bg) 82%, transparent); box-shadow: 0 2px 8px rgba(0,0,0,.07); }
-  #send { box-shadow: 0 5px 14px color-mix(in srgb, var(--brand) 34%, transparent); }
-  #chat header .icon-btn, #chat .bar .icon-btn { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.12); }
-  /* Paramètres : lignes aérées et tactiles */
-  #sheetBox { gap: 5px; max-height: min(88dvh, 760px); overflow-y: auto; padding: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px)); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); box-shadow: 0 -16px 50px rgba(0,0,0,.2); }
-  #sheetBox .sheet-title { padding: 10px 12px 6px; font-weight: 800; letter-spacing: -.02em; }
-  #sheetBox button { min-height: 50px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 62%, var(--panel)); border-radius: 14px; margin: 2px 0; font-weight: 600; }
-  #sheetBox button:hover { background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
-  .sm-qr-card { display:grid; justify-items:center; gap:12px; padding:18px 12px; margin:8px 2px; border:1px solid var(--line); border-radius:18px; background:var(--bg); text-align:center; }
-  .sm-qr-card img { width:220px; height:220px; max-width:75vw; object-fit:contain; padding:8px; border-radius:14px; background:#fff; }
-  .sm-qr-card p { margin:0; color:var(--muted); font-size:13px; line-height:1.45; }
-  .sm-qr-code { font-weight:800; font-size:18px; letter-spacing:.04em; overflow-wrap:anywhere; }
-  @media (max-width: 700px) { #composer { margin-inline: 8px; } #sheetBox { border-radius: 20px 20px 0 0; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
-
 </style>
 </head>
 <body>
@@ -1204,21 +1183,25 @@
       <p data-i18n="emptyText"></p>
     </div>
     <section id="chat" hidden>
-      <header class="bar">
-        <button class="icon-btn" id="back" type="button" data-i18n-label="back">
-          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <span class="avatar" id="chatAvatar"></span>
-        <div class="who"><strong id="chatTitle"></strong><small id="chatSub"></small></div>
-        <button class="icon-btn" id="btnSearchChat" type="button" data-i18n-label="searchChat">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        </button>
-        <button class="icon-btn" id="btnCall" type="button" data-i18n-label="callAudio" hidden>
-          <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
-        </button>
-        <button class="icon-btn" id="btnVideo" type="button" data-i18n-label="callVideo" hidden>
-          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
-        </button>
+      <header class="bar chat-header">
+        <div class="chat-contact-row">
+          <button class="icon-btn" id="back" type="button" data-i18n-label="back">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="avatar" id="chatAvatar"></span>
+          <div class="who"><strong id="chatTitle"></strong><small id="chatSub"></small></div>
+        </div>
+        <div class="chat-action-row" aria-label="Actions de discussion">
+          <button class="icon-btn" id="btnSearchChat" type="button" data-i18n-label="searchChat" aria-label="Recherche">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </button>
+          <button class="icon-btn" id="btnCall" type="button" data-i18n-label="callAudio" aria-label="Appel audio" hidden>
+            <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+          </button>
+          <button class="icon-btn" id="btnVideo" type="button" data-i18n-label="callVideo" aria-label="Appel vidéo" hidden>
+            <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
+          </button>
+        </div>
       </header>
       <div id="chatSearch" hidden><input id="chatSearchInput" type="search" autocomplete="off" data-i18n-ph="searchChat"></div>
       <div id="err" hidden></div>
@@ -1240,7 +1223,6 @@
         <button class="icon-btn plain" id="btnEmoji" type="button" aria-label="emoji">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>
         </button>
-        <button class="icon-btn plain" id="btnPhoto" type="button" data-i18n-label="photoPick" style="font-size:19px">📷</button>
         <input type="file" id="file" accept="image/*" hidden>
         <input type="file" id="grpFile" accept="image/*" hidden>
         <input type="file" id="fileDoc" hidden>
@@ -3464,11 +3446,6 @@ onAuthStateChanged(auth, async (u) => {
   user = u;
   if (!u) { accInfoSet(ACC_SLOT, null); cleanup(); show("login"); accLoginBtn(); return; }
   try {
-    const sharedContact = new URLSearchParams(location.search).get("contact");
-    if (sharedContact && /^[a-z0-9._-]{3,20}$/i.test(sharedContact)) {
-      history.replaceState({}, "", location.pathname);
-      setTimeout(() => { try { alert("Profil SenMessage partagé : @" + sharedContact + " — recherche ce nom dans SenMessage pour lui écrire."); } catch (e) {} }, 700);
-    }
     const snap = await getDoc(doc(db, "users", u.uid));
     if (snap.exists()) {
       const d = snap.data();
@@ -6003,7 +5980,6 @@ function askLocation() {
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
 }
-$("btnPhoto").addEventListener("click", () => { if (current) $("file").click(); });
 $("btnAttach").addEventListener("click", () => {
   if (current && current.kind === "ai") { $("file").click(); return; }
   const box = $("sheetBox");
@@ -6149,35 +6125,6 @@ function applySenthem() {
   r.setProperty("--st-out", "rgba(" + R + "," + G + "," + B + ",.5)");
   r.setProperty("--st-a", (0.3 - g * 0.0024).toFixed(3));
   r.setProperty("--st-blur", Math.round(8 + g * 0.34) + "px");
-}
-
-/* ---------- Partage de profil par code QR ---------- */
-function openMyQr() {
-  if (!profile || !profile.name) { showErr(t("sendErr")); return; }
-  const box = $("sheetBox");
-  box.replaceChildren();
-  const title = document.createElement("div"); title.className = "sheet-title"; title.textContent = "▦ Mon code QR SenMessage";
-  const card = document.createElement("div"); card.className = "sm-qr-card";
-  const username = String(profile.name).replace(/^@/, "");
-  const shareUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "?contact=" + encodeURIComponent(username);
-  const img = document.createElement("img"); img.alt = "Code QR de partage SenMessage";
-  img.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=" + encodeURIComponent(shareUrl);
-  img.referrerPolicy = "no-referrer";
-  const label = document.createElement("strong"); label.textContent = "Partage ton profil";
-  const help = document.createElement("p"); help.textContent = "Fais scanner ce code QR pour partager ton nom d'utilisateur SenMessage.";
-  const code = document.createElement("div"); code.className = "sm-qr-code"; code.textContent = "@" + username;
-  card.append(img, label, help, code);
-  box.append(title, card);
-  sheetBtn(box, "Copier mon nom d'utilisateur", async () => {
-    try { await navigator.clipboard.writeText("@" + username); alert("Nom d'utilisateur copié."); }
-    catch (e) { const ta = document.createElement("textarea"); ta.value = "@" + username; box.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); alert("Nom d'utilisateur copié."); }
-  }, "", true);
-  sheetBtn(box, "Partager mon profil…", () => {
-    if (navigator.share) navigator.share({ title: "Mon profil SenMessage", text: "Ajoute-moi sur SenMessage : @" + username, url: shareUrl }).catch(() => {});
-    else inviteFriend();
-  }, "", true);
-  sheetBtn(box, "‹ Retour aux paramètres", () => openSettings("acc"), "", true);
-  $("sheet").hidden = false;
 }
 
 /* ---------- Paramètres ---------- */
@@ -6476,7 +6423,6 @@ function openSettings(page) {
   }
     sheetBtn(box, "🌍 " + t("langLabel"), openLangSheet, "", true);
   } else if (page === "acc") {
-    sheetBtn(box, "▦ Mon code QR SenMessage", openMyQr, "", true);
     sheetBtn(box, "👥 " + t("accTitle"), openAccounts, "", true);
     sheetBtn(box, (proLv ? "⭐ " : "🔐 ") + t("proTitle"), openPro, "", true);
     sheetBtn(box, "📨 " + t("inviteBtn"), inviteFriend);
@@ -6894,7 +6840,6 @@ function setRecUI(on) {
   $("text").hidden = on;
   $("btnMic").hidden = on;
   $("btnAttach").hidden = on;
-  $("btnPhoto").hidden = on;
   if (on) $("recTime").textContent = "0:00";
 }
 function stopRec(cancel) {
