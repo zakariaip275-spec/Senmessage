@@ -1092,6 +1092,36 @@
   }
   .learn-bar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-size: .85em; background: rgba(120,120,255,.18); }
   .learn-bar button { margin-left: auto; border: 0; border-radius: 8px; padding: 4px 8px; cursor: pointer; font: inherit; }
+
+  /* SenMessage — mise à jour visuelle : animations douces et commandes flottantes */
+  :root { --sm-ease: cubic-bezier(.2,.75,.25,1); }
+  @media (prefers-reduced-motion: no-preference) {
+    button, .row, .msg, .avatar, #sheetBox, #composer { transition: transform .18s var(--sm-ease), box-shadow .22s var(--sm-ease), background-color .22s ease, border-color .22s ease, opacity .18s ease; }
+    button:active { transform: scale(.965); }
+    .msg { animation: smMessageIn .22s var(--sm-ease) both; }
+    #sheet:not([hidden]) #sheetBox { animation: smSheetIn .28s var(--sm-ease) both; }
+    @keyframes smMessageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes smSheetIn { from { opacity: .7; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+  }
+  /* Barre de rédaction et actions : aspect flottant, sans masquer les messages */
+  #composer { position: relative; z-index: 3; margin: 0 10px calc(8px + env(safe-area-inset-bottom, 0px)); padding: 7px; gap: 7px; border: 1px solid var(--line); border-radius: 28px; background: color-mix(in srgb, var(--panel) 91%, transparent); box-shadow: 0 7px 24px rgba(0,0,0,.14); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+  #text { border: 1px solid transparent; }
+  #text:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  #composer .icon-btn { background: color-mix(in srgb, var(--bg) 82%, transparent); box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+  #send { box-shadow: 0 5px 14px color-mix(in srgb, var(--brand) 34%, transparent); }
+  #chat header .icon-btn, #chat .bar .icon-btn { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.12); }
+  /* Paramètres : lignes aérées et tactiles */
+  #sheetBox { gap: 5px; max-height: min(88dvh, 760px); overflow-y: auto; padding: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px)); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); box-shadow: 0 -16px 50px rgba(0,0,0,.2); }
+  #sheetBox .sheet-title { padding: 10px 12px 6px; font-weight: 800; letter-spacing: -.02em; }
+  #sheetBox button { min-height: 50px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 62%, var(--panel)); border-radius: 14px; margin: 2px 0; font-weight: 600; }
+  #sheetBox button:hover { background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .sm-qr-card { display:grid; justify-items:center; gap:12px; padding:18px 12px; margin:8px 2px; border:1px solid var(--line); border-radius:18px; background:var(--bg); text-align:center; }
+  .sm-qr-card img { width:220px; height:220px; max-width:75vw; object-fit:contain; padding:8px; border-radius:14px; background:#fff; }
+  .sm-qr-card p { margin:0; color:var(--muted); font-size:13px; line-height:1.45; }
+  .sm-qr-code { font-weight:800; font-size:18px; letter-spacing:.04em; overflow-wrap:anywhere; }
+  @media (max-width: 700px) { #composer { margin-inline: 8px; } #sheetBox { border-radius: 20px 20px 0 0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
 </style>
 </head>
 <body>
@@ -3434,6 +3464,11 @@ onAuthStateChanged(auth, async (u) => {
   user = u;
   if (!u) { accInfoSet(ACC_SLOT, null); cleanup(); show("login"); accLoginBtn(); return; }
   try {
+    const sharedContact = new URLSearchParams(location.search).get("contact");
+    if (sharedContact && /^[a-z0-9._-]{3,20}$/i.test(sharedContact)) {
+      history.replaceState({}, "", location.pathname);
+      setTimeout(() => { try { alert("Profil SenMessage partagé : @" + sharedContact + " — recherche ce nom dans SenMessage pour lui écrire."); } catch (e) {} }, 700);
+    }
     const snap = await getDoc(doc(db, "users", u.uid));
     if (snap.exists()) {
       const d = snap.data();
@@ -6116,6 +6151,35 @@ function applySenthem() {
   r.setProperty("--st-blur", Math.round(8 + g * 0.34) + "px");
 }
 
+/* ---------- Partage de profil par code QR ---------- */
+function openMyQr() {
+  if (!profile || !profile.name) { showErr(t("sendErr")); return; }
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const title = document.createElement("div"); title.className = "sheet-title"; title.textContent = "▦ Mon code QR SenMessage";
+  const card = document.createElement("div"); card.className = "sm-qr-card";
+  const username = String(profile.name).replace(/^@/, "");
+  const shareUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "?contact=" + encodeURIComponent(username);
+  const img = document.createElement("img"); img.alt = "Code QR de partage SenMessage";
+  img.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=" + encodeURIComponent(shareUrl);
+  img.referrerPolicy = "no-referrer";
+  const label = document.createElement("strong"); label.textContent = "Partage ton profil";
+  const help = document.createElement("p"); help.textContent = "Fais scanner ce code QR pour partager ton nom d'utilisateur SenMessage.";
+  const code = document.createElement("div"); code.className = "sm-qr-code"; code.textContent = "@" + username;
+  card.append(img, label, help, code);
+  box.append(title, card);
+  sheetBtn(box, "Copier mon nom d'utilisateur", async () => {
+    try { await navigator.clipboard.writeText("@" + username); alert("Nom d'utilisateur copié."); }
+    catch (e) { const ta = document.createElement("textarea"); ta.value = "@" + username; box.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); alert("Nom d'utilisateur copié."); }
+  }, "", true);
+  sheetBtn(box, "Partager mon profil…", () => {
+    if (navigator.share) navigator.share({ title: "Mon profil SenMessage", text: "Ajoute-moi sur SenMessage : @" + username, url: shareUrl }).catch(() => {});
+    else inviteFriend();
+  }, "", true);
+  sheetBtn(box, "‹ Retour aux paramètres", () => openSettings("acc"), "", true);
+  $("sheet").hidden = false;
+}
+
 /* ---------- Paramètres ---------- */
 function inviteFriend() {
   const url = location.origin + location.pathname.replace(/[^/]*$/, "");
@@ -6412,6 +6476,7 @@ function openSettings(page) {
   }
     sheetBtn(box, "🌍 " + t("langLabel"), openLangSheet, "", true);
   } else if (page === "acc") {
+    sheetBtn(box, "▦ Mon code QR SenMessage", openMyQr, "", true);
     sheetBtn(box, "👥 " + t("accTitle"), openAccounts, "", true);
     sheetBtn(box, (proLv ? "⭐ " : "🔐 ") + t("proTitle"), openPro, "", true);
     sheetBtn(box, "📨 " + t("inviteBtn"), inviteFriend);
