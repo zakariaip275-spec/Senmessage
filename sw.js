@@ -1,4 +1,4 @@
-const CACHE = 'senmessage-v54';
+const CACHE = 'senmessage-v56';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'privacy.html'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
