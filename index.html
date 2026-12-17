@@ -80,15 +80,6 @@
   .bar .who strong { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bar .who small { display: block; opacity: .85; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bar .langbtn { border: 1.5px solid rgba(255,255,255,.6); background: transparent; color: inherit; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
-  .chat-header { display: flex; flex-direction: column; align-items: stretch; gap: 7px; padding: calc(7px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); min-height: 0; }
-  .chat-contact-row { display: flex; align-items: center; gap: 9px; min-height: 44px; }
-  .chat-contact-row .who { flex: 1; min-width: 0; line-height: 1.2; }
-  .chat-contact-row .who strong { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chat-contact-row .who small { display: block; opacity: .82; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chat-action-row { display: flex; align-items: center; justify-content: flex-end; gap: 13px; padding: 1px 3px 0; }
-  .chat-action-row .icon-btn { width: 38px; height: 36px; min-width: 38px; border-radius: 50%; display: inline-grid; place-items: center; background: rgba(0,0,0,.10); }
-  .chat-action-row .icon-btn[hidden] { display: none !important; }
-  @media (min-width: 700px) { .chat-header { flex-direction: row; align-items: center; gap: 18px; } .chat-contact-row { flex: 1; } .chat-action-row { justify-content: flex-end; gap: 12px; } }
 
   #searchWrap { position: relative; padding: 10px 12px 6px; background: var(--panel); }
   #searchWrap svg { position: absolute; inset-inline-start: 26px; top: 50%; transform: translateY(-35%); width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
@@ -1101,6 +1092,78 @@
   }
   .learn-bar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-size: .85em; background: rgba(120,120,255,.18); }
   .learn-bar button { margin-left: auto; border: 0; border-radius: 8px; padding: 4px 8px; cursor: pointer; font: inherit; }
+
+  /* ===== 7.5 : discussions flottantes, animations fluides, paramètres style Telegram ===== */
+  :root { --spring: cubic-bezier(.34,1.4,.64,1); --ease: cubic-bezier(.22,1,.36,1); --hh: calc(66px + env(safe-area-inset-top, 0px)); }
+  .fpill { background: var(--panel); background: color-mix(in srgb, var(--panel) 78%, transparent); border: 1px solid var(--line); box-shadow: 0 6px 22px rgba(0,0,0,.16); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); color: var(--ink); border-radius: 999px; }
+  #chat { position: relative; overflow: hidden; }
+  #chat > header.bar { position: absolute; top: 0; left: 0; right: 0; z-index: 4; min-height: 0; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)); background: transparent !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; pointer-events: none; color: var(--ink); }
+  #chat > header.bar > * { pointer-events: auto; }
+  #chat > header.bar #back { width: 46px; height: 46px; }
+  #chat > header.bar .hwho { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 14px 4px 4px; }
+  #chat > header.bar .hacts { display: flex; align-items: center; min-height: 46px; padding: 2px 4px; }
+  #chat > header.bar .hacts .icon-btn { width: 38px; height: 38px; color: var(--ink); }
+  #chat > header.bar .hacts .icon-btn:hover, #chat > header.bar #back:hover { background: var(--bg); }
+  #chat > header.bar #back { color: var(--ink); }
+  #chat #msgs { padding-top: calc(var(--hh) + 8px); }
+  #chatSearch { position: absolute; top: var(--hh); left: 12px; right: 12px; z-index: 4; padding: 0; border: 0; background: transparent; }
+  #chatSearch input { box-shadow: 0 6px 22px rgba(0,0,0,.16); border-radius: 999px; padding: 11px 16px; }
+  #chat > #err { position: absolute; top: var(--hh); left: 0; right: 0; z-index: 4; }
+  #replybar { margin: 0 max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px)); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 6px 22px rgba(0,0,0,.12); }
+  #composer { align-items: flex-end; gap: 8px; padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  #composer .cpill { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; min-height: 48px; padding: 3px 6px; }
+  #composer .cpill .icon-btn { color: var(--muted); }
+  #composer #text { background: transparent; padding: 10px 6px; }
+  #composer #send { width: 48px; height: 48px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  #composer:has(#text:placeholder-shown) #send { opacity: .6; }
+  @media (prefers-reduced-motion: no-preference) {
+    .icon-btn, #send, .tab, #back, .grp > button { transition: transform .35s var(--spring), background-color .2s, opacity .25s; }
+    .icon-btn:active, #send:active, .tab:active, #back:active { transform: scale(.86); }
+    .tab.active svg { animation: tabPop .45s var(--spring); }
+    @keyframes tabPop { 0% { transform: scale(.7); } 100% { transform: none; } }
+    .msg { animation: msgIn .24s var(--ease) backwards; }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(7px) scale(.98); } to { opacity: 1; transform: none; } }
+    @keyframes rowIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes sheetRise { from { transform: translateY(100%); } to { transform: none; } }
+    #sheet:not([hidden]) { animation: fadeIn .25s ease-out; }
+    #sheet:not([hidden]) #sheetBox { animation: sheetRise .42s var(--ease); will-change: transform; }
+    #sheetBox > .grp > button { animation: rowIn .4s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+    @media (max-width: 760px) {
+      #app.chat-open #main { animation: slideIn .38s var(--ease); }
+      #app:not(.chat-open) #side { animation: slideBack .34s var(--ease); }
+    }
+    #chat > header.bar .fpill { animation: rowIn .4s var(--ease) backwards; }
+    #composer .fpill, #composer #send { animation: rowIn .4s var(--ease) backwards; }
+  }
+  /* Paramètres style Telegram */
+  #sheetBox:has(> .grp) { background: var(--bg); max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px)); gap: 12px; border-radius: 24px 24px 0 0; }
+  #sheetBox > .grp { background: var(--panel); border-radius: 18px; overflow: hidden; display: grid; }
+  .grp > button { display: flex !important; align-items: center; gap: 14px; padding: 11px 14px !important; border-radius: 0 !important; position: relative; text-align: left; min-height: 56px; }
+  .grp > button + button::before { content: ""; position: absolute; left: 62px; right: 0; top: 0; height: 1px; background: var(--line); }
+  .grp > button .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; flex: none; background: var(--c, #4da3ff); margin: 0; }
+  .grp > button .tt { flex: 1; min-width: 0; line-height: 1.25; }
+  .grp > button[data-chev]::after { content: "›"; color: var(--muted); font-size: 24px; line-height: 1; }
+  .ic { margin-right: .45em; }
+  #sheetBox > button.tgback { justify-self: start; color: var(--accent); font-weight: 600; padding: 8px 12px; }
+  .tgprof { position: relative; display: grid; justify-items: center; gap: 4px; padding: 6px 0 4px; }
+  .tgprof .avatar { width: 88px; height: 88px; font-size: 34px; }
+  .tgprof strong { font-size: 20px; margin-top: 6px; }
+  .tgprof small { color: var(--muted); font-size: 14px; }
+  .tgprof .tgqr { position: absolute; left: 0; top: 0; background: var(--panel); }
+  .tgprof .tgqr svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tgprof .tgtitle { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-weight: 700; pointer-events: none; opacity: 0; }
+  /* Code QR */
+  .qrwrap { background: #fff; border-radius: 22px; padding: 10px; margin: 6px auto 4px; width: min(80%, 300px); box-shadow: 0 8px 26px rgba(0,0,0,.2); }
+  .qrwrap canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+  .qrname { text-align: center; font-weight: 700; font-size: 18px; padding: 6px 0 0; }
+  .qrhint { text-align: center; color: var(--muted); font-size: 14px; line-height: 1.4; padding: 0 20px 8px; }
+  #qrScan { position: fixed; inset: 0; z-index: 70; background: #000; color: #fff; display: grid; grid-template-rows: auto 1fr auto; }
+  #qrScan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #qrScan .qtop, #qrScan .qbot { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px; }
+  #qrScan .qbot { padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px)); justify-content: center; flex-direction: column; text-align: center; }
+  #qrScan .qframe { position: relative; z-index: 1; align-self: center; justify-self: center; width: min(64vw, 280px); aspect-ratio: 1; border: 3px solid #fff; border-radius: 26px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.55); }
+  #qrScan button { border: 0; border-radius: 999px; background: rgba(255,255,255,.2); color: #fff; padding: 12px 18px; font-weight: 600; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  #qrScan .qmsg { font-size: 15px; line-height: 1.4; max-width: 420px; }
 </style>
 </head>
 <body>
@@ -1183,25 +1246,21 @@
       <p data-i18n="emptyText"></p>
     </div>
     <section id="chat" hidden>
-      <header class="bar chat-header">
-        <div class="chat-contact-row">
-          <button class="icon-btn" id="back" type="button" data-i18n-label="back">
-            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-          </button>
-          <span class="avatar" id="chatAvatar"></span>
-          <div class="who"><strong id="chatTitle"></strong><small id="chatSub"></small></div>
-        </div>
-        <div class="chat-action-row" aria-label="Actions de discussion">
-          <button class="icon-btn" id="btnSearchChat" type="button" data-i18n-label="searchChat" aria-label="Recherche">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          </button>
-          <button class="icon-btn" id="btnCall" type="button" data-i18n-label="callAudio" aria-label="Appel audio" hidden>
-            <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
-          </button>
-          <button class="icon-btn" id="btnVideo" type="button" data-i18n-label="callVideo" aria-label="Appel vidéo" hidden>
-            <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
-          </button>
-        </div>
+      <header class="bar">
+        <button class="icon-btn fpill" id="back" type="button" data-i18n-label="back">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="hwho fpill"><span class="avatar" id="chatAvatar"></span>
+        <div class="who"><strong id="chatTitle"></strong><small id="chatSub"></small></div></div>
+        <div class="hacts fpill"><button class="icon-btn" id="btnSearchChat" type="button" data-i18n-label="searchChat">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        </button>
+        <button class="icon-btn" id="btnCall" type="button" data-i18n-label="callAudio" hidden>
+          <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnVideo" type="button" data-i18n-label="callVideo" hidden>
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
+        </button></div>
       </header>
       <div id="chatSearch" hidden><input id="chatSearchInput" type="search" autocomplete="off" data-i18n-ph="searchChat"></div>
       <div id="err" hidden></div>
@@ -1217,12 +1276,13 @@
         <div id="emojiGrid"></div>
       </div>
       <form id="composer" autocomplete="off">
-        <button class="icon-btn plain" id="btnAttach" type="button" data-i18n-label="attach">
+        <div class="cpill fpill"><button class="icon-btn plain" id="btnAttach" type="button" data-i18n-label="attach">
           <svg viewBox="0 0 24 24"><path d="M21.4 11.1l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>
         </button>
         <button class="icon-btn plain" id="btnEmoji" type="button" aria-label="emoji">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>
         </button>
+        <button class="icon-btn plain" id="btnPhoto" type="button" data-i18n-label="photoPick" style="font-size:19px">📷</button>
         <input type="file" id="file" accept="image/*" hidden>
         <input type="file" id="grpFile" accept="image/*" hidden>
         <input type="file" id="fileDoc" hidden>
@@ -1237,6 +1297,7 @@
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
         <button class="icon-btn plain" id="btnFix" type="button" data-i18n-label="fixBtn" style="font-size:18px">✨</button>
+        </div>
         <button id="send" type="submit" data-i18n-label="send">
           <svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z"/></svg>
         </button>
@@ -1756,6 +1817,17 @@ const T = {
     stReplyPh: "Reply to status…",
     noBio: "No bio",
     aiSub: "AI assistant",
+    qrMy: "My QR code",
+    qrScan: "Scan a QR code",
+    qrHint: "Show this code to a friend: they scan it and open a chat with you.",
+    qrShare: "Share my link",
+    qrShareText: "Message me on SenMessage",
+    qrNoScan: "This browser cannot read QR codes here. Open the phone camera and point it at the code: it will open SenMessage.",
+    qrCam: "Allow the camera to scan the code.",
+    qrPick: "Choose an image",
+    qrBad: "This is not a SenMessage code.",
+    qrAim: "Put the code inside the frame",
+    qrNone: "No code found in this image.",
     aiThink: "SenIA is thinking…",
     scamSet: "Scam alerts",
     scamTitle: "Suspicious message",
@@ -2958,6 +3030,17 @@ const T = {
     stReplyPh: "Répondre au statut…",
     noBio: "Pas de bio",
     aiSub: "Assistant IA",
+    qrMy: "Mon code QR",
+    qrScan: "Scanner un code QR",
+    qrHint: "Montre ce code à un ami : il le scanne et ouvre une discussion avec toi.",
+    qrShare: "Partager mon lien",
+    qrShareText: "Écris-moi sur SenMessage",
+    qrNoScan: "Ce navigateur ne sait pas lire les codes QR ici. Ouvre l'appareil photo du téléphone et vise le code : il ouvrira SenMessage.",
+    qrCam: "Autorise la caméra pour scanner le code.",
+    qrPick: "Choisir une image",
+    qrBad: "Ce code n'est pas un code SenMessage.",
+    qrAim: "Place le code dans le cadre",
+    qrNone: "Aucun code trouvé dans cette image.",
     aiThink: "SenIA réfléchit…",
     scamSet: "Alerte arnaques",
     scamTitle: "Message suspect",
@@ -3512,6 +3595,7 @@ function startApp() {
   accInfoSet(ACC_SLOT, { name: profile.name, photo: "" });
   proLoad();
   show("app");
+  try { const dp = sessionStorage.getItem("senmessage-deep"); if (dp) { sessionStorage.removeItem("senmessage-deep"); setTimeout(() => { if (profile) findFriend(dp); }, 1200); } } catch (e) {}
   if (lockData()) lockShow("unlock");
   setAvatar($("meAvatar"), profile.name, profile.photo, false);
   $("app").classList.remove("chat-open");
@@ -3759,14 +3843,36 @@ async function smallPhoto(file) {
   c.getContext("2d").drawImage(im, (96 - w) / 2, (96 - h) / 2, w, h);
   return c.toDataURL("image/jpeg", 0.75);
 }
+const SB_EMO = /^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s+/u;
+const SB_COL = ["#ff6b6b", "#4da3ff", "#34c759", "#ff9f0a", "#a66bff", "#19b5a5", "#ff5fa2", "#5e6ad2"];
 function sheetBtn(box, label, fn, cls, keep) {
   const b = document.createElement("button");
   b.type = "button";
   if (cls) b.className = cls;
-  b.textContent = label;
+  const chev = /\s*›\s*$/.test(label);
+  const m = label.match(SB_EMO);
+  if (chev) b.dataset.chev = "1";
+  if (m && !/^[✅⬜✔☑]/u.test(m[1])) {
+    const ic = document.createElement("span"); ic.className = "ic"; ic.textContent = m[1];
+    ic.style.setProperty("--c", SB_COL[(m[1].codePointAt(0) || 0) % SB_COL.length]);
+    const tt = document.createElement("span"); tt.className = "tt"; tt.textContent = label.slice(m[0].length).replace(/\s*›\s*$/, "");
+    b.append(ic, tt);
+  } else b.textContent = chev ? label.replace(/\s*›\s*$/, "") : label;
   b.addEventListener("click", () => { if (!keep) closeSheet(); fn(); });
   box.append(b);
   return b;
+}
+function groupSheet(box) {
+  let g = null, i = 0;
+  for (const el of [...box.children]) {
+    const isBtn = el.tagName === "BUTTON" && !el.classList.contains("tgback");
+    if (!isBtn) { g = null; continue; }
+    if (el.classList.contains("danger")) { g = null; }
+    if (!g) { g = document.createElement("div"); g.className = "grp"; box.insertBefore(g, el); }
+    el.style.setProperty("--i", String(i++));
+    g.append(el);
+    if (el.classList.contains("danger")) g = null;
+  }
 }
 const AV = { bg: ["#4da3ff", "#7c3aed", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#14b8a6", "#475569"], skin: ["#f6d5b8", "#e0ac84", "#c68642", "#8d5524", "#5a3a22", "#3b2416"], hair: ["#111111", "#3b2416", "#7a4a21", "#b8860b", "#c0c0c0", "#7c3aed", "#ef4444"], styles: ["none", "short", "afro", "long", "bun", "scarf"], faces: ["smile", "grin", "calm", "wow"], extras: ["none", "glasses", "shades", "cap", "earring"] };
 function avatarSvg(o) {
@@ -5980,6 +6086,7 @@ function askLocation() {
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
 }
+$("btnPhoto").addEventListener("click", () => { if (current) $("file").click(); });
 $("btnAttach").addEventListener("click", () => {
   if (current && current.kind === "ai") { $("file").click(); return; }
   const box = $("sheetBox");
@@ -6300,6 +6407,190 @@ function showWelcome() { buildWelcome(); $("welcome").hidden = false; $("wcard")
   showWelcome();
 })();
 
+/* ---------- Code QR (générateur maison, sans bibliothèque) ---------- */
+const QR = (function () {
+  const ECW = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], NB = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const rawModules = (v) => {
+    let r = (16 * v + 128) * v + 64;
+    if (v >= 2) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if (v >= 7) r -= 36; }
+    return r;
+  };
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; } return z; };
+  const rsDiv = (n) => {
+    const r = new Array(n).fill(0); r[n - 1] = 1; let root = 1;
+    for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) { r[j] = mul(r[j], root); if (j + 1 < n) r[j] ^= r[j + 1]; } root = mul(root, 2); }
+    return r;
+  };
+  const rsRem = (data, div) => {
+    const r = div.map(() => 0);
+    for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); }
+    return r;
+  };
+  function make(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let ver = 1;
+    for (; ver <= 10; ver++) { const cap = Math.floor(rawModules(ver) / 8) - ECW[ver] * NB[ver]; if (bytes.length <= cap - 2) break; }
+    if (ver > 10) throw new Error("qr too long");
+    const bits = [];
+    const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach((b) => put(b, 8));
+    const cap = Math.floor(rawModules(ver) / 8) - ECW[ver] * NB[ver];
+    put(0, Math.min(4, cap * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    for (let p = 0xec; bits.length < cap * 8; p ^= 0xec ^ 0x11) put(p, 8);
+    const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+    const nb = NB[ver], ec = ECW[ver], raw = Math.floor(rawModules(ver) / 8), short = nb - (raw % nb), sl = Math.floor(raw / nb);
+    const div = rsDiv(ec), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) {
+      const d = data.slice(k, k + sl - ec + (i < short ? 0 : 1)); k += d.length;
+      const e = rsRem(d, div); if (i < short) d.push(0); blocks.push(d.concat(e));
+    }
+    const all = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== sl - ec || j >= short) all.push(b[i]); });
+    const size = ver * 4 + 17, m = [], fn = [];
+    for (let i = 0; i < size; i++) { m.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+    const set = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const na = ver === 1 ? 0 : Math.floor(ver / 7) + 2, step = ver === 32 ? 26 : Math.ceil((ver * 4 + 4) / (na * 2 - 2)) * 2, ap = [6];
+    for (let pos = size - 7; ap.length < na; pos -= step) ap.splice(1, 0, pos);
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const fmt = (mask) => {
+      const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412, g = (i) => ((b >>> i) & 1) !== 0;
+      for (let i = 0; i <= 5; i++) set(8, i, g(i));
+      set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i));
+      set(8, size - 8, true);
+    };
+    fmt(0);
+    if (ver >= 7) {
+      let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1f25);
+      const b = (ver << 12) | r;
+      for (let i = 0; i < 18; i++) { const bit = ((b >>> i) & 1) !== 0, a = size - 11 + (i % 3), c = Math.floor(i / 3); set(a, c, bit); set(c, a, bit); }
+    }
+    let k = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - v : v;
+        if (!fn[y][x] && k < all.length * 8) { m[y][x] = ((all[k >>> 3] >>> (7 - (k & 7))) & 1) !== 0; k++; }
+      }
+    }
+    const maskFns = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0, (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0, (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0];
+    const apply = (mk) => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && maskFns[mk](x, y)) m[y][x] = !m[y][x]; };
+    const penalty = () => {
+      let p = 0, dark = 0;
+      for (let t = 0; t < 2; t++) for (let a = 0; a < size; a++) { let run = 1; for (let b = 1; b < size; b++) { const c = t ? m[b][a] : m[a][b], pr = t ? m[b - 1][a] : m[a][b - 1]; if (c === pr) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+      for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) if (m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) p += 3;
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (m[y][x]) dark++;
+      return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+    };
+    let best = 0, bp = 1e9;
+    for (let mk = 0; mk < 8; mk++) { apply(mk); fmt(mk); const p = penalty(); if (p < bp) { bp = p; best = mk; } apply(mk); }
+    apply(best); fmt(best);
+    return { size, get: (x, y) => m[y][x] };
+  }
+  function draw(canvas, text, px, fg, bg) {
+    const q = make(text), quiet = 4, n = q.size + quiet * 2, s = Math.max(1, Math.floor(px / n));
+    canvas.width = canvas.height = n * s;
+    const x = canvas.getContext("2d");
+    x.fillStyle = bg || "#fff"; x.fillRect(0, 0, canvas.width, canvas.height);
+    x.fillStyle = fg || "#000";
+    for (let j = 0; j < q.size; j++) for (let i = 0; i < q.size; i++) if (q.get(i, j)) x.fillRect((i + quiet) * s, (j + quiet) * s, s, s);
+  }
+  return { make, draw };
+})();
+
+const DEEP_U = (() => { try { const n = (new URLSearchParams(location.search).get("u") || "").toLowerCase(); return /^[a-z0-9._-]{1,20}$/.test(n) ? n : ""; } catch (e) { return ""; } })();
+if (DEEP_U) { try { sessionStorage.setItem("senmessage-deep", DEEP_U); history.replaceState(null, "", location.pathname); } catch (e) {} }
+function qrLink() { return location.origin + location.pathname.replace(/[^/]*$/, "") + "?u=" + encodeURIComponent(profile.name); }
+function openMyQR() {
+  const box = $("sheetBox");
+  box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🔳 " + t("qrMy");
+  const w = document.createElement("div"); w.className = "qrwrap";
+  const cv = document.createElement("canvas"); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", t("qrMy"));
+  try { QR.draw(cv, qrLink(), 360, "#0b3d2e", "#ffffff"); } catch (e) {}
+  w.append(cv);
+  const nm = document.createElement("div"); nm.className = "qrname"; nm.textContent = "@" + profile.name;
+  const hi = document.createElement("div"); hi.className = "qrhint"; hi.textContent = t("qrHint");
+  box.append(h, w, nm, hi);
+  sheetBtn(box, "📷 " + t("qrScan"), openScanQR);
+  sheetBtn(box, "📤 " + t("qrShare"), () => {
+    const url = qrLink();
+    if (navigator.share) navigator.share({ title: "SenMessage", text: t("qrShareText"), url }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast("✓")).catch(() => {});
+  }, "", true);
+  sheetBtn(box, "‹ " + t("setBack"), () => openSettings(), "tgback", true);
+  groupSheet(box);
+  $("sheet").hidden = false;
+}
+function qrNameFrom(val) {
+  try {
+    const u = new URL(String(val));
+    if (u.host !== location.host) return "";
+    const n = (u.searchParams.get("u") || "").toLowerCase();
+    return /^[a-z0-9._-]{1,20}$/.test(n) ? n : "";
+  } catch (e) { return ""; }
+}
+async function openScanQR() {
+  closeSheet();
+  const ov = document.createElement("div"); ov.id = "qrScan";
+  const top = document.createElement("div"); top.className = "qtop";
+  const x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", t("cancel"));
+  top.append(x);
+  const vid = document.createElement("video"); vid.setAttribute("playsinline", ""); vid.muted = true; vid.autoplay = true;
+  const fr = document.createElement("div"); fr.className = "qframe";
+  const bot = document.createElement("div"); bot.className = "qbot";
+  const msg = document.createElement("div"); msg.className = "qmsg"; msg.textContent = t("qrAim");
+  const pick = document.createElement("button"); pick.type = "button"; pick.textContent = "🖼 " + t("qrPick");
+  const fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true;
+  bot.append(msg, pick, fi);
+  ov.append(vid, top, fr, bot);
+  document.body.append(ov);
+  let stream = null, timer = 0, det = null, busy = false, closed = false;
+  const stop = () => { closed = true; clearInterval(timer); if (stream) stream.getTracks().forEach((tr) => tr.stop()); ov.remove(); };
+  x.addEventListener("click", stop);
+  const handle = (val) => {
+    const n = qrNameFrom(val);
+    if (!n) { msg.textContent = t("qrBad"); return false; }
+    stop();
+    if (profile && n === profile.name) { toast(t("selfChat")); return true; }
+    findFriend(n);
+    return true;
+  };
+  try { if ("BarcodeDetector" in window) det = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { det = null; }
+  if (!det) { msg.textContent = t("qrNoScan"); fr.hidden = true; pick.hidden = true; return; }
+  pick.addEventListener("click", () => fi.click());
+  fi.addEventListener("change", async () => {
+    const f = fi.files[0]; fi.value = "";
+    if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f);
+      const r = await det.detect(bmp);
+      if (!r.length) msg.textContent = t("qrNone"); else handle(r[0].rawValue);
+    } catch (e) { msg.textContent = t("qrNone"); }
+  });
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    if (closed) { stream.getTracks().forEach((tr) => tr.stop()); return; }
+    vid.srcObject = stream;
+    await vid.play().catch(() => {});
+    timer = setInterval(async () => {
+      if (busy || closed || vid.readyState < 2) return;
+      busy = true;
+      try { const r = await det.detect(vid); if (r.length) handle(r[0].rawValue); } catch (e) {}
+      busy = false;
+    }, 250);
+  } catch (e) { msg.textContent = t("qrCam"); fr.hidden = true; }
+}
 function openSettings(page) {
   if (typeof page !== "string") page = "";
   const box = $("sheetBox");
@@ -6308,9 +6599,18 @@ function openSettings(page) {
   const ti = document.createElement("div");
   ti.className = "sheet-title";
   ti.textContent = page ? titles[page] || t("tabSettings") : t("tabSettings");
-  box.append(ti);
   const go = (p) => () => openSettings(p);
   if (!page) {
+    const pf = document.createElement("div"); pf.className = "tgprof";
+    const qb = document.createElement("button"); qb.type = "button"; qb.className = "icon-btn tgqr"; qb.setAttribute("aria-label", t("qrMy"));
+    qb.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg>';
+    qb.addEventListener("click", openMyQR);
+    const av = document.createElement("span"); av.className = "avatar"; setAvatar(av, profile.name, profile.photo, false);
+    av.style.cursor = "pointer"; av.addEventListener("click", openProfile);
+    const nm = document.createElement("strong"); nm.textContent = profile.name;
+    const sb = document.createElement("small"); sb.textContent = profile.bio || ("@" + profile.name);
+    pf.append(qb, av, nm, sb);
+    box.append(pf);
     sheetBtn(box, "👤 " + t("setAccount") + "  ›", go("acc"), "", true);
     sheetBtn(box, "🎨 " + t("setLook") + "  ›", go("look"), "", true);
     sheetBtn(box, "🔒 " + t("setPriv") + "  ›", go("priv"), "", true);
@@ -6318,10 +6618,12 @@ function openSettings(page) {
     sheetBtn(box, "🤖 SenIA  ›", go("ai"), "", true);
     sheetBtn(box, "📱 " + t("setApp") + "  ›", go("app"), "", true);
     sheetBtn(box, "⎋ " + t("logoutShort"), () => { signOut(auth); }, "danger");
+    groupSheet(box);
     $("sheet").hidden = false;
     return;
   }
-  sheetBtn(box, "‹ " + t("setBack"), go(""), "", true);
+  box.append(ti);
+  sheetBtn(box, "‹ " + t("setBack"), go(""), "tgback", true);
   if (page === "look") {
   sheetBtn(box, "🎨 " + t("theme"), openThemeSheet, "", true);
   const lab = document.createElement("div");
@@ -6426,6 +6728,8 @@ function openSettings(page) {
     sheetBtn(box, "👥 " + t("accTitle"), openAccounts, "", true);
     sheetBtn(box, (proLv ? "⭐ " : "🔐 ") + t("proTitle"), openPro, "", true);
     sheetBtn(box, "📨 " + t("inviteBtn"), inviteFriend);
+    sheetBtn(box, "🔳 " + t("qrMy"), openMyQR, "", true);
+    sheetBtn(box, "📷 " + t("qrScan"), openScanQR);
   } else if (page === "priv") {
     sheetBtn(box, "🔒 " + t(lockData() ? "lockOff" : "lockSet"), () => lockShow(lockData() ? "disable" : "set"));
     for (const [fld, key] of [["hideSeen", "privSeen"], ["hideRead", "privRead"]]) {
@@ -6455,6 +6759,7 @@ function openSettings(page) {
     else if (!standalone) sheetBtn(box, "📲 " + t("installApp"), () => { alert(t("installHow")); });
     sheetBtn(box, "👋 " + t("wShow"), showWelcome);
   }
+  groupSheet(box);
   $("sheet").hidden = false;
 }
 $("tabSettings").addEventListener("click", () => openSettings());
@@ -6840,6 +7145,7 @@ function setRecUI(on) {
   $("text").hidden = on;
   $("btnMic").hidden = on;
   $("btnAttach").hidden = on;
+  $("btnPhoto").hidden = on;
   if (on) $("recTime").textContent = "0:00";
 }
 function stopRec(cancel) {
