@@ -1191,6 +1191,39 @@
   #sheetBox:has(> .av-prev) { max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
   #sheetBox .av-row button.sel { outline: 2.5px solid var(--accent, #4da3ff); outline-offset: 1px; }
   #sheetBox .av-row button.txt.sel { background: color-mix(in srgb, var(--accent, #4da3ff) 22%, transparent); }
+  #aiMode { position: absolute; top: calc(var(--hh) + 2px); left: 50%; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 5px 6px 5px 14px; border-radius: 999px; background: var(--panel); background: color-mix(in srgb, var(--panel) 82%, transparent); border: 1px solid var(--line); box-shadow: 0 6px 22px rgba(0,0,0,.18); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); font-size: 13px; }
+  #aiMode span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  #aiMode button { flex: none; border: 0; border-radius: 999px; padding: 7px 12px; background: var(--accent); color: #04241b; font-weight: 700; font-size: 12.5px; }
+
+  /* ===== 7.10 : thèmes de Noël (gratuits) ===== */
+  :root[data-theme="noel"] {
+    color-scheme: dark;
+    --brand: #b3202f; --brand-ink: #ffffff;
+    --bg: #0f2a1d; --panel: #15372a; --line: #24523c;
+    --ink: #fff4e0; --muted: #a9c7b5;
+    --bubble-out: #a31d2c; --bubble-in: #1d4a37; --chat-bg: #0b2016;
+    --accent: #ffd166; --danger: #ff9b8f;
+  }
+  :root[data-theme="noelclair"] {
+    color-scheme: light;
+    --brand: #b3202f; --brand-ink: #ffffff;
+    --bg: #fff6ea; --panel: #ffffff; --line: #f0dcc6;
+    --ink: #2a1a14; --muted: #8a6f5f;
+    --bubble-out: #ffd9d6; --bubble-in: #ffffff; --chat-bg: #fdeedd;
+    --accent: #1f7a4d; --danger: #b3261e;
+  }
+  :root[data-theme="noel"] #send, :root[data-theme="noel"] #btnMic, :root[data-theme="noel"] .primary { background: linear-gradient(145deg, #d62839, #8f1624); color: #fff; }
+  :root[data-theme="noelclair"] #send, :root[data-theme="noelclair"] #btnMic, :root[data-theme="noelclair"] .primary { background: linear-gradient(145deg, #d62839, #a31d2c); color: #fff; }
+  :root[data-theme="noel"] .tab.active, :root[data-theme="noelclair"] .tab.active { color: var(--accent); }
+  :root[data-theme="noel"] .msg.in, :root[data-theme="noelclair"] .msg.in { box-shadow: inset 0 0 0 1px var(--line); }
+  :root[data-theme="noel"] body::after, :root[data-theme="noelclair"] body::after { content: ""; position: fixed; left: 0; right: 0; top: -200px; height: calc(100% + 200px); pointer-events: none; z-index: 8; opacity: .6; background-size: 200px 200px;
+    background-image: radial-gradient(circle, #fff 2.2px, transparent 3px), radial-gradient(circle, #fff 1.4px, transparent 2px), radial-gradient(circle, #fff 2px, transparent 2.8px), radial-gradient(circle, #fff 1.2px, transparent 1.8px), radial-gradient(circle, #fff 1.8px, transparent 2.5px), radial-gradient(circle, #fff 1.3px, transparent 2px);
+    background-position: 20px 30px, 120px 80px, 70px 140px, 170px 20px, 150px 170px, 40px 100px; }
+  :root[data-theme="noelclair"] body::after { opacity: .9; filter: drop-shadow(0 0 1px #9db4c8); }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes snowFall { from { transform: translateY(0); } to { transform: translateY(200px); } }
+    :root[data-theme="noel"] body::after, :root[data-theme="noelclair"] body::after { animation: snowFall 7s linear infinite; will-change: transform; }
+  }
 </style>
 </head>
 <body>
@@ -1291,6 +1324,7 @@
       </header>
       <div id="chatSearch" hidden><input id="chatSearchInput" type="search" autocomplete="off" data-i18n-ph="searchChat"></div>
       <div id="err" hidden></div>
+      <div id="aiMode" hidden><span id="aiModeT"></span><button type="button" id="aiModeX"></button></div>
       <div id="msgs" aria-live="polite"></div>
       <div id="replybar" hidden>
         <div class="q"><b id="replyName"></b><span id="replyText"></span></div>
@@ -1966,6 +2000,29 @@ const T = {
     learnOtherPh: "Or type your topic…",
     learnStart: "Start",
     learnOff: "Stop learning mode",
+    aiModeOff: "Back to normal",
+    e2eTitle: "Encrypt my text messages",
+    e2eNote: "Encrypts text messages between two people (not groups, nor photos, voice notes and videos). Your friend must also turn the option on. If you lose your phone without a key backup, you will not be able to read old encrypted messages again.",
+    e2eBackup: "Back up my key (password)",
+    e2eRestore: "Restore my key",
+    e2ePassPh: "Key password (long and secret)",
+    e2eOk: "Key backed up",
+    e2eBad: "Wrong password or no backup",
+    e2eMsg: "Encrypted message",
+    e2eLocked: "Encrypted message, unreadable on this device",
+    e2eNoKey: "The encryption key is missing on this device: restore it or turn encryption off.",
+    e2eShort: "Password too short (8 characters minimum)",
+    e2eNeedOn: "Turn encryption on first.",
+    cloudTitle: "Cloud backup",
+    cloudNote: "Keeps a copy of your settings, favourites, notes, drafts and avatar. Not your messages or your PIN.",
+    cloudSave: "Back up now",
+    cloudRestore: "Restore from the cloud",
+    cloudDone: "Backup done",
+    cloudNone: "No backup found",
+    cloudLast: "Last backup: {d}",
+    cloudAsk: "Restoring replaces your current settings on this device. Continue?",
+    cloudYes: "Yes, restore",
+    cloudErr: "Not possible right now. Try again.",
     learnGo: "Start guided learning mode on: {n}. Step 1.",
     pollBtn: "Poll",
     pollQ: "Your question",
@@ -2057,6 +2114,8 @@ const T = {
     proRemove: "Remove",
     themeRoyal: "Royal ⭐",
     themeRuby: "Ruby ⭐",
+    themeNoel: "Christmas 🎄",
+    themeNoelClair: "Light Christmas ❄️",
     themeEmerald: "Emerald ⭐",
     themeOcean: "Ocean ⭐",
     themeAmber: "Amber ⭐",
@@ -3185,6 +3244,29 @@ const T = {
     learnOtherPh: "Ou écris ton sujet…",
     learnStart: "Commencer",
     learnOff: "Arrêter le mode apprentissage",
+    aiModeOff: "Revenir au mode normal",
+    e2eTitle: "Chiffrer mes messages texte",
+    e2eNote: "Chiffre les messages texte entre deux personnes (pas les groupes, ni les photos, vocaux et vidéos). Ton ami doit aussi avoir activé l'option. Si tu perds ton téléphone sans sauvegarde de la clé, tu ne pourras plus relire les anciens messages chiffrés.",
+    e2eBackup: "Sauvegarder ma clé (mot de passe)",
+    e2eRestore: "Restaurer ma clé",
+    e2ePassPh: "Mot de passe de la clé (long et secret)",
+    e2eOk: "Clé sauvegardée",
+    e2eBad: "Mot de passe incorrect ou aucune sauvegarde",
+    e2eMsg: "Message chiffré",
+    e2eLocked: "Message chiffré, illisible sur cet appareil",
+    e2eNoKey: "La clé de chiffrement est absente de cet appareil : restaure-la ou désactive le chiffrement.",
+    e2eShort: "Mot de passe trop court (8 caractères minimum)",
+    e2eNeedOn: "Active d'abord le chiffrement.",
+    cloudTitle: "Sauvegarde cloud",
+    cloudNote: "Garde une copie de tes réglages, favoris, notes, brouillons et avatar. Pas tes messages ni ton code PIN.",
+    cloudSave: "Sauvegarder maintenant",
+    cloudRestore: "Restaurer depuis le cloud",
+    cloudDone: "Sauvegarde faite",
+    cloudNone: "Aucune sauvegarde trouvée",
+    cloudLast: "Dernière sauvegarde : {d}",
+    cloudAsk: "Restaurer remplace tes réglages actuels sur cet appareil. Continuer ?",
+    cloudYes: "Oui, restaurer",
+    cloudErr: "Impossible pour le moment. Réessaie.",
     learnGo: "Commence le mode apprentissage guidé sur : {n}. Étape 1.",
     pollBtn: "Sondage",
     pollQ: "Ta question",
@@ -3276,6 +3358,8 @@ const T = {
     proRemove: "Retirer",
     themeRoyal: "Royal ⭐",
     themeRuby: "Rubis ⭐",
+    themeNoel: "Noël 🎄",
+    themeNoelClair: "Noël clair ❄️",
     themeEmerald: "Émeraude ⭐",
     themeOcean: "Océan ⭐",
     themeAmber: "Ambre ⭐",
@@ -4553,6 +4637,16 @@ const AI_MODELS = ["gemini-3.8-flash", "gemini-flash-latest"];
 let aiCfg = null, aiBusy = false, aiHist = [], aiPartial = "";
 const aiStoreKey = () => "senmessage-ai-" + profile.uid;
 function aiSave() { try { const h = aiHist.slice(-60); localStorage.setItem(aiStoreKey(), JSON.stringify(h.map((m, i) => (m.img && i < h.length - 6 ? { ...m, img: undefined } : m)))); } catch (e) {} }
+function aiModeSync() {
+  const bar = $("aiMode"); if (!bar) return;
+  const l = aiLearnGet(), st = aiStyleGet(), styled = !!(st.len || st.tone || st.lang);
+  const on = !!current && current.kind === "ai" && (l || styled);
+  bar.hidden = !on;
+  if (!on) return;
+  $("aiModeT").textContent = [l ? "🎓 " + String(l.topic).slice(0, 30) : "", styled ? "🤖 " + t("stlTitle") : ""].filter(Boolean).join("  ·  ");
+  $("aiModeX").textContent = "✕ " + t("aiModeOff");
+}
+$("aiModeX").addEventListener("click", () => { try { localStorage.removeItem(aiLearnKey()); } catch (e) {} lsSet(aiStyleKey(), "{}"); toast("✓"); aiModeSync(); });
 function aiRender() {
   lastDocs = aiHist.map((m, i) => ({ id: "a" + i, from: m.r === "user" ? profile.uid : "ai", name: m.r === "user" ? profile.name : "SenIA", text: m.t, img: m.img, acts: m.acts, ts: { toDate: () => new Date(m.ts) } }));
   if (aiBusy) lastDocs.push({ id: "aiwait", from: "ai", name: "SenIA", text: aiPartial || "✦ " + t("aiThink"), ts: { toDate: () => new Date() } });
@@ -4864,7 +4958,7 @@ function openAiLearn() {
   for (const [id, ic, key, label] of LEARN_TOPICS) sheetBtn(box, ic + " " + t(key), () => aiLearnStart(label, level), "", true);
   const inp = document.createElement("input"); inp.className = "sheet-input"; inp.maxLength = 60; inp.placeholder = t("learnOtherPh"); box.append(inp);
   sheetBtn(box, "▶ " + t("learnStart"), () => { const v = inp.value.trim(); if (v) aiLearnStart(v, level); }, "", true);
-  if (cur) sheetBtn(box, "⏹ " + t("learnOff"), () => { try { localStorage.removeItem(aiLearnKey()); } catch (e) {} toast("✓"); if (current && current.kind === "ai") aiRender(); }, "danger");
+  if (cur) sheetBtn(box, "⏹ " + t("learnOff"), () => { try { localStorage.removeItem(aiLearnKey()); } catch (e) {} toast("✓"); aiModeSync(); if (current && current.kind === "ai") aiRender(); }, "danger");
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
 }
@@ -4872,7 +4966,7 @@ function openAiStyle() {
   const box = $("sheetBox"); box.replaceChildren();
   const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🤖 " + t("stlTitle"); box.append(h);
   const st = aiStyleGet();
-  const set = (k, v) => { const o = aiStyleGet(); o[k] = v; lsSet(aiStyleKey(), JSON.stringify(o)); openAiStyle(); };
+  const set = (k, v) => { const o = aiStyleGet(); o[k] = v; lsSet(aiStyleKey(), JSON.stringify(o)); aiModeSync(); openAiStyle(); };
   const row = (label, k, opts) => {
     const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = label; box.append(n);
     for (const [v, nm] of opts) sheetBtn(box, (st[k] === v ? "✓ " : "") + nm, () => set(k, v), "", true);
@@ -5375,23 +5469,23 @@ function refreshChatHeader() {
     setAvatar($("chatAvatar"), current.title, current.photo || "", true);
   } else {
     $("chatTitle").textContent = current.title + (badgeCache.get(peerUid(current)) ? " ⭐" : "") + (verCache.get(peerUid(current)) ? " ✅" : "");
-    $("chatSub").textContent = isTyping() ? "✍ " + t("typing") : presenceText();
+    $("chatSub").textContent = (isTyping() ? "✍ " + t("typing") : presenceText()) + (e2eActive(current) ? " 🔒" : "");
     $("btnCall").hidden = $("btnVideo").hidden = !current.direct;
     setAvatar($("chatAvatar"), current.title, current.photo, false);
   }
 }
 
-let msgLimit = 60, olderFlag = null;
+let msgLimit = 60, olderFlag = null, msgSeq = 0;
 function subscribeMsgs(c) {
   if (unsubMsgs) unsubMsgs();
   const q = query(collection(db, "chats", c.id, "messages"), orderBy("ts"), limitToLast(msgLimit));
   unsubMsgs = onSnapshot(q, (snap) => {
     if (!current || current.id !== c.id) return;
     $("err").hidden = true;
-    lastDocs = snap.docs.map((d) => ({ id: d.id, pending: d.metadata.hasPendingWrites, ...d.data({ serverTimestamps: "estimate" }) }));
-    rerenderMsgs();
-    markSeen();
-    sweepExpired();
+    const raw = snap.docs.map((d) => ({ id: d.id, pending: d.metadata.hasPendingWrites, ...d.data({ serverTimestamps: "estimate" }) }));
+    const seq = ++msgSeq;
+    const apply = (arr) => { if (seq !== msgSeq || !current || current.id !== c.id) return; lastDocs = arr; rerenderMsgs(); markSeen(); sweepExpired(); };
+    if (raw.some((d) => d.enc)) e2eOpenAll(c, raw).then(apply).catch(() => apply(raw)); else apply(raw);
   }, () => { showErr(t("readErr")); });
 }
 function openChat(c) {
@@ -5403,7 +5497,7 @@ function openChat(c) {
   if (dict) { try { dict.stop(); } catch (e) {} }
   $("btnAttach").hidden = false;
   $("btnFix").hidden = true;
-  if (c.direct) badgeFetch(peerUid(c));
+  if (c.direct) { badgeFetch(peerUid(c)); if (E2E_ON()) e2ePeer(peerIdOf(c)).then(() => { if (current === c) refreshChatHeader(); }); }
   lastDocs = [];
   replyTo = null;
   justOpened = true;
@@ -5476,6 +5570,7 @@ function markSeen() {
   setDoc(doc(db, "reads", current.id), { [profile.uid]: serverTimestamp() }, { merge: true }).catch(() => {});
 }
 function rerenderMsgs() {
+  aiModeSync();
   const box = $("msgs");
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
   const last = lastDocs[lastDocs.length - 1];
@@ -5865,7 +5960,11 @@ async function postTo(c, extra) {
   const ttlC = (chats.get(c.id) || {}).ttl;
   if (ttlC) data.exp = srvNow() + ttlC * 1000;
   if (c.direct && myBlocks[peerIdOf(c)]) throw new Error("blocked");
-  const meta = { last: previewOf(data).slice(0, 120), from: profile.uid, updatedAt: serverTimestamp() };
+  if (c.direct && E2E_ON() && data.text && !data.sticker) {
+    const enc = await e2eSeal(peerIdOf(c), { t: data.text, r: data.replyTo || null });
+    if (enc) { data.enc = enc; data.text = "🔒"; delete data.replyTo; }
+  }
+  const meta = { last: (data.enc ? "🔒 " + t("e2eMsg") : previewOf(data)).slice(0, 120), from: profile.uid, updatedAt: serverTimestamp() };
   const mref = collection(db, "chats", c.id, "messages");
   const ref = doc(db, "chats", c.id);
   const known = !!chats.get(c.id);
@@ -5921,6 +6020,7 @@ async function sendMessage({ text, img, audio, dur, file, sticker, video, vposte
   catch (err) {
     const code = err && (err.code || err.message) ? String(err.code || err.message).replace("firestore/", "") : "";
     if (err && err.message === "blocked") showErr(t("blockedMsg"));
+    else if (err && err.message === "e2e-nokey") showErr(t("e2eNoKey"));
     else if (code === "permission-denied" && c.direct) showErr(t("sendDenied") + " [" + code + "]");
     else showErr(t("sendErr") + (code ? " [" + code + "]" : ""));
     if (keepReply && current && current.id === c.id && !replyTo) { replyTo = keepReply; renderReplyBar(); }
@@ -5938,7 +6038,12 @@ $("composer").addEventListener("submit", (e) => {
   if (current.kind === "ai") { askAI(text); return; }
   if (editing) {
     const m = editing; editing = null; renderReplyBar();
-    if (text !== m.text) updateDoc(msgRef(m), { text, edited: true }).catch(() => showErr(t("sendErr")));
+    if (text !== m.text) {
+      (async () => {
+        if (m.enc) { const enc = await e2eSeal(peerIdOf(current), { t: text, r: m.replyTo || null }); if (!enc) throw new Error("e2e"); return { enc, text: "🔒", edited: true }; }
+        return { text, edited: true };
+      })().then((u) => updateDoc(msgRef(m), u)).catch(() => showErr(t("sendErr")));
+    }
     return;
   }
   const go = (tx) => sendMessage({ text: tx }).then((ok) => { if (ok === false && !input.value) input.value = text; });
@@ -6255,7 +6360,7 @@ function openThemeSheet() {
   const box = $("sheetBox");
   box.replaceChildren();
   const cur = document.documentElement.getAttribute("data-theme");
-  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"], ["crystal", "themeCrystal"], ["violet", "themeViolet"], ["gold", "themeGold"], ["telegram", "themeTelegram"], ["ice", "themeIce"], ["soft", "themeSoft"], ["senthem", "themeSenthem"], ...(proLv ? [["royal", "themeRoyal"], ["ruby", "themeRuby"], ["emerald", "themeEmerald"], ["ocean", "themeOcean"], ["amber", "themeAmber"], ["rose", "themeRose"]] : [])]) {
+  for (const [id, key] of [["light", "themeLight"], ["dark", "themeDark"], ["glass", "themeGlass"], ["crystal", "themeCrystal"], ["violet", "themeViolet"], ["gold", "themeGold"], ["telegram", "themeTelegram"], ["ice", "themeIce"], ["noel", "themeNoel"], ["noelclair", "themeNoelClair"], ["soft", "themeSoft"], ["senthem", "themeSenthem"], ...(proLv ? [["royal", "themeRoyal"], ["ruby", "themeRuby"], ["emerald", "themeEmerald"], ["ocean", "themeOcean"], ["amber", "themeAmber"], ["rose", "themeRose"]] : [])]) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "theme-opt";
@@ -6703,6 +6808,179 @@ async function openScanQR() {
     }, 250);
   } catch (e) { msg.textContent = t("qrCam"); fr.hidden = true; }
 }
+
+/* ---------- Chiffrement de bout en bout des messages texte (v8.0) ---------- */
+const E2E_KEY = () => "senmessage-e2e-key-" + profile.uid;
+const E2E_ON = () => !!profile && lsGet("senmessage-e2e-on-" + profile.uid, "0") === "1";
+const b64e = (buf) => { let r = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 8192) r += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(r); };
+const b64d = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+const ECDH = { name: "ECDH", namedCurve: "P-256" };
+let e2eKeys = null; const e2ePeerCache = new Map(); const e2eShared = new Map();
+async function e2eFp(x, y) { return b64e(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x + "." + y))).slice(0, 12); }
+async function e2eLoad() {
+  if (e2eKeys && e2eKeys.uid === profile.uid) return e2eKeys;
+  e2eKeys = null;
+  const raw = lsGet(E2E_KEY(), "");
+  if (!raw) return null;
+  try {
+    const o = JSON.parse(raw);
+    const priv = await crypto.subtle.importKey("jwk", o.priv, ECDH, false, ["deriveKey"]);
+    e2eKeys = { uid: profile.uid, priv, pub: o.pub, fp: await e2eFp(o.pub.x, o.pub.y) };
+  } catch (e) { e2eKeys = null; }
+  return e2eKeys;
+}
+async function e2ePublish(pub) {
+  await setDoc(doc(db, "users", profile.uid), { pub: JSON.stringify({ x: pub.x, y: pub.y }) }, { merge: true });
+}
+async function e2eEnsure() {
+  let k = await e2eLoad();
+  if (!k) {
+    const kp = await crypto.subtle.generateKey(ECDH, true, ["deriveKey"]);
+    const priv = await crypto.subtle.exportKey("jwk", kp.privateKey), pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
+    lsSet(E2E_KEY(), JSON.stringify({ priv, pub: { kty: pub.kty, crv: pub.crv, x: pub.x, y: pub.y } }));
+    k = await e2eLoad();
+  }
+  if (k) await e2ePublish(k.pub);
+  return k;
+}
+async function e2ePeer(uid, force) {
+  if (!force && e2ePeerCache.has(uid)) return e2ePeerCache.get(uid);
+  let r = null;
+  try {
+    const d = await Promise.race([getDoc(doc(db, "users", uid)), new Promise((_, rej) => setTimeout(() => rej(new Error("t")), 4000))]);
+    const j = d.exists() && d.data().pub ? JSON.parse(d.data().pub) : null;
+    if (j && j.x && j.y) r = { jwk: { kty: "EC", crv: "P-256", x: j.x, y: j.y, ext: true }, fp: await e2eFp(j.x, j.y) };
+    e2ePeerCache.set(uid, r);
+  } catch (e) { return null; }
+  return r;
+}
+async function e2eShareKey(peer) {
+  if (e2eShared.has(peer.fp)) return e2eShared.get(peer.fp);
+  const k = await e2eLoad();
+  const pk = await crypto.subtle.importKey("jwk", peer.jwk, ECDH, false, []);
+  const key = await crypto.subtle.deriveKey({ name: "ECDH", public: pk }, k.priv, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  e2eShared.set(peer.fp, key);
+  return key;
+}
+async function e2eSeal(peerUid, payload) {
+  const k = await e2eLoad();
+  if (!k) throw new Error("e2e-nokey");
+  const peer = await e2ePeer(peerUid);
+  if (!peer) return null;
+  const key = await e2eShareKey(peer);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(payload)));
+  return { i: b64e(iv), c: b64e(ct), s: k.fp, r: peer.fp };
+}
+async function e2eOpenOne(d, peerUid) {
+  const k = await e2eLoad();
+  const mine = d.from === profile.uid, e = d.enc;
+  if (!k || (mine ? e.s : e.r) !== k.fp) return null;
+  const peer = await e2ePeer(peerUid);
+  if (!peer || peer.fp !== (mine ? e.r : e.s)) return null;
+  try {
+    const key = await e2eShareKey(peer);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(e.i) }, key, b64d(e.c));
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch (err) { return null; }
+}
+async function e2eOpenAll(c, raw) {
+  const peerUid = peerIdOf(c);
+  return Promise.all(raw.map(async (d) => {
+    if (!d.enc) return d;
+    const o = peerUid ? await e2eOpenOne(d, peerUid) : null;
+    if (o) return { ...d, text: String(o.t || ""), replyTo: o.r || undefined, e2e: true };
+    return { ...d, text: "🔒 " + t("e2eLocked"), e2e: true };
+  }));
+}
+const e2eActive = (c) => !!(c && c.direct && E2E_ON() && e2ePeerCache.get(peerIdOf(c)));
+async function e2eKdf(pass, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+function e2ePassSheet(title, onGo) {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = title; box.append(h);
+  const inp = document.createElement("input"); inp.type = "password"; inp.className = "sheet-input"; inp.autocomplete = "new-password"; inp.placeholder = t("e2ePassPh"); box.append(inp);
+  sheetBtn(box, "✓ " + t("send"), async () => { const v = inp.value; if (v.length < 8) { toast(t("e2eShort")); return; } try { await onGo(v); } catch (e) { toast(t("e2eBad")); } }, "", true);
+  sheetBtn(box, "‹ " + t("setBack"), () => openSettings("priv"), "tgback", true);
+  groupSheet(box);
+  $("sheet").hidden = false;
+}
+async function e2eBackupKey(pass) {
+  const k = await e2eLoad(); if (!k) { toast(t("e2eNeedOn")); return; }
+  const o = JSON.parse(lsGet(E2E_KEY(), "{}"));
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await e2eKdf(pass, salt), new TextEncoder().encode(JSON.stringify(o)));
+  await setDoc(doc(db, "keys", profile.uid), { s: b64e(salt), i: b64e(iv), c: b64e(ct), fp: k.fp });
+  toast("✓ " + t("e2eOk")); openSettings("priv");
+}
+async function e2eRestoreKey(pass) {
+  const d = await getDoc(doc(db, "keys", profile.uid));
+  if (!d.exists()) { toast(t("e2eBad")); return; }
+  const v = d.data();
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(v.i) }, await e2eKdf(pass, b64d(v.s)), b64d(v.c));
+  const o = JSON.parse(new TextDecoder().decode(pt));
+  lsSet(E2E_KEY(), JSON.stringify(o)); e2eKeys = null; e2eShared.clear();
+  const k = await e2eLoad(); if (!k) throw new Error("bad");
+  await e2ePublish(k.pub);
+  toast("✓"); openSettings("priv");
+  if (current && current.direct) subscribeMsgs(current);
+}
+async function e2eToggle() {
+  if (E2E_ON()) { lsSet("senmessage-e2e-on-" + profile.uid, "0"); }
+  else {
+    try { await e2eEnsure(); lsSet("senmessage-e2e-on-" + profile.uid, "1"); } catch (e) { showErr(t("cloudErr")); }
+  }
+  e2ePeerCache.clear();
+  refreshChatHeader();
+  openSettings("priv");
+}
+
+/* ---------- SenCloud : sauvegarde dans le cloud (v8.0) ---------- */
+const CLOUD_GLOBAL = ["accent", "theme", "st-color", "st-glass", "glass", "lang", "anim", "scam", "autofix", "avatar", "wall"];
+const CLOUD_USER = ["prefs", "fav", "notes", "drafts", "sched", "ai-style", "ai-learn", "pay"];
+function cloudKeys() {
+  const out = [];
+  for (const k of CLOUD_GLOBAL) out.push("senmessage-" + k);
+  for (const k of CLOUD_USER) out.push("senmessage-" + k + "-" + profile.uid);
+  return out;
+}
+async function cloudSave() {
+  const data = {};
+  for (const k of cloudKeys()) { const v = lsGet(k, null); if (v !== null && v.length < 200000) data[k] = v; }
+  const d = JSON.stringify(data);
+  if (d.length > 600000) { toast(t("cloudErr")); return; }
+  try { await setDoc(doc(db, "backup", profile.uid), { d, n: Object.keys(data).length, ts: serverTimestamp() }); toast("✓ " + t("cloudDone")); openCloud(); }
+  catch (e) { toast(t("cloudErr")); }
+}
+async function cloudRestore() {
+  try {
+    const sn = await getDoc(doc(db, "backup", profile.uid));
+    if (!sn.exists()) { toast(t("cloudNone")); return; }
+    const data = JSON.parse(sn.data().d || "{}"), ok = new Set(cloudKeys());
+    for (const k of Object.keys(data)) if (ok.has(k) && typeof data[k] === "string") lsSet(k, data[k]);
+    toast("✓"); setTimeout(() => location.reload(), 600);
+  } catch (e) { toast(t("cloudErr")); }
+}
+async function openCloud() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "☁️ " + t("cloudTitle"); box.append(h);
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("cloudNote"); box.append(n);
+  const l = document.createElement("div"); l.className = "sheet-note"; box.append(l);
+  getDoc(doc(db, "backup", profile.uid)).then((sn) => { if (sn.exists() && sn.data().ts && sn.data().ts.toDate) l.textContent = t("cloudLast", { d: sn.data().ts.toDate().toLocaleString() }); }).catch(() => {});
+  sheetBtn(box, "⬆ " + t("cloudSave"), cloudSave, "", true);
+  sheetBtn(box, "⬇ " + t("cloudRestore"), () => {
+    const b2 = $("sheetBox"); b2.replaceChildren();
+    const q = document.createElement("div"); q.className = "sheet-note"; q.textContent = t("cloudAsk"); b2.append(q);
+    sheetBtn(b2, "✓ " + t("cloudYes"), cloudRestore, "danger", true);
+    sheetBtn(b2, "‹ " + t("setBack"), openCloud, "tgback", true);
+    groupSheet(b2);
+  }, "", true);
+  sheetBtn(box, "‹ " + t("setBack"), () => openSettings("app"), "tgback", true);
+  groupSheet(box);
+  $("sheet").hidden = false;
+}
 function openSettings(page) {
   if (typeof page !== "string") page = "";
   const box = $("sheetBox");
@@ -6850,6 +7128,10 @@ function openSettings(page) {
         updateDoc(doc(db, "users", profile.uid), { [fld]: v }).then(() => { profile[fld] = v; openSettings("priv"); }).catch(() => showErr(t("sendErr")));
       }, "", true);
     }
+    sheetBtn(box, "🔐 " + t("e2eTitle") + " : " + t(E2E_ON() ? "privOn" : "privOff"), e2eToggle, "", true);
+    sheetBtn(box, "💾 " + t("e2eBackup"), () => { if (!E2E_ON() && !lsGet(E2E_KEY(), "")) { toast(t("e2eNeedOn")); return; } e2ePassSheet("💾 " + t("e2eBackup"), e2eBackupKey); }, "", true);
+    sheetBtn(box, "📥 " + t("e2eRestore"), () => e2ePassSheet("📥 " + t("e2eRestore"), e2eRestoreKey), "", true);
+    const en = document.createElement("div"); en.className = "sheet-note"; en.textContent = t("e2eNote"); box.append(en);
     sheetBtn(box, "📄 " + t("privacyLink"), () => { window.open("privacy.html", "_blank"); });
   } else if (page === "chat") {
     sheetBtn(box, "⭐ " + t("favTitle") + " (" + favLoad().length + ")", openFavs, "", true);
@@ -6864,6 +7146,7 @@ function openSettings(page) {
     sheetBtn(box, "🤖 " + t("stlTitle"), openAiStyle, "", true);
     sheetBtn(box, "✨ " + t("fixAuto") + " : " + (autoFixOn() ? t("privOn") : t("privOff")), () => { lsSet("senmessage-autofix", autoFixOn() ? "0" : "1"); openSettings("ai"); }, "", true);
   } else if (page === "app") {
+    sheetBtn(box, "☁️ " + t("cloudTitle"), openCloud, "", true);
     sheetBtn(box, "🏪 " + t("bizDir"), openBizDir, "", true);
     sheetBtn(box, "📊 " + t("statsBtn"), openStats, "", true);
     const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
