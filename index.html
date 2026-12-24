@@ -4483,7 +4483,6 @@ function openAiImage() {
   $("sheet").hidden = false;
 }
 function openProfile() {
-  pageNext = true;
   const box = $("sheetBox");
   box.replaceChildren();
   let photo = profile.photo || "";
@@ -4541,7 +4540,6 @@ $("tabMe").addEventListener("click", openProfile);
 
 function peerIdOf(c) { return c && c.direct ? c.direct.members.find((x) => x !== profile.uid) : ""; }
 function openCard() {
-  pageNext = true;
   if (!current || current.kind === "general") return;
   if (current.kind === "ai") { openAiCard(); return; }
   const box = $("sheetBox");
@@ -5723,7 +5721,7 @@ function layApply() {
 function reservedOnly() { toast("🔐 " + t("proOnlyMsg")); }
 function openLayout() {
   if (!proLv) { reservedOnly(); return; }
-  const box = $("sheetBox"); box.replaceChildren(); pageNext = true;
+  const box = $("sheetBox"); box.replaceChildren();
   const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🧩 " + t("layTitle"); box.append(h);
   const note = document.createElement("div"); note.className = "sheet-note"; note.textContent = t("layNote"); box.append(note);
   const l = layGet(), ids = LAY_TABS.map((x) => x[0]);
@@ -7420,7 +7418,6 @@ async function openCloud() {
   main.addEventListener("touchcancel", end, { passive: true });
 })();
 function openSettings(page) {
-  pageNext = true;
   if (typeof page !== "string") page = "";
   const box = $("sheetBox");
   box.replaceChildren();
