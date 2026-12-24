@@ -145,6 +145,12 @@
   #send svg { width: 22px; height: 22px; fill: currentColor; }
 
   #sheet { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+  :root[data-hide~="btnSearchChat"] #btnSearchChat, :root[data-hide~="btnCall"] #btnCall, :root[data-hide~="btnVideo"] #btnVideo, :root[data-hide~="btnFix"] #btnFix, :root[data-hide~="btnPhoto"] #btnPhoto, :root[data-hide~="tabStatus"] #tabStatus, :root[data-hide~="tabShorts"] #tabShorts { display: none !important; }
+  #pgClose { display: none; }
+  #sheet.page { background: var(--bg); align-items: stretch; z-index: 21; }
+  #sheet.page #pgClose { display: block; position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(128,128,128,.22); color: inherit; font-size: 18px; backdrop-filter: blur(10px); }
+  #sheet.page #sheetBox { width: 100%; max-width: 640px; margin: 0 auto; height: 100%; max-height: none !important; border-radius: 0; background: transparent; align-content: start; gap: 2px; padding: calc(56px + env(safe-area-inset-top, 0px)) 14px calc(24px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; animation: pageIn .3s cubic-bezier(.2,.8,.25,1) !important; }
+  @keyframes pageIn { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
   #sheetBox { width: min(100%, 480px); background: var(--panel); border-radius: 16px 16px 0 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); display: grid; }
   #sheetBox button { padding: 15px 16px; border: 0; background: transparent; text-align: left; font-size: 16px; border-radius: 10px; }
   #sheetBox button:hover { background: var(--bg); }
@@ -205,7 +211,14 @@
   #stBody p { margin: 0; font-size: 22px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; }
   #stDel { margin: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 10px; padding: 12px; background: rgba(255,255,255,.14); color: #ff9c94; font-weight: 700; }
   #viewer { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: grid; place-items: center; z-index: 30; padding: 12px; }
-  #viewer img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #viewer img { max-width: 100%; max-height: 100%; object-fit: contain; touch-action: none; user-select: none; -webkit-user-drag: none; }
+  .mention { color: #0a7fc2; font-weight: 600; } .mention.me { background: rgba(79,195,247,.22); border-radius: 6px; padding: 0 3px; }
+  #mentionBox { position: absolute; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 6; background: var(--panel, #1c2530); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.35); max-height: 40vh; overflow-y: auto; }
+  #mentionBox button { display: block; width: 100%; text-align: left; padding: 10px 14px; background: none; border: 0; color: inherit; font-size: 15px; }
+  #pinBar { position: absolute; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 70px); z-index: 5; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: rgba(30,40,50,.78); color: #fff; backdrop-filter: blur(14px); font-size: 14px; }
+  #pinBar span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #pinBar button { background: none; border: 0; color: #fff; font-size: 16px; }
+  #viewer .vbar { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: 14px; display: flex; gap: 10px; }
+  #viewer .vbar button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 20px; backdrop-filter: blur(10px); }
 
   @media (max-width: 760px) {
     #app { grid-template-columns: 1fr; }
@@ -1355,6 +1368,8 @@
           <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
         </button></div>
       </header>
+      <div id="pinBar" hidden><span></span><button type="button" aria-label="unpin">✕</button></div>
+      <div id="mentionBox" hidden></div>
       <div id="chatSearch" hidden><input id="chatSearchInput" type="search" autocomplete="off" data-i18n-ph="searchChat"></div>
       <div id="err" hidden></div>
       <div id="aiMode" hidden><span id="aiModeT"></span><button type="button" id="aiModeX"></button></div>
@@ -1437,6 +1452,7 @@
     <input type="file" id="stFile" accept="image/*" hidden>
     <input type="file" id="stVidFile" accept="video/*" hidden>
     <input type="file" id="shFile" accept="video/*" hidden>
+    <input type="file" id="shImgFile" accept="image/*" hidden>
     <video id="stVidPrev" muted playsinline controls hidden></video>
     <button class="ghost" id="stVidPick" type="button"></button>
     <button class="ghost" id="stPick" type="button" data-i18n="attach"></button>
@@ -2211,6 +2227,10 @@ const T = {
     actFolder: "Folder “{f}”",
     actPoll: "Poll in {n}:",
     actDone: "Done",
+    actLearn: "Remember", aiSearching: "Searching the internet…", aiSource: "Source", memTitle: "What SenIA learned", memNote: "You choose what SenIA remembers. It stays on this device. Tap an item to forget it.", memEmpty: "Nothing yet. When you tell me something lasting, I will offer a \"Remember\" button.", memClear: "Forget everything",
+    proOnlyMsg: "Reserved for the creator and collaborators.", layTitle: "Button layout", layNote: "Choose the tab order and which buttons to show. Reserved for the creator and collaborators.", layTabs: "Tab order", layShow: "Visible buttons", layReset: "Reset to default",
+    pinMsg: "Pin this message", pinOld: "Older message: scroll up to load it.", gsTitle: "Search my messages", gsPh: "A word to find…", gsNone: "Nothing found in recent messages.", gsGo: "Search", gsNote: "Searches the last 40 messages of your 20 most recent chats.",
+    shPhoto: "Post a photo",
     shFollow: "Follow", shFollowing: "Following", shComments: "Comments", shCmPh: "Write a comment…", shNoCm: "No comments yet. Be the first!", shCopied: "Link copied",
     cbgTitle: "This chat's wallpaper", cbgPhoto: "Choose a photo", cbgNone: "Remove wallpaper", sndTitle: "Notification sound", sndTest: "Listen",
     actCall: "Call {n}",
@@ -3460,6 +3480,10 @@ const T = {
     actFolder: "Dossier « {f} »",
     actPoll: "Sondage dans {n} :",
     actDone: "Fait",
+    actLearn: "Retenir", aiSearching: "Je cherche sur internet…", aiSource: "Source", memTitle: "Ce que SenIA a appris", memNote: "Tu choisis ce que SenIA retient. Ça reste sur cet appareil. Touche un élément pour l'oublier.", memEmpty: "Rien pour l'instant. Quand tu me dis quelque chose de durable, je te propose un bouton « Retenir ».", memClear: "Tout oublier",
+    proOnlyMsg: "Réservé au créateur et aux collaborateurs.", layTitle: "Disposition des boutons", layNote: "Choisis l'ordre des onglets et les boutons à afficher. Réservé au créateur et aux collaborateurs.", layTabs: "Ordre des onglets", layShow: "Boutons affichés", layReset: "Tout remettre par défaut",
+    pinMsg: "Épingler ce message", pinOld: "Message ancien : fais défiler vers le haut pour le charger.", gsTitle: "Chercher dans mes messages", gsPh: "Un mot à chercher…", gsNone: "Rien trouvé dans les derniers messages.", gsGo: "Chercher", gsNote: "Cherche dans les 40 derniers messages de tes 20 discussions les plus récentes.",
+    shPhoto: "Publier une photo",
     shFollow: "Suivre", shFollowing: "Abonné", shComments: "Commentaires", shCmPh: "Écrire un commentaire…", shNoCm: "Aucun commentaire. Sois le premier !", shCopied: "Lien copié",
     cbgTitle: "Fond de cette discussion", cbgPhoto: "Choisir une photo", cbgNone: "Retirer le fond", sndTitle: "Son des notifications", sndTest: "Écouter",
     actCall: "Appeler {n}",
@@ -4459,6 +4483,7 @@ function openAiImage() {
   $("sheet").hidden = false;
 }
 function openProfile() {
+  pageNext = true;
   const box = $("sheetBox");
   box.replaceChildren();
   let photo = profile.photo || "";
@@ -4516,6 +4541,7 @@ $("tabMe").addEventListener("click", openProfile);
 
 function peerIdOf(c) { return c && c.direct ? c.direct.members.find((x) => x !== profile.uid) : ""; }
 function openCard() {
+  pageNext = true;
   if (!current || current.kind === "general") return;
   if (current.kind === "ai") { openAiCard(); return; }
   const box = $("sheetBox");
@@ -4531,7 +4557,7 @@ function openCard() {
   if (current.direct) note.textContent = peerBio || t("noBio");
   else note.textContent = t("grpMembers", { n: current.members.length }) + " : " + current.members.map((u) => (current.names && current.names[u]) || "?").join(", ");
   sheetBtn(box, "📁 " + t("folderMove") + (prefs.fmap[id] ? " : " + ((prefs.folders.find((f) => f.id === prefs.fmap[id]) || {}).name || "") : ""), () => openFolderPicker(id), "", true);
-  sheetBtn(box, "🖼 " + t("cbgTitle"), () => openChatBg(id), "", true);
+  sheetBtn(box, (proLv ? "🖼 " : "🔐 ") + t("cbgTitle"), () => openChatBg(id), "", true);
   sheetBtn(box, "📄 " + t("expBtn"), exportChat);
   if (current && current.kind !== "ai") sheetBtn(box, "📝 " + t("sumBtn"), openSummarize);
   sheetBtn(box, prefs.pins[id] ? "📌 " + t("chUnpin") : "📌 " + t("chPin"), () => { if (prefs.pins[id]) delete prefs.pins[id]; else prefs.pins[id] = 1; savePrefs(); renderList(); });
@@ -4733,6 +4759,9 @@ function shItem(id, d) {
     f.dataset.src = "https://www.tiktok.com/embed/v2/" + d.tt;
     f.allow = "autoplay; fullscreen; encrypted-media"; f.setAttribute("allowfullscreen", ""); f.referrerPolicy = "origin-when-cross-origin"; f.title = "TikTok";
     md.append(f);
+  } else if (d.kind === "img" && typeof d.img === "string" && d.img.startsWith("data:image/")) {
+    const im = document.createElement("img"); im.src = d.img; im.alt = ""; im.style.cssText = "width:100%;height:100%;object-fit:contain;background:#000";
+    md.append(im);
   } else if (typeof d.video === "string" && d.video.startsWith("data:video/")) {
     const v = document.createElement("video");
     v.src = d.video; v.loop = true; v.playsInline = true; v.preload = "metadata";
@@ -4878,6 +4907,7 @@ function openShAdd() {
   const note = document.createElement("div"); note.className = "sheet-note"; note.textContent = t("shWarn");
   box.append(h, cap, note);
   sheetBtn(box, "🎥 " + t("shVid", { n: VID_SH_SEC }), () => { shCap = cap.value.trim(); $("shFile").click(); });
+  sheetBtn(box, "🖼 " + t("shPhoto"), () => { shCap = cap.value.trim(); $("shImgFile").click(); });
   box.append(url);
   sheetBtn(box, "🔗 " + t("shLink"), async () => {
     const ids = [...new Set([...String(url.value).matchAll(/tiktok\.com\/[^?#\s]*\/video\/(\d{8,25})/gi)].map((x) => x[1]))].slice(0, 20);
@@ -4900,6 +4930,12 @@ $("shFile").addEventListener("change", async () => {
     await shPost({ kind: "vid", video: r.data, vposter: r.poster, vdur: r.dur, cap: shCap.slice(0, 120) });
   } catch (e) { const m = vidErrMsg(e); if (m) toast(m); else if (!e || e.message !== "cancel") toast(t("sendErr")); }
 });
+$("shImgFile").addEventListener("change", async () => {
+  const f = $("shImgFile").files[0]; $("shImgFile").value = "";
+  if (!f) return;
+  try { closeSheet(); const img = await shrink(f); await shPost({ kind: "img", img, cap: shCap.slice(0, 120) }); }
+  catch (e) { toast(t("photoErr")); }
+});
 $("tabShorts").addEventListener("click", openShorts);
 $("shClose").addEventListener("click", closeShorts);
 $("shAdd").addEventListener("click", openShAdd);
@@ -4908,7 +4944,7 @@ $("shAdd").addEventListener("click", openShAdd);
 const PRO_THEMES = ["royal", "ruby", "emerald", "ocean", "amber", "rose"];
 let proLv = (() => { try { const v = localStorage.getItem("senmessage-pro-" + ACC_SLOT); return v === "collab" || v === "creator" ? v : ""; } catch (e) { return ""; } })();
 const badgeCache = new Map(), verCache = new Map();
-function proSet(v) { proLv = v || ""; try { if (proLv) localStorage.setItem("senmessage-pro-" + ACC_SLOT, proLv); else localStorage.removeItem("senmessage-pro-" + ACC_SLOT); } catch (e) {} }
+function proSet(v) { proLv = v || ""; try { layApply(); } catch (e) {} try { if (proLv) localStorage.setItem("senmessage-pro-" + ACC_SLOT, proLv); else localStorage.removeItem("senmessage-pro-" + ACC_SLOT); } catch (e) {} }
 async function proLoad() {
   try {
     const d = await getDoc(doc(db, "pro", profile.uid));
@@ -5293,7 +5329,7 @@ $("btnFix").addEventListener("click", async () => {
 
 /* ---------- SenIA pilote l'appli (chaque action demande un clic) ---------- */
 const AI_THEMES = ["light", "dark", "glass", "crystal", "violet", "gold", "telegram", "ice", "soft", "senthem", "noel", "noelclair"];
-const AI_SCREENS = ["stats", "settings", "scheduled", "accounts", "themes", "favorites", "notes", "broadcast", "qr", "scan", "avatar", "cloud", "privacy", "app"];
+const AI_SCREENS = ["stats", "settings", "scheduled", "accounts", "themes", "favorites", "notes", "broadcast", "qr", "scan", "avatar", "cloud", "privacy", "app", "search"];
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, n);
 function cleanAct(a) {
   if (!a || typeof a !== "object") return null;
@@ -5306,6 +5342,7 @@ function cleanAct(a) {
   else if (d === "open" || d === "pin" || d === "mute") { o.to = clip(a.to, 40); if (!o.to) return null; }
   else if (d === "send") { o.to = clip(a.to, 40); o.text = clip(a.text, 2000).trim(); if (!o.to || !o.text) return null; }
   else if (d === "schedule") { o.to = clip(a.to, 40); o.text = clip(a.text, 2000).trim(); o.at = clip(a.at, 20); if (!o.to || !o.text || !/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d$/.test(o.at)) return null; }
+  else if (d === "learn") { o.v = clip(a.v, 100).trim(); if (!o.v) return null; }
   else if (d === "call") { o.to = clip(a.to, 40); o.kind = a.kind === "video" ? "video" : "audio"; if (!o.to) return null; }
   else if (d === "status") { o.text = clip(a.text, 500).trim(); if (!o.text) return null; }
   else if (d === "folder") { o.name = clip(a.name, 20).trim(); o.to = clip(a.to, 40); if (!o.name) return null; }
@@ -5347,6 +5384,7 @@ function actLabel(a) {
     case "glass": return "🎨 " + t("actGlass", { v: a.v });
     case "lang": return "🌍 " + t("actLang", { v: a.v });
     case "screen": return "▶ " + t("actScreen", { v: a.v });
+    case "learn": return "🧠 " + t("actLearn") + " « " + a.v + " »";
     case "call": return (a.kind === "video" ? "🎥 " : "📞 ") + t("actCall", { n: a.to });
     case "status": return "🟢 " + t("actStatus") + " " + q(a.text);
     case "open": return "💬 " + t("actOpen", { n: a.to });
@@ -5367,7 +5405,8 @@ async function runAct(a) {
     case "stcolor": lsSet("senmessage-st-color", a.v); applyTheme("senthem"); lsSet("senmessage-theme", "senthem"); return true;
     case "glass": lsSet("senmessage-st-glass", String(a.v)); applySenthem(); return true;
     case "lang": setLang(a.v); return true;
-    case "screen": ({ stats: openStats, settings: openSettings, scheduled: openSchedList, accounts: openAccounts, themes: openThemeSheet, favorites: openFavs, notes: openNotes, broadcast: openBroadcast, qr: openMyQR, scan: openScanQR, avatar: openAvatarMaker, cloud: openCloud, privacy: () => openSettings("priv"), app: () => openSettings("app") })[a.v](); return true;
+    case "screen": ({ stats: openStats, settings: openSettings, scheduled: openSchedList, accounts: openAccounts, themes: openThemeSheet, favorites: openFavs, notes: openNotes, broadcast: openBroadcast, qr: openMyQR, scan: openScanQR, avatar: openAvatarMaker, cloud: openCloud, privacy: () => openSettings("priv"), search: openMsgSearch, app: () => openSettings("app") })[a.v](); return true;
+    case "learn": { const m = aiMemGet().filter((x) => x !== a.v); m.push(a.v); aiMemSet(m); toast("🧠 ✓"); return true; }
     case "call": {
       const c = need(a.to); if (!c) return false;
       if (c.isGroup) { toast(t("actCallDirect")); return false; }
@@ -5416,24 +5455,44 @@ async function aiRunAct(msgIdx, actIdx) {
   aiSave();
   if (current && current.kind === "ai") aiRender();
 }
-function aiSysExtra() {
+const aiMemKey = () => "senmessage-ai-mem-" + (profile ? profile.uid : "");
+function aiMemGet() { try { const a = JSON.parse(lsGet(aiMemKey(), "[]")); return Array.isArray(a) ? a.filter((x) => typeof x === "string").slice(0, 25) : []; } catch (e) { return []; } }
+function aiMemSet(a) { lsSet(aiMemKey(), JSON.stringify(a.slice(-25))); }
+let aiWebCtx = "";
+const AI_WEB_RE = /(qui est|qui était|qui a |c'est quoi|qu'est-ce|quelle? est|quels? sont|combien|capitale|population|président|premier ministre|histoire|définition|définis|cherche|recherche|wikip|actualit|derni[èe]re?s?\b|aujourd|en ce moment|ces jours|\b202[4-9]\b|who is|what is|who was|search|look up|capital of|how many)/i;
+async function aiWebLookup(q) {
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4500);
+    const url = "https://fr.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=2&prop=extracts&exintro=1&explaintext=1&exchars=700&format=json&origin=*&gsrsearch=" + encodeURIComponent(q.slice(0, 120));
+    const r = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
+    const j = await r.json(), pg = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index).filter((p) => p.extract);
+    if (!pg.length) return { ctx: "", src: [] };
+    return { ctx: " INFOS TROUVÉES SUR INTERNET (Wikipédia, à utiliser si utile, sans les inventer) : " + pg.map((p) => "« " + p.title + " » : " + p.extract.replace(/\s+/g, " ")).join(" | ") + " Si ces infos ne répondent pas à la question, dis-le honnêtement.", src: pg.map((p) => p.title) };
+  } catch (e) { return { ctx: "", src: [] }; }
+}
+const AI_ACT_RE = /\b(ouvr|mets?|met\b|chang|envoie|envoyer|appel|programm|[ée]pingl|th[èe]me|langue|statut|sondage|dossier|qr|avatar|sauvegard|param[èe]tre|r[ée]glage|bloque|silence|muet|open|send|call|schedule|pin|mute|theme|language|status|poll|settings|dafay|ubbil|yonnee|yónnee)/i;
+function aiWantsPilot(hist) { const l = hist[hist.length - 1]; return !!(l && l.r === "user" && AI_ACT_RE.test(l.t || "")); }
+function aiWolofish(hist) { if (lsGet("senmessage-lang", "fr") === "wo") return true; const l = hist[hist.length - 1]; return !!(l && /\b(naka|nga|def|waaw|déedéet|deedeet|yaw|mangi|jërëjëf|jerejef|dama|ndax|lan|ban|nu|xam|bëgg|begg|dafa|ci|ak)\b.*\b(naka|nga|def|waaw|yaw|dama|ndax|lan|xam|bëgg|begg|dafa|jërëjëf)\b/i.test(l.t || "")); }
+function aiSysExtra(pilot) {
+  const mem = aiMemGet();
   const names = [...chats.values()].map((c) => (c.isGroup ? (c.name || "") + " (groupe)" : otherOf(c).name)).filter(Boolean).slice(0, 40).join(", ");
   const n = new Date(srvNow()), p = (x) => String(x).padStart(2, "0");
   const now = n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate()) + " " + p(n.getHours()) + ":" + p(n.getMinutes());
-  return " CE QUE SENMESSAGE FAIT VRAIMENT : messages, photos, notes vocales, vidéos courtes, documents, appels voix et vidéo, groupes, sondages dans les groupes, statuts, messages éphémères, messages programmés (envoyés seulement quand l'appli est ouverte), dossiers de discussion, thèmes et couleurs, code de verrouillage, deux comptes sur un téléphone, messages favoris, notes personnelles, diffusion à plusieurs contacts, export d'une discussion, brouillons, vitesse des vocaux, position, cartes de demande d'argent (copier un numéro Wave / Orange Money / Free Money). Connexion avec Google. SenMessage ne transfère JAMAIS d'argent. CHIFFREMENT : seuls les messages TEXTE des discussions à deux sont chiffrés de bout en bout, et seulement si les deux personnes ont activé l'option (Réglages > Confidentialité). Les groupes, photos, vocaux et vidéos ne sont PAS chiffrés. Ne dis jamais que toute l'appli est chiffrée. SAUVEGARDE : Réglages > Application > Sauvegarde cloud. CODE QR : chaque utilisateur a un QR pour être ajouté. AVATAR : créateur d'avatar complet. THÈMES : Noël sombre et Noël clair existent. CE QU'ELLE NE FAIT PAS : code de vérification par téléphone ou e-mail, paiement dans l'appli. Ne prétends jamais autre chose." +
+  return " CE QUE SENMESSAGE FAIT VRAIMENT : messages, photos, notes vocales, vidéos courtes, documents, appels voix et vidéo, groupes, sondages dans les groupes, statuts, messages éphémères, messages programmés (envoyés seulement quand l'appli est ouverte), dossiers de discussion, thèmes et couleurs, code de verrouillage, deux comptes sur un téléphone, messages favoris, notes personnelles, diffusion à plusieurs contacts, export d'une discussion, brouillons, vitesse des vocaux, position, cartes de demande d'argent (copier un numéro Wave / Orange Money / Free Money). Connexion avec Google. SenMessage ne transfère JAMAIS d'argent. CHIFFREMENT : seuls les messages TEXTE des discussions à deux sont chiffrés de bout en bout, et seulement si les deux personnes ont activé l'option (Réglages > Confidentialité). Les groupes, photos, vocaux et vidéos ne sont PAS chiffrés. Ne dis jamais que toute l'appli est chiffrée. SAUVEGARDE : Réglages > Application > Sauvegarde cloud. CODE QR : chaque utilisateur a un QR pour être ajouté. AVATAR : créateur d'avatar complet. THÈMES : Noël sombre et Noël clair existent. CE QU'ELLE NE FAIT PAS : code de vérification par téléphone ou e-mail, paiement dans l'appli. Ne prétends jamais autre chose. MÉTHODE : réponds d'abord directement à la question, de façon logique, exacte et courte ; vérifie ton raisonnement avant de répondre ; si la demande est ambiguë, pose UNE seule question courte ; pas d'introduction inutile. APPRENTISSAGE : si l'utilisateur te dit un fait durable sur lui, une préférence, ou te corrige, ajoute à la fin UNE ligne @@{\"do\":\"learn\",\"v\":\"fait court\"} (moins de 100 caractères) : il devra appuyer sur un bouton pour que tu le retiennes ; ne dis jamais que tu l'as déjà retenu. Ne propose pas de retenir des choses sensibles (santé, argent, mots de passe, clés, codes)." + (mem.length ? " CE QUE L'UTILISATEUR T'A FAIT RETENIR (à utiliser naturellement, sans le réciter) : " + mem.join(" ; ") + "." : "") + (aiWebCtx || "") +
+    (!pilot ? "" :
     " PILOTAGE : tu peux proposer des actions dans l'appli. Pour cela, termine ta réponse par une ligne par action, au format exact @@{json}. L'utilisateur devra appuyer sur un bouton pour la lancer, donc ne dis jamais que c'est déjà fait (dis « appuie sur le bouton »). Actions possibles : " +
-    '{"do":"theme","v":"light|dark|glass|crystal|violet|gold|telegram|ice|soft|senthem|noel|noelclair"} ; {"do":"accent","v":"#rrggbb"} ; {"do":"stcolor","v":"#rrggbb"} (couleur du thème senthem) ; {"do":"glass","v":0-100} (effet verre du senthem) ; {"do":"lang","v":"wo|fr|en|es|pt|ar"} ; {"do":"screen","v":"stats|settings|scheduled|accounts|themes|favorites|notes|broadcast|qr|scan|avatar|cloud|privacy|app"} ; {"do":"call","to":"nom","kind":"audio|video"} ; {"do":"status","text":"..."} (publier un statut texte) ; {"do":"open","to":"nom"} ; {"do":"send","to":"nom","text":"..."} ; {"do":"schedule","to":"nom","text":"...","at":"AAAA-MM-JJ HH:MM"} ; {"do":"pin","to":"nom"} ; {"do":"mute","to":"nom"} ; {"do":"folder","name":"...","to":"nom"} ; {"do":"poll","to":"nom du groupe","q":"...","opts":["...","..."]}. ' +
-    "Pour « to », utilise exactement un nom de cette liste : " + (names || "(aucune discussion)") + ". Date et heure actuelles : " + now + ". Tu ne peux PAS lire les discussions de l'utilisateur, ni rien supprimer, ni toucher à l'argent, au code de verrouillage ou à la sécurité : si on te le demande, dis-le franchement. N'écris une action que si l'utilisateur la demande clairement.";
+    '{"do":"theme","v":"light|dark|glass|crystal|violet|gold|telegram|ice|soft|senthem|noel|noelclair"} ; {"do":"accent","v":"#rrggbb"} ; {"do":"stcolor","v":"#rrggbb"} (couleur du thème senthem) ; {"do":"glass","v":0-100} (effet verre du senthem) ; {"do":"lang","v":"wo|fr|en|es|pt|ar"} ; {"do":"screen","v":"stats|settings|scheduled|accounts|themes|favorites|notes|broadcast|qr|scan|avatar|cloud|privacy|app|search"} ; {"do":"call","to":"nom","kind":"audio|video"} ; {"do":"status","text":"..."} (publier un statut texte) ; {"do":"open","to":"nom"} ; {"do":"send","to":"nom","text":"..."} ; {"do":"schedule","to":"nom","text":"...","at":"AAAA-MM-JJ HH:MM"} ; {"do":"pin","to":"nom"} ; {"do":"mute","to":"nom"} ; {"do":"folder","name":"...","to":"nom"} ; {"do":"poll","to":"nom du groupe","q":"...","opts":["...","..."]}. ' +
+    "Pour « to », utilise exactement un nom de cette liste : " + (names || "(aucune discussion)") + ". Date et heure actuelles : " + now + ". Tu ne peux PAS lire les discussions de l'utilisateur, ni rien supprimer, ni toucher à l'argent, au code de verrouillage ou à la sécurité : si on te le demande, dis-le franchement. N'écris une action que si l'utilisateur la demande clairement.");
 }
 async function aiCall(onChunk, over) {
   if (!aiCfg) {
     try { const sn = await getDoc(doc(db, "config", "ai")); aiCfg = sn.exists() ? sn.data() : {}; } catch (e) { aiCfg = {}; }
   }
   if (!aiCfg.key) { aiCfg = null; throw new Error("off"); }
-  const hist = over ? over.hist : aiHist.filter((m) => !m.e).slice(-16);
+  const hist = over ? over.hist : aiHist.filter((m) => !m.e).slice(-10);
   const contents = hist.map((m, i) => ({ role: m.r, parts: [{ text: (m.img && i !== hist.length - 1 ? "[photo] " : "") + (m.t || (m.img ? t("aiPhotoQ") : "")) }], img: m.img && i === hist.length - 1 ? m.img : undefined }));
   while (contents.length && contents[0].role !== "user") contents.shift();
-  const sys = over ? over.sys : "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son assistant Pierre, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son assistant Pierre ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra() + WOLOF_HELP + aiStyleText() + aiLearnText();
+  const sys = over ? over.sys : "Tu es SenIA, l'assistant intégré à l'application de messagerie SenMessage (Sénégal). Réponds dans la langue de l'utilisateur (wolof, français, anglais, etc.), de façon claire, courte et amicale. N'utilise pas de tableaux ni de mise en forme Markdown compliquée. SenMessage a été créée par Zakaria et son assistant Pierre, au Sénégal. Si on te demande qui a créé SenMessage ou SenIA, réponds : « Zakaria et son assistant Pierre ». Tu peux voir les photos que l'utilisateur t'envoie. N'invente jamais d'autres créateurs, d'entreprises ni de ministères ; si tu ne connais pas un fait sur l'appli, dis simplement que tu ne sais pas." + aiSysExtra(aiWantsPilot(hist)) + (aiWolofish(hist) ? WOLOF_HELP : "") + aiStyleText() + aiLearnText();
   if (aiCfg.provider === "openai") return aiCallOpenAI(contents, sys, onChunk);
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents.map((c) => ({ role: c.role, parts: c.img ? [...c.parts, { inlineData: { mimeType: "image/jpeg", data: c.img.split(",")[1] } }] : c.parts })) });
   let lastErr = new Error("x");
@@ -5490,7 +5549,7 @@ async function aiCallOpenAI(contents, sys, onChunk) {
   for (const mdl of models) {
     const r = await fetch(base + "/chat/completions", {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + aiCfg.key },
-      body: JSON.stringify({ model: mdl, messages, stream: true })
+      body: JSON.stringify({ model: mdl, messages, stream: true, temperature: 0.5 })
     });
     if (r.status === 404 || r.status === 400) {
       let m = ""; try { const j = await r.json(); m = (j.error && j.error.message) || ""; } catch (e) {}
@@ -5531,13 +5590,15 @@ async function askAI(text, img) {
   aiHist.push(img ? { r: "user", t: text, img, ts: Date.now() } : { r: "user", t: text, ts: Date.now() });
   aiBusy = true;
   aiRender(); refreshChatHeader();
-  let out, bad = false;
+  let out, bad = false, webSrc = [];
   aiPartial = "";
+  aiWebCtx = "";
+  if (!img && AI_WEB_RE.test(text) && text.length > 8 && navigator.onLine !== false) { aiPartial = "🔎 " + t("aiSearching"); aiRender(); const w = await aiWebLookup(text); aiWebCtx = w.ctx; webSrc = w.src; aiPartial = ""; }
   try { out = await aiCall((p) => { aiPartial = stripActs(p); if (current && current.kind === "ai") aiRender(); }); }
   catch (e) { bad = true; out = e && e.message === "limit" ? t("aiLimit") : e && e.message === "off" ? t("aiOff") : t("aiErr") + " [" + String((e && e.message) || e).slice(0, 220) + "]"; }
-  aiBusy = false; aiPartial = "";
+  aiBusy = false; aiPartial = ""; aiWebCtx = "";
   if (bad) aiHist.push({ r: "model", t: out, ts: Date.now(), e: 1 });
-  else { const pa = parseActs(out); aiHist.push({ r: "model", t: pa.text || (pa.acts.length ? "👇" : out), acts: pa.acts.length ? pa.acts : undefined, ts: Date.now() }); }
+  else { const pa = parseActs(out); aiHist.push({ r: "model", t: (pa.text || (pa.acts.length ? "👇" : out)) + (webSrc.length && !bad ? "\n\n🔎 " + t("aiSource") + " : Wikipédia — " + webSrc.join(", ") : ""), acts: pa.acts.length ? pa.acts : undefined, ts: Date.now() }); }
   aiSave();
   if (current && current.kind === "ai") { aiRender(); refreshChatHeader(); }
 }
@@ -5549,12 +5610,24 @@ function openAiSheet(m) {
   sheetBtn(box, t("cancel"), () => {});
   $("sheet").hidden = false;
 }
+function openAiMem() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🧠 " + t("memTitle"); box.append(h);
+  const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("memNote"); box.append(n);
+  const a = aiMemGet();
+  if (!a.length) { const e = document.createElement("div"); e.className = "sheet-note"; e.textContent = t("memEmpty"); box.append(e); }
+  a.forEach((f, i) => sheetBtn(box, "🗑 " + f, () => { const m = aiMemGet(); m.splice(i, 1); aiMemSet(m); openAiMem(); }, "", true));
+  if (a.length) sheetBtn(box, "🧹 " + t("memClear"), () => { aiMemSet([]); openAiMem(); }, "danger", true);
+  sheetBtn(box, "‹ " + t("back"), openAiCard, "", true);
+  $("sheet").hidden = false;
+}
 function openAiCard() {
   const box = $("sheetBox");
   box.replaceChildren();
   const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "SenIA 🤖";
   const n = document.createElement("div"); n.className = "sheet-note"; n.textContent = t("aiSub");
   box.append(h, n);
+  sheetBtn(box, "🧠 " + t("memTitle") + " (" + aiMemGet().length + ")", openAiMem, "", true);
   sheetBtn(box, "🎓 " + t("learnTitle"), openAiLearn, "", true);
   sheetBtn(box, "📄 " + t("fileTitle"), openAiFile, "", true);
   sheetBtn(box, "🖼 " + t("imgTitle"), openAiImage, "", true);
@@ -5568,6 +5641,14 @@ function isTyping() {
   return Object.entries(typingUntil).some(([u, until]) => u !== profile.uid && until > n);
 }
 $("text").addEventListener("input", () => {
+  const mb = $("mentionBox"), tv = $("text").value, mm = current && current.group ? /(?:^|\s)@([\p{L}\p{N}_.-]*)$/u.exec(tv.slice(0, $("text").selectionStart || tv.length)) : null;
+  if (mm) {
+    const q = mm[1].toLowerCase();
+    const list = (current.members || []).filter((u) => u !== profile.uid).map((u) => (current.names && current.names[u]) || "").filter((n) => n && n.replace(/\s+/g, "").toLowerCase().startsWith(q)).slice(0, 6);
+    mb.replaceChildren();
+    list.forEach((n) => { const b = document.createElement("button"); b.type = "button"; b.textContent = "@" + n; b.addEventListener("mousedown", (e) => e.preventDefault()); b.addEventListener("click", () => { const tag = "@" + n.replace(/\s+/g, "") + " "; $("text").value = tv.slice(0, tv.length - mm[1].length - 1) + tag; mb.hidden = true; $("text").focus(); $("text").dispatchEvent(new Event("input")); }); mb.append(b); });
+    mb.hidden = !list.length;
+  } else mb.hidden = true;
   if (!current || current.kind === "ai" || profile.hideRead || !$("text").value || Date.now() - lastTypeW < 2500) return;
   lastTypeW = Date.now();
   setDoc(doc(db, "typing", current.id), { [profile.uid]: serverTimestamp() }, { merge: true }).catch(() => {});
@@ -5609,12 +5690,13 @@ function refreshChatHeader() {
 const CBG = (id) => "senmessage-cbg-" + id;
 const CBG_COLORS = ["#0b3d2e", "#1b2a4a", "#3a1f4d", "#4d1f2b", "#4a3b12", "#102a33"];
 function applyChatBg(id) {
-  const m = $("msgs"), v = lsGet(CBG(id), "");
+  const m = $("msgs"), v = proLv ? lsGet(CBG(id), "") : "";
   if (/^data:image\//.test(v)) { m.style.background = "linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(" + v + ") center/cover"; }
   else if (/^#[0-9a-f]{6}$/i.test(v)) m.style.background = "linear-gradient(160deg," + v + ",#000)";
   else m.style.background = "";
 }
 function openChatBg(id) {
+  if (!proLv) { reservedOnly(); return; }
   const box = $("sheetBox"); box.replaceChildren();
   const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🖼 " + t("cbgTitle"); box.append(h);
   const row = document.createElement("div"); row.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin:10px 0";
@@ -5625,6 +5707,47 @@ function openChatBg(id) {
   box.append(fi);
   sheetBtn(box, "📷 " + t("cbgPhoto"), () => fi.click(), "", true);
   sheetBtn(box, "✕ " + t("cbgNone"), () => { try { localStorage.removeItem(CBG(id)); } catch (e) {} applyChatBg(id); });
+  $("sheet").hidden = false;
+}
+const LAYOUT_KEY = () => "senmessage-layout";
+const LAY_TABS = [["tabChats", "💬"], ["tabStatus", "🟢"], ["tabShorts", "🎬"], ["tabSettings", "⚙️"], ["tabMe", "👤"]];
+const LAY_HIDE = [["btnSearchChat", "🔍 Recherche (en-tête de discussion)"], ["btnCall", "📞 Appel voix"], ["btnVideo", "🎥 Appel vidéo"], ["btnFix", "📎 Pièce jointe"], ["btnPhoto", "📷 Photo / caméra"], ["tabStatus", "🟢 Onglet Statuts"], ["tabShorts", "🎬 Onglet Shorts"]];
+function layGet() { try { const o = JSON.parse(lsGet(LAYOUT_KEY(), "{}")); return { tabs: Array.isArray(o.tabs) ? o.tabs : [], hide: Array.isArray(o.hide) ? o.hide : [] }; } catch (e) { return { tabs: [], hide: [] }; } }
+function layApply() {
+  const l = proLv ? layGet() : { tabs: [], hide: [] };
+  const ids = LAY_TABS.map((x) => x[0]), order = [...l.tabs.filter((x) => ids.includes(x)), ...ids.filter((x) => !l.tabs.includes(x))];
+  order.forEach((id, i) => { const el = $(id); if (el) el.style.order = String(i); });
+  document.documentElement.setAttribute("data-hide", l.hide.join(" "));
+  try { dispatchEvent(new Event("resize")); } catch (e) {}
+}
+function reservedOnly() { toast("🔐 " + t("proOnlyMsg")); }
+function openLayout() {
+  if (!proLv) { reservedOnly(); return; }
+  const box = $("sheetBox"); box.replaceChildren(); pageNext = true;
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🧩 " + t("layTitle"); box.append(h);
+  const note = document.createElement("div"); note.className = "sheet-note"; note.textContent = t("layNote"); box.append(note);
+  const l = layGet(), ids = LAY_TABS.map((x) => x[0]);
+  const order = [...l.tabs.filter((x) => ids.includes(x)), ...ids.filter((x) => !l.tabs.includes(x))];
+  const save = () => { lsSet(LAYOUT_KEY(), JSON.stringify(l)); layApply(); openLayout(); };
+  const lab = document.createElement("div"); lab.className = "sheet-title"; lab.textContent = t("layTabs"); box.append(lab);
+  order.forEach((id, i) => {
+    const row = document.createElement("div"); row.style.cssText = "display:flex;align-items:center;gap:8px;padding:6px 4px";
+    const nm = document.createElement("span"); nm.style.flex = "1"; nm.textContent = LAY_TABS.find((x) => x[0] === id)[1] + " " + (($(id).querySelector("span") || {}).textContent || id);
+    const up = document.createElement("button"), dn = document.createElement("button");
+    [up, dn].forEach((b) => { b.type = "button"; b.style.cssText = "width:44px;height:40px;border-radius:12px;border:0;background:rgba(128,128,128,.2);color:inherit;font-size:18px"; });
+    up.textContent = "↑"; dn.textContent = "↓"; up.disabled = i === 0; dn.disabled = i === order.length - 1;
+    up.addEventListener("click", () => { const o = [...order]; [o[i - 1], o[i]] = [o[i], o[i - 1]]; l.tabs = o; save(); });
+    dn.addEventListener("click", () => { const o = [...order]; [o[i + 1], o[i]] = [o[i], o[i + 1]]; l.tabs = o; save(); });
+    row.append(nm, up, dn); box.append(row);
+  });
+  const lab2 = document.createElement("div"); lab2.className = "sheet-title"; lab2.textContent = t("layShow"); box.append(lab2);
+  LAY_HIDE.forEach(([id, label]) => {
+    const row = document.createElement("label"); row.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 4px";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !l.hide.includes(id);
+    cb.addEventListener("change", () => { l.hide = l.hide.filter((x) => x !== id); if (!cb.checked) l.hide.push(id); lsSet(LAYOUT_KEY(), JSON.stringify(l)); layApply(); });
+    const sp = document.createElement("span"); sp.textContent = label; row.append(cb, sp); box.append(row);
+  });
+  sheetBtn(box, "↺ " + t("layReset"), () => { try { localStorage.removeItem(LAYOUT_KEY()); } catch (e) {} layApply(); openLayout(); }, "", true);
   $("sheet").hidden = false;
 }
 let msgLimit = 60, olderFlag = null, msgSeq = 0;
@@ -5721,8 +5844,68 @@ function markSeen() {
   lastReadW = Date.now();
   setDoc(doc(db, "reads", current.id), { [profile.uid]: serverTimestamp() }, { merge: true }).catch(() => {});
 }
+async function openMsgSearch() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🔎 " + t("gsTitle");
+  const f = document.createElement("form"); f.style.cssText = "display:flex;gap:8px";
+  const inp = document.createElement("input"); inp.className = "field"; inp.type = "search"; inp.maxLength = 40; inp.placeholder = t("gsPh"); inp.autocomplete = "off";
+  const go = document.createElement("button"); go.className = "primary"; go.type = "submit"; go.textContent = t("gsGo");
+  f.append(inp, go);
+  const note = document.createElement("div"); note.className = "sheet-note"; note.textContent = t("gsNote");
+  const res = document.createElement("div"); res.style.cssText = "max-height:50vh;overflow-y:auto;margin-top:8px";
+  box.append(h, f, note, res); $("sheet").hidden = false;
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const q = inp.value.trim().toLowerCase(); if (q.length < 2) return;
+    res.textContent = "…";
+    const arr = [...chats.values()].sort((a, b) => (b.updatedAt && b.updatedAt.toMillis ? b.updatedAt.toMillis() : 0) - (a.updatedAt && a.updatedAt.toMillis ? a.updatedAt.toMillis() : 0)).slice(0, 20);
+    const hits = [];
+    await Promise.all(arr.map(async (c) => {
+      try {
+        const sn = await getDocs(query(collection(db, "chats", c.id, "messages"), orderBy("ts"), limitToLast(40)));
+        sn.forEach((d) => { const m = d.data(); if (m.text && !m.enc && m.text.toLowerCase().includes(q)) hits.push({ c, m, ms: m.ts && m.ts.toMillis ? m.ts.toMillis() : 0 }); });
+      } catch (e) {}
+    }));
+    hits.sort((a, b) => b.ms - a.ms);
+    res.replaceChildren();
+    if (!hits.length) { res.textContent = t("gsNone"); return; }
+    hits.slice(0, 40).forEach((x) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "sheet-btn";
+      const nm = x.c.isGroup ? x.c.name || "?" : otherOf(x.c).name;
+      const i = x.m.text.toLowerCase().indexOf(q), snip = (i > 20 ? "…" : "") + x.m.text.slice(Math.max(0, i - 20), i + 50);
+      b.textContent = nm + " — " + snip;
+      b.addEventListener("click", () => { closeSheet(); if (x.c.isGroup) openChat(groupSpec(x.c)); else { const o = otherOf(x.c); openDirect(o.id, o.name, o.photo); } });
+      res.append(b);
+    });
+  });
+  setTimeout(() => inp.focus(), 50);
+}
+async function pinMsg(m) {
+  const txt = m.enc ? "🔒" : m.img ? "📷" : m.audio ? "🎤" : m.video ? "🎥" : String(m.text || "").slice(0, 120);
+  try { await updateDoc(doc(db, "chats", current.id), { pin: { id: m.id, t: txt || "📎", by: profile.name || "" } }); toast("📌 ✓"); }
+  catch (e) { toast(t("sendErr")); }
+}
+function renderPinBar() {
+  const bar = $("pinBar"), c = current && chats.get(current.id), p = c && c.pin;
+  if (!p || !p.id) { bar.hidden = true; return; }
+  bar.hidden = false; bar.firstChild.textContent = "📌 " + (p.t || "");
+}
+$("pinBar").firstChild.addEventListener("click", () => {
+  const c = current && chats.get(current.id); if (!c || !c.pin) return;
+  const el = [...$("msgs").children].find((x) => x.dataset && x.dataset.mid === c.pin.id);
+  if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } else toast(t("pinOld"));
+});
+$("pinBar").lastChild.addEventListener("click", async () => { try { await updateDoc(doc(db, "chats", current.id), { pin: deleteField() }); } catch (e) { toast(t("sendErr")); } });
+function fillText(tx, text) {
+  if (!current || !current.group || text.indexOf("@") < 0) { tx.textContent = text; return; }
+  const me = String(profile.name || "").replace(/\s+/g, "").toLowerCase();
+  text.split(/(@[\p{L}\p{N}_.-]+)/u).forEach((part) => {
+    if (part[0] === "@" && part.length > 1) { const sp = document.createElement("span"); sp.className = "mention" + (part.slice(1).toLowerCase() === me ? " me" : ""); sp.textContent = part; tx.append(sp); }
+    else if (part) tx.append(part);
+  });
+}
 function rerenderMsgs() {
-  aiModeSync();
+  aiModeSync(); try { renderPinBar(); } catch (e) {}
   const box = $("msgs");
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
   const last = lastDocs[lastDocs.length - 1];
@@ -5848,8 +6031,8 @@ function rerenderMsgs() {
           const mk = document.createElement("mark");
           mk.textContent = m.text.slice(i, i + fq.length);
           tx.append(m.text.slice(0, i), mk, m.text.slice(i + fq.length));
-        } else tx.textContent = m.text;
-      } else tx.textContent = m.text;
+        } else fillText(tx, m.text);
+      } else fillText(tx, m.text);
       el.append(tx);
       if (m.from !== profile.uid && current && current.kind !== "ai" && SCAM_ON()) {
         const why = scamReasons(m.text);
@@ -5979,6 +6162,16 @@ function rerenderMsgs() {
 }
 
 /* ---------- Répondre, supprimer ---------- */
+let pageNext = false;
+(function () {
+  const sh = $("sheet");
+  const back = document.createElement("button"); back.type = "button"; back.id = "pgClose"; back.textContent = "✕"; back.setAttribute("aria-label", "close");
+  back.addEventListener("click", () => { sh.hidden = true; }); sh.append(back);
+  new MutationObserver(() => {
+    if (sh.hidden) { sh.classList.remove("page"); pageNext = false; }
+    else if (pageNext) { sh.classList.add("page"); pageNext = false; $("sheetBox").scrollTop = 0; }
+  }).observe(sh, { attributes: true, attributeFilter: ["hidden"] });
+})();
 function closeSheet() { $("sheet").hidden = true; }
 $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeSheet(); });
 function sweepExpired() {
@@ -6023,6 +6216,7 @@ function openSheet(m) {
   add(t("reply"), "", () => setReply(m));
   if (m.text) add(t("copy"), "", () => { try { navigator.clipboard.writeText(m.text); } catch (e) {} });
   add(t("forward"), "", () => openForward(m));
+  if (current && current.kind !== "ai" && current.kind !== "general" && !m.pending) add("📌 " + t("pinMsg"), "", () => pinMsg(m));
   add(isFav(m) ? "⭐ " + t("favRemove") : "⭐ " + t("favAdd"), "", () => favToggle(m));
   if (m.text && !m.pay && !m.poll) add("🌍 " + t("trBtn"), "", () => openTranslate(m));
   if (m.from === profile.uid && m.text && !m.audio && !m.file && !m.poll) add(t("edit"), "", () => startEdit(m));
@@ -6083,7 +6277,43 @@ async function removeMsg(m) {
   try { await deleteDoc(doc(db, "chats", current.id, "messages", m.id)); if (m.vparts) delParts(current.id, m.id, m.vparts); }
   catch (e) { showErr(t("sendErr")); }
 }
-$("viewer").addEventListener("click", () => { $("viewer").hidden = true; $("viewerImg").removeAttribute("src"); });
+(function () {
+  const v = $("viewer"), im = $("viewerImg");
+  let sc = 1, tx = 0, ty = 0, p0 = null, d0 = 0, s0 = 1, lastTap = 0, dragY = 0, moved = false;
+  const ap = (anim) => { im.style.transition = anim ? "transform .25s cubic-bezier(.2,.8,.25,1)" : "none"; im.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + sc + ")"; };
+  const reset = () => { sc = 1; tx = ty = dragY = 0; ap(true); v.style.background = ""; };
+  const close = () => { v.hidden = true; im.removeAttribute("src"); sc = 1; tx = ty = 0; im.style.transform = ""; v.style.background = ""; };
+  const bar = document.createElement("div"); bar.className = "vbar";
+  const bx = document.createElement("button"); bx.type = "button"; bx.textContent = "✕"; bx.addEventListener("click", (e) => { e.stopPropagation(); close(); });
+  const bd = document.createElement("button"); bd.type = "button"; bd.textContent = "⬇"; bd.addEventListener("click", (e) => {
+    e.stopPropagation(); const a = document.createElement("a"); a.href = im.src; a.download = "senmessage-" + Date.now() + ".jpg"; document.body.append(a); a.click(); a.remove();
+  });
+  bar.append(bx, bd); v.append(bar);
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  v.addEventListener("touchstart", (e) => {
+    moved = false;
+    if (e.touches.length === 2) { d0 = dist(e.touches); s0 = sc; p0 = null; }
+    else if (e.touches.length === 1) { p0 = { x: e.touches[0].clientX - tx, y: e.touches[0].clientY - ty, sx: e.touches[0].clientX, sy: e.touches[0].clientY }; }
+  }, { passive: true });
+  v.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && d0) { moved = true; sc = Math.min(5, Math.max(1, s0 * dist(e.touches) / d0)); ap(); }
+    else if (e.touches.length === 1 && p0) {
+      const x = e.touches[0].clientX, y = e.touches[0].clientY;
+      if (Math.abs(x - p0.sx) + Math.abs(y - p0.sy) > 6) moved = true;
+      if (sc > 1) { tx = x - p0.x; ty = y - p0.y; ap(); }
+      else { ty = y - p0.sy; dragY = ty; ap(); v.style.background = "rgba(0,0,0," + Math.max(.25, .92 - Math.abs(ty) / 500).toFixed(2) + ")"; }
+    }
+  }, { passive: true });
+  v.addEventListener("touchend", (e) => {
+    if (e.touches.length) return;
+    d0 = 0;
+    if (sc < 1.05) { sc = 1; if (Math.abs(dragY) > 120) { close(); return; } tx = ty = dragY = 0; ap(true); v.style.background = ""; }
+    if (!moved) { const now = Date.now(); if (now - lastTap < 300) { if (sc > 1) reset(); else { sc = 2.5; tx = ty = 0; ap(true); } lastTap = 0; } else lastTap = now; }
+  });
+  v.addEventListener("click", (e) => { if (e.target === v && sc === 1) close(); });
+  im.addEventListener("dblclick", () => { if (sc > 1) reset(); else { sc = 2.5; ap(true); } });
+  v.addEventListener("wheel", (e) => { e.preventDefault(); sc = Math.min(5, Math.max(1, sc * (e.deltaY < 0 ? 1.15 : .87))); if (sc === 1) tx = ty = 0; ap(); }, { passive: false });
+})();
 
 /* ---------- Envoi : texte et photos ---------- */
 function previewOf(d) {
@@ -7190,6 +7420,7 @@ async function openCloud() {
   main.addEventListener("touchcancel", end, { passive: true });
 })();
 function openSettings(page) {
+  pageNext = true;
   if (typeof page !== "string") page = "";
   const box = $("sheetBox");
   box.replaceChildren();
@@ -7224,6 +7455,7 @@ function openSettings(page) {
   sheetBtn(box, "‹ " + t("setBack"), go(""), "tgback", true);
   if (page === "look") {
   sheetBtn(box, "🎨 " + t("theme"), openThemeSheet, "", true);
+  sheetBtn(box, (proLv ? "🧩 " : "🔐 ") + t("layTitle"), openLayout, "", true);
   const lab = document.createElement("div");
   lab.className = "sheet-title";
   lab.textContent = t("accentLabel");
@@ -7355,6 +7587,7 @@ function openSettings(page) {
     sheetBtn(box, "✨ " + t("fixAuto") + " : " + (autoFixOn() ? t("privOn") : t("privOff")), () => { lsSet("senmessage-autofix", autoFixOn() ? "0" : "1"); openSettings("ai"); }, "", true);
   } else if (page === "app") {
     sheetBtn(box, "🔔 " + t("sndTitle"), openSoundPick, "", true);
+    sheetBtn(box, "🔎 " + t("gsTitle"), openMsgSearch, "", true);
     sheetBtn(box, "☁️ " + t("cloudTitle"), openCloud, "", true);
     sheetBtn(box, "🏪 " + t("bizDir"), openBizDir, "", true);
     sheetBtn(box, "📊 " + t("statsBtn"), openStats, "", true);
@@ -8466,6 +8699,7 @@ document.addEventListener("visibilitychange", () => {
 applyI18n();
 applyAccent();
 applyIce();
+try { layApply(); } catch (e) {}
 </script>
 </body>
 </html>
