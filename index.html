@@ -2227,6 +2227,7 @@ const T = {
     actFolder: "Folder “{f}”",
     actPoll: "Poll in {n}:",
     actDone: "Done",
+    pushTest: "Test the notification",
     pushTitle: "Notifications when the app is closed", pushOk: "Notifications enabled", pushNo: "Not possible: allow notifications in the phone settings.", pushPreview: "Show the message text in the notification", pushNew: "New message", pushPhoto: "Photo", pushVoice: "Voice message", pushVideo: "Video",
     actLearn: "Remember", aiSearching: "Searching the internet…", aiSource: "Source", memTitle: "What SenIA learned", memNote: "You choose what SenIA remembers. It stays on this device. Tap an item to forget it.", memEmpty: "Nothing yet. When you tell me something lasting, I will offer a \"Remember\" button.", memClear: "Forget everything",
     proOnlyMsg: "Reserved for the creator and collaborators.", layTitle: "Button layout", layNote: "Choose the tab order and which buttons to show. Reserved for the creator and collaborators.", layTabs: "Tab order", layShow: "Visible buttons", layReset: "Reset to default",
@@ -3481,6 +3482,7 @@ const T = {
     actFolder: "Dossier « {f} »",
     actPoll: "Sondage dans {n} :",
     actDone: "Fait",
+    pushTest: "Tester la notification",
     pushTitle: "Notifications quand l'appli est fermée", pushOk: "Notifications activées", pushNo: "Impossible : autorise les notifications dans les réglages du téléphone.", pushPreview: "Montrer le texte du message dans la notification", pushNew: "Nouveau message", pushPhoto: "Photo", pushVoice: "Message vocal", pushVideo: "Vidéo",
     actLearn: "Retenir", aiSearching: "Je cherche sur internet…", aiSource: "Source", memTitle: "Ce que SenIA a appris", memNote: "Tu choisis ce que SenIA retient. Ça reste sur cet appareil. Touche un élément pour l'oublier.", memEmpty: "Rien pour l'instant. Quand tu me dis quelque chose de durable, je te propose un bouton « Retenir ».", memClear: "Tout oublier",
     proOnlyMsg: "Réservé au créateur et aux collaborateurs.", layTitle: "Disposition des boutons", layNote: "Choisis l'ordre des onglets et les boutons à afficher. Réservé au créateur et aux collaborateurs.", layTabs: "Ordre des onglets", layShow: "Boutons affichés", layReset: "Tout remettre par défaut",
@@ -6359,6 +6361,45 @@ async function pushRegister(ask) {
     return true;
   } catch (e) { return false; }
 }
+async function pushTest() {
+  const box = $("sheetBox"); box.replaceChildren();
+  const h = document.createElement("div"); h.className = "sheet-title"; h.textContent = "🔔 " + t("pushTest"); box.append(h);
+  const lines = []; const out = document.createElement("div"); out.style.cssText = "white-space:pre-wrap;font-size:14px;line-height:1.5;padding:6px 4px"; box.append(out);
+  const show = () => { out.textContent = lines.join("\n"); };
+  $("sheet").hidden = false;
+  const ok = (m) => { lines.push("✅ " + m); show(); }, ko = (m) => { lines.push("❌ " + m); show(); };
+  try {
+    if (!("Notification" in window)) return ko("1. Ce navigateur ne gère pas les notifications.");
+    ok("1. Notifications gérées (" + Notification.permission + ")");
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return ko("2. Push non géré par ce navigateur / cette appli.");
+    ok("2. Push géré");
+    if (Notification.permission === "default") await Notification.requestPermission();
+    if (Notification.permission !== "granted") return ko("3. Autorisation refusée. Réglages du téléphone > Applis > SenMessage > Notifications.");
+    ok("3. Autorisation accordée");
+    const { getMessaging, getToken } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js");
+    const reg = await navigator.serviceWorker.ready;
+    let token;
+    try { token = await getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg }); }
+    catch (e) { return ko("4. Jeton impossible : " + String((e && e.code) || (e && e.message) || e).slice(0, 160)); }
+    if (!token) return ko("4. Pas de jeton reçu.");
+    ok("4. Jeton reçu");
+    try {
+      const ref = doc(db, "fcm", profile.uid), cur = await getDoc(ref).catch(() => null);
+      const list = ((cur && cur.exists() && cur.data().tokens) || []).filter((x) => x !== token); list.push(token);
+      await setDoc(ref, { tokens: list.slice(-5), ts: serverTimestamp() });
+      lsSet("senmessage-push-on", "1");
+    } catch (e) { return ko("5. Enregistrement refusé (règles Firebase 4.7 publiées ?) : " + String((e && e.code) || e).slice(0, 80)); }
+    ok("5. Téléphone enregistré");
+    const idt = await auth.currentUser.getIdToken();
+    let r, j;
+    try { r = await fetch(PUSH_URL.replace("/push", "/test"), { method: "POST", headers: { Authorization: "Bearer " + idt } }); j = await r.json(); }
+    catch (e) { return ko("6. Le serveur Cloudflare ne répond pas."); }
+    if (j.error) return ko("6. Serveur : " + j.error + (j.step ? " (" + j.step + ")" : ""));
+    const good = (j.results || []).filter((x) => x === "ok").length;
+    if (!good) return ko("6. Firebase a refusé l'envoi : " + String((j.results || [])[0] || "").slice(0, 160));
+    ok("6. Notification envoyée (" + good + "). Ferme l'appli : elle doit arriver dans quelques secondes.");
+  } catch (e) { ko("Erreur : " + String((e && e.message) || e).slice(0, 120)); }
+}
 function pushNotify(c, data) {
   try {
     if (!pushCan() || !profile || !navigator.onLine) return;
@@ -7622,6 +7663,7 @@ function openSettings(page) {
     if (pushCan()) {
       const on = lsGet("senmessage-push-on", "0") === "1" && Notification.permission === "granted";
       sheetBtn(box, (on ? "✅ " : "🔔 ") + t("pushTitle"), async () => { const ok = await pushRegister(true); toast(ok ? "✅ " + t("pushOk") : t("pushNo")); openSettings("app"); }, "", true);
+      sheetBtn(box, "🧪 " + t("pushTest"), pushTest, "", true);
       sheetBtn(box, (pushPreviewOn() ? "✅ " : "⬜ ") + t("pushPreview"), () => { lsSet("senmessage-push-preview", pushPreviewOn() ? "0" : "1"); openSettings("app"); }, "", true);
     }
     sheetBtn(box, "🔔 " + t("sndTitle"), openSoundPick, "", true);
