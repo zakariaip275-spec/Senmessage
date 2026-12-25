@@ -2227,6 +2227,7 @@ const T = {
     actFolder: "Folder “{f}”",
     actPoll: "Poll in {n}:",
     actDone: "Done",
+    pushTitle: "Notifications when the app is closed", pushOk: "Notifications enabled", pushNo: "Not possible: allow notifications in the phone settings.", pushPreview: "Show the message text in the notification", pushNew: "New message", pushPhoto: "Photo", pushVoice: "Voice message", pushVideo: "Video",
     actLearn: "Remember", aiSearching: "Searching the internet…", aiSource: "Source", memTitle: "What SenIA learned", memNote: "You choose what SenIA remembers. It stays on this device. Tap an item to forget it.", memEmpty: "Nothing yet. When you tell me something lasting, I will offer a \"Remember\" button.", memClear: "Forget everything",
     proOnlyMsg: "Reserved for the creator and collaborators.", layTitle: "Button layout", layNote: "Choose the tab order and which buttons to show. Reserved for the creator and collaborators.", layTabs: "Tab order", layShow: "Visible buttons", layReset: "Reset to default",
     pinMsg: "Pin this message", pinOld: "Older message: scroll up to load it.", gsTitle: "Search my messages", gsPh: "A word to find…", gsNone: "Nothing found in recent messages.", gsGo: "Search", gsNote: "Searches the last 40 messages of your 20 most recent chats.",
@@ -3480,6 +3481,7 @@ const T = {
     actFolder: "Dossier « {f} »",
     actPoll: "Sondage dans {n} :",
     actDone: "Fait",
+    pushTitle: "Notifications quand l'appli est fermée", pushOk: "Notifications activées", pushNo: "Impossible : autorise les notifications dans les réglages du téléphone.", pushPreview: "Montrer le texte du message dans la notification", pushNew: "Nouveau message", pushPhoto: "Photo", pushVoice: "Message vocal", pushVideo: "Vidéo",
     actLearn: "Retenir", aiSearching: "Je cherche sur internet…", aiSource: "Source", memTitle: "Ce que SenIA a appris", memNote: "Tu choisis ce que SenIA retient. Ça reste sur cet appareil. Touche un élément pour l'oublier.", memEmpty: "Rien pour l'instant. Quand tu me dis quelque chose de durable, je te propose un bouton « Retenir ».", memClear: "Tout oublier",
     proOnlyMsg: "Réservé au créateur et aux collaborateurs.", layTitle: "Disposition des boutons", layNote: "Choisis l'ordre des onglets et les boutons à afficher. Réservé au créateur et aux collaborateurs.", layTabs: "Ordre des onglets", layShow: "Boutons affichés", layReset: "Tout remettre par défaut",
     pinMsg: "Épingler ce message", pinOld: "Message ancien : fais défiler vers le haut pour le charger.", gsTitle: "Chercher dans mes messages", gsPh: "Un mot à chercher…", gsNone: "Rien trouvé dans les derniers messages.", gsGo: "Chercher", gsNote: "Cherche dans les 40 derniers messages de tes 20 discussions les plus récentes.",
@@ -4944,6 +4946,7 @@ let proLv = (() => { try { const v = localStorage.getItem("senmessage-pro-" + AC
 const badgeCache = new Map(), verCache = new Map();
 function proSet(v) { proLv = v || ""; try { layApply(); } catch (e) {} try { if (proLv) localStorage.setItem("senmessage-pro-" + ACC_SLOT, proLv); else localStorage.removeItem("senmessage-pro-" + ACC_SLOT); } catch (e) {} }
 async function proLoad() {
+  try { if (pushCan() && Notification.permission === "granted" && lsGet("senmessage-push-on", "0") === "1") pushRegister(false); } catch (e) {}
   try {
     const d = await getDoc(doc(db, "pro", profile.uid));
     const lv = d.exists() && (d.data().level === "creator" || d.data().level === "collab") ? d.data().level : "";
@@ -6334,6 +6337,37 @@ function updOnline() {
 window.addEventListener("online", updOnline);
 window.addEventListener("offline", updOnline);
 updOnline();
+/* ---------- Notifications en arrière-plan (Worker Cloudflare + FCM) ---------- */
+const PUSH_URL = "https://senmessage.zakariaip272.workers.dev/push";
+const VAPID_KEY = "BBcf9KdtVLvx3akS8PKB4odQnIQ_usYYMA9iSRXyGJP40VtPz2SBM3mWXAxn9vd_9IsiA1hf_RCY3WbXcSMbmo4";
+const pushPreviewOn = () => lsGet("senmessage-push-preview", "1") !== "0";
+function pushCan() { return !!(VAPID_KEY && VAPID_KEY.indexOf("__") !== 0 && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window); }
+async function pushRegister(ask) {
+  if (!pushCan() || !profile) return false;
+  try {
+    if (Notification.permission === "default" && ask) await Notification.requestPermission();
+    if (Notification.permission !== "granted") return false;
+    const { getMessaging, getToken } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js");
+    const reg = await navigator.serviceWorker.ready;
+    const token = await getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+    if (!token) return false;
+    const ref = doc(db, "fcm", profile.uid), cur = await getDoc(ref).catch(() => null);
+    const list = ((cur && cur.exists() && cur.data().tokens) || []).filter((x) => x !== token);
+    list.push(token);
+    await setDoc(ref, { tokens: list.slice(-5), ts: serverTimestamp() });
+    lsSet("senmessage-push-on", "1");
+    return true;
+  } catch (e) { return false; }
+}
+function pushNotify(c, data) {
+  try {
+    if (!pushCan() || !profile || !navigator.onLine) return;
+    const secret = !!data.enc || !pushPreviewOn();
+    const prev = secret ? "🔒 " + t("pushNew") : data.text ? String(data.text).slice(0, 90) : data.img ? "📷 " + t("pushPhoto") : data.audio ? "🎤 " + t("pushVoice") : data.video || data.vparts ? "🎥 " + t("pushVideo") : "📎 " + t("pushNew");
+    const title = c.group ? (profile.name + " · " + (c.name || "")).slice(0, 60) : profile.name;
+    auth.currentUser.getIdToken().then((tok) => fetch(PUSH_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ chat: c.id, title, body: prev }) })).catch(() => {});
+  } catch (e) {}
+}
 async function postTo(c, extra) {
   const data = { from: profile.uid, name: profile.name, ts: serverTimestamp(), ...extra };
   const hdParts = data._parts; delete data._parts;
@@ -6374,9 +6408,11 @@ async function postTo(c, extra) {
     const mid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     for (let i = 0; i < hdParts.length; i++) await setDoc(doc(db, "chats", c.id, "messages", mid, "vparts", String(i)), { d: hdParts[i], from: profile.uid });
     await setDoc(doc(db, "chats", c.id, "messages", mid), data);
+    pushNotify(c, data);
     return;
   }
   await addDoc(mref, data);
+  pushNotify(c, data);
 }
 async function sendMessage({ text, img, audio, dur, file, sticker, video, vposter, vdur, loc, poll, pay, vparts, ord }) {
   const c = current;
@@ -7583,6 +7619,11 @@ function openSettings(page) {
     sheetBtn(box, "🤖 " + t("stlTitle"), openAiStyle, "", true);
     sheetBtn(box, "✨ " + t("fixAuto") + " : " + (autoFixOn() ? t("privOn") : t("privOff")), () => { lsSet("senmessage-autofix", autoFixOn() ? "0" : "1"); openSettings("ai"); }, "", true);
   } else if (page === "app") {
+    if (pushCan()) {
+      const on = lsGet("senmessage-push-on", "0") === "1" && Notification.permission === "granted";
+      sheetBtn(box, (on ? "✅ " : "🔔 ") + t("pushTitle"), async () => { const ok = await pushRegister(true); toast(ok ? "✅ " + t("pushOk") : t("pushNo")); openSettings("app"); }, "", true);
+      sheetBtn(box, (pushPreviewOn() ? "✅ " : "⬜ ") + t("pushPreview"), () => { lsSet("senmessage-push-preview", pushPreviewOn() ? "0" : "1"); openSettings("app"); }, "", true);
+    }
     sheetBtn(box, "🔔 " + t("sndTitle"), openSoundPick, "", true);
     sheetBtn(box, "🔎 " + t("gsTitle"), openMsgSearch, "", true);
     sheetBtn(box, "☁️ " + t("cloudTitle"), openCloud, "", true);
